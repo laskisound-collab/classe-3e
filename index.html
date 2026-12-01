@@ -126,6 +126,9 @@
                 </div>
             </div>
 
+            <!-- Riquadro Zaino e Cartella per il giorno successivo -->
+            <div id="tomorrowBackpackBox"></div>
+
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
                 <div>
                     <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -134,7 +137,10 @@
                     </h2>
                     <p class="text-xs text-slate-500 font-medium mt-0.5">Attività e consegne con supporto multi-allegato</p>
                 </div>
-                <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <div class="flex items-center flex-wrap gap-2 w-full sm:w-auto">
+                    <button id="filterOnlyTodoBtn" onclick="toggleFilterOnlyTodo()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5" title="Mostra solo i compiti non ancora svolti">
+                        <i class="fa-regular fa-square"></i><span>Solo da fare</span>
+                    </button>
                     <select id="filterMateria" onchange="renderAll()" class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
                         <option value="tutte">Tutte le materie</option>
                         <option value="Italiano">Italiano</option>
@@ -242,7 +248,7 @@
 
         <!-- SEZIONE SONDAGGI -->
         <section id="sondaggi" class="tab-content space-y-4">
-            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
                 <div>
                     <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                         <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm"><i class="fa-solid fa-square-poll-vertical"></i></span>
@@ -250,9 +256,14 @@
                     </h2>
                     <p class="text-xs text-slate-500 font-medium mt-0.5">Inserisci il nome del bambino, confermalo e vota l'opzione desiderata</p>
                 </div>
-                <button onclick="openAddModal('sondaggi')" class="admin-only hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-indigo-200 transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-plus"></i><span>Crea Sondaggio</span>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="promptClassRoster()" class="admin-only hidden bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-users"></i><span>Elenco Alunni</span>
+                    </button>
+                    <button onclick="openAddModal('sondaggi')" class="admin-only hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-indigo-200 transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>Crea Sondaggio</span>
+                    </button>
+                </div>
             </div>
             <div id="list-sondaggi" class="space-y-4"></div>
         </section>
@@ -595,6 +606,7 @@
             </div>
             <div id="adminPollAddBox" class="hidden"></div>
             <div id="votersListContent" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+            <div id="missingVotersBox" class="hidden"></div>
             <div class="space-y-2 pt-2 border-t border-slate-100">
                 <div id="modalWhatsAppContainer"></div>
                 <button onclick="closeVotersModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-2xl text-xs font-bold transition">Chiudi</button>
@@ -615,6 +627,7 @@
 
         let isAdmin = localStorage.getItem('isAdmin_3e') === 'true';
         let completedCompitiLocal = JSON.parse(localStorage.getItem('completedCompiti_3e') || '{}');
+        let filterOnlyTodo = false;
         let currentVotersModalState = { pollId: null, optionIndex: null };
 
         let dbData = { 
@@ -634,6 +647,7 @@
             sondaggi: {}, 
             fondo: {}, 
             fondoIniziale: 0, 
+            classRoster: [],
             avvisi: {}, 
             galleria: {}, 
             linkutili: {
@@ -654,7 +668,7 @@
         let fondoChartInstance = null;
         let previousDataSnapshot = null;
 
-        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - NORMALE (Vivenda)[cite: 3]
+        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - NORMALE (Vivenda)
         const menuMensaComune = {
             settimana1: {
                 1: { giorno: "Lunedì (30/11)", primo: "Pasta olio e Parmigiano", secondo: "Platessa gratinata", contorno: "Piselli al tegame" },
@@ -686,7 +700,7 @@
             }
         };
 
-        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - LEGGERO (Vivenda)[cite: 3]
+        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - LEGGERO (Vivenda)
         const menuMensaLeggero = {
             settimana1: {
                 1: { giorno: "Lunedì (30/11)", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
@@ -781,6 +795,97 @@
             `;
         }
 
+        // Logica Zaino e Cartella per il giorno scolastico successivo
+        function getNextSchoolDayInfo() {
+            const now = new Date();
+            const day = now.getDay(); // 0=Dom, 1=Lun, ..., 5=Ven, 6=Sab
+            const dayNames = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+
+            let targetDayIndex;
+            let prefixLabel;
+            if (day === 5) { // Venerdì -> Lunedì
+                targetDayIndex = 1;
+                prefixLabel = "Prossimo giorno di scuola (Lunedì)";
+            } else if (day === 6) { // Sabato -> Lunedì
+                targetDayIndex = 1;
+                prefixLabel = "Prossimo giorno di scuola (Lunedì)";
+            } else if (day === 0) { // Domenica -> Lunedì
+                targetDayIndex = 1;
+                prefixLabel = "Domani (Lunedì)";
+            } else { // Lun..Gio -> giorno successivo
+                targetDayIndex = day + 1;
+                prefixLabel = `Domani (${dayNames[targetDayIndex]})`;
+            }
+
+            return { targetDayIndex, targetDayName: dayNames[targetDayIndex], prefixLabel };
+        }
+
+        function renderTomorrowBackpack() {
+            const box = document.getElementById('tomorrowBackpackBox');
+            if (!box) return;
+
+            const { targetDayName, prefixLabel } = getNextSchoolDayInfo();
+            const orarioItems = Object.values(dbData.orario || {});
+            const matchedSchedule = orarioItems.find(item =>
+                (item.title || '').toLowerCase().includes(targetDayName.toLowerCase())
+            );
+
+            if (!matchedSchedule) {
+                box.innerHTML = '';
+                return;
+            }
+
+            const scheduleText = `${matchedSchedule.title || ''} ${matchedSchedule.details || ''}`.toLowerCase();
+            const allSubjects = ['Italiano', 'Matematica', 'Inglese', 'Storia/Geografia', 'Scienze', 'Altro'];
+            const detectedSubjects = allSubjects.filter(subj => {
+                if (subj === 'Storia/Geografia') {
+                    return scheduleText.includes('storia') || scheduleText.includes('geografia') || scheduleText.includes('storia/geografia');
+                }
+                return scheduleText.includes(subj.toLowerCase());
+            });
+
+            const compitiArr = Object.values(dbData.compiti || {});
+            const relatedCompiti = compitiArr.filter(c => {
+                const mat = (c.materia || '').toLowerCase();
+                if (!mat) return false;
+                if (mat.includes('storia') || mat.includes('geografia')) {
+                    return scheduleText.includes('storia') || scheduleText.includes('geografia');
+                }
+                return scheduleText.includes(mat);
+            });
+
+            const subjectsChipsHtml = detectedSubjects.length > 0
+                ? detectedSubjects.map(s => `<span class="bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-xl text-[11px] font-black">${escapeHtml(s)}</span>`).join('')
+                : `<span class="text-xs text-slate-500 font-medium">Dettagli orario: ${escapeHtml(matchedSchedule.details || '')}</span>`;
+
+            const relatedCompitiHtml = relatedCompiti.length > 0
+                ? `<div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 block"><i class="fa-solid fa-bag-shopping mr-1"></i> Compiti collegati alle materie di ${escapeHtml(targetDayName)}</span>
+                    ${relatedCompiti.map(c => `<div class="text-xs text-slate-700 font-bold bg-indigo-50/60 px-3 py-1.5 rounded-xl border border-indigo-100/80">• <strong>${escapeHtml(c.materia)}:</strong> ${escapeHtml(c.title)}</div>`).join('')}
+                   </div>`
+                : '';
+
+            box.innerHTML = `
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-sky-200/80 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-sky-100 text-sky-700 p-2.5 rounded-2xl shrink-0">
+                                <i class="fa-solid fa-briefcase text-base"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">Preparazione Cartella & Zaino</span>
+                                <h3 class="font-black text-slate-900 text-sm mt-1">Cosa mettere nello zaino per ${escapeHtml(prefixLabel)}</h3>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('orario')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 self-start sm:self-center">Vedi Orario completo →</button>
+                    </div>
+                    <p class="text-xs text-slate-600 font-medium whitespace-pre-line bg-slate-50 p-3 rounded-2xl border border-slate-100">${escapeHtml(matchedSchedule.details || '')}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">${subjectsChipsHtml}</div>
+                    ${relatedCompitiHtml}
+                </div>
+            `;
+        }
+
         // Funzione Sintesi Audio (Web Audio API nativa) per Genitori
         function playParentNotificationSound() {
             try {
@@ -863,7 +968,7 @@
                 if (val) {
                     if (previousDataSnapshot) {
                         Object.keys(val).forEach(section => {
-                            if (section !== 'stats' && section !== 'fondoIniziale' && typeof val[section] === 'object' && val[section] !== null) {
+                            if (section !== 'stats' && section !== 'fondoIniziale' && section !== 'classRoster' && typeof val[section] === 'object' && val[section] !== null) {
                                 const prevCount = previousDataSnapshot[section] ? Object.keys(previousDataSnapshot[section]).length : 0;
                                 const newCount = Object.keys(val[section]).length;
                                 if (newCount > prevCount) {
@@ -900,6 +1005,7 @@
             checkPlayerSessionUI();
             renderMenuDelGiorno();
             renderFondoChart();
+            renderTomorrowBackpack();
         });
 
         function checkPlayerSessionUI() {
@@ -1116,28 +1222,40 @@
             if (e.key === 'ArrowRight') changeSnakeDir('RIGHT');
         });
 
+        // Cancella solo i singoli compiti scaduti senza riscrivere l'intero nodo classe3e
         function checkAndCleanExpiredCompiti() {
-            if (!dbData.compiti) return;
+            if (!dbData.compiti || !window.fbDB) return;
             const now = Date.now();
-            let hasChanges = false;
+            const { db, ref, set } = window.fbDB;
             for (const id in dbData.compiti) {
                 const compito = dbData.compiti[id];
-                if (compito.date) {
+                if (compito && compito.date) {
                     if (now >= new Date(compito.date).getTime() + (12 * 60 * 60 * 1000)) {
                         delete dbData.compiti[id];
-                        hasChanges = true;
+                        set(ref(db, `classe3e/compiti/${id}`), null);
                     }
                 }
-            }
-            if (hasChanges) {
-                const { db, ref, set } = window.fbDB;
-                set(ref(db, 'classe3e'), dbData);
             }
         }
 
         function toggleCompitoDoneLocal(compitoId) {
             completedCompitiLocal[compitoId] = !completedCompitiLocal[compitoId];
             localStorage.setItem('completedCompiti_3e', JSON.stringify(completedCompitiLocal));
+            renderAll();
+        }
+
+        function toggleFilterOnlyTodo() {
+            filterOnlyTodo = !filterOnlyTodo;
+            const btn = document.getElementById('filterOnlyTodoBtn');
+            if (btn) {
+                if (filterOnlyTodo) {
+                    btn.className = "bg-indigo-600 text-white border border-indigo-600 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5 shadow-sm";
+                    btn.innerHTML = `<i class="fa-solid fa-square-check"></i><span>Solo da fare</span>`;
+                } else {
+                    btn.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5";
+                    btn.innerHTML = `<i class="fa-regular fa-square"></i><span>Solo da fare</span>`;
+                }
+            }
             renderAll();
         }
 
@@ -1205,6 +1323,7 @@
             }
             history.replaceState(null, '', '#' + tabId);
             if (tabId === 'fondo') renderFondoChart();
+            if (tabId === 'compiti') renderTomorrowBackpack();
         }
 
         function spinWheel() {
@@ -1258,12 +1377,26 @@
                 if (!isNaN(parsed)) {
                     dbData.fondoIniziale = parsed;
                     const { db, ref, set } = window.fbDB;
-                    set(ref(db, 'classe3e'), dbData).then(() => {
+                    set(ref(db, 'classe3e/fondoIniziale'), parsed).then(() => {
                         renderFondoChart();
                     });
                 } else {
                     alert("Inserisci un numero valido!");
                 }
+            }
+        }
+
+        function promptClassRoster() {
+            if (!isAdmin) return;
+            const currentRoster = Array.isArray(dbData.classRoster) ? dbData.classRoster.join(', ') : '';
+            const res = prompt("Inserisci i nomi dei bambini della classe separati da virgola (per vedere chi manca ai sondaggi):", currentRoster);
+            if (res !== null) {
+                const parsedList = res.split(',').map(s => s.trim()).filter(Boolean);
+                dbData.classRoster = parsedList;
+                const { db, ref, set } = window.fbDB;
+                set(ref(db, 'classe3e/classRoster'), parsedList).then(() => {
+                    alert("Elenco alunni salvato!");
+                });
             }
         }
 
@@ -1398,11 +1531,12 @@
 
             dbData[section][idToUse] = itemData;
 
-            set(ref(db, 'classe3e'), dbData).then(() => {
+            set(ref(db, `classe3e/${section}/${idToUse}`), itemData).then(() => {
                 closeAddModal();
                 saveBtn.innerText = "Pubblica";
                 saveBtn.disabled = false;
                 renderFondoChart();
+                renderTomorrowBackpack();
             });
         }
 
@@ -1447,8 +1581,9 @@
         function togglePollClosed(pollId) {
             if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
             const { db, ref, set } = window.fbDB;
-            dbData.sondaggi[pollId].closed = !dbData.sondaggi[pollId].closed;
-            set(ref(db, 'classe3e'), dbData).then(() => { renderAll(); });
+            const nextClosed = !dbData.sondaggi[pollId].closed;
+            dbData.sondaggi[pollId].closed = nextClosed;
+            set(ref(db, `classe3e/sondaggi/${pollId}/closed`), nextClosed).then(() => { renderAll(); });
         }
 
         function adminMoveVote(pollId, fromIndex, targetIndex, voterName) {
@@ -1544,6 +1679,7 @@
 
             const titleEl = document.getElementById('votersModalTitle');
             const contentEl = document.getElementById('votersListContent');
+            const missingBox = document.getElementById('missingVotersBox');
             const whatsappContainer = document.getElementById('modalWhatsAppContainer');
             const adminAddBox = document.getElementById('adminPollAddBox');
             const appUrl = window.location.href.split('#')[0] + '#sondaggi';
@@ -1572,6 +1708,10 @@
             }
 
             let summaryTextForWA = `📊 *Sondaggio 3E: ${poll.title}*\n\n`;
+            const allVotedNamesLower = new Set();
+            Object.values(poll.votes || {}).forEach(arr => {
+                if (Array.isArray(arr)) arr.forEach(n => allVotedNamesLower.add(String(n).toLowerCase()));
+            });
 
             if (optionIndex !== null) {
                 const optName = poll.options[optionIndex];
@@ -1637,6 +1777,28 @@
                 contentEl.innerHTML = summaryHtml || `<p class="text-slate-400 text-xs text-center py-4 font-medium">Nessun voto registrato.</p>`;
             }
 
+            // Mancate risposte se impostato l'elenco alunni
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+            if (missingBox) {
+                if (roster.length > 0) {
+                    const missingList = roster.filter(student => !allVotedNamesLower.has(student.toLowerCase()));
+                    missingBox.classList.remove('hidden');
+                    if (missingList.length === 0) {
+                        missingBox.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-2xl text-xs font-bold">🎉 Tutti i bambini in elenco (${roster.length}) hanno già votato!</div>`;
+                    } else {
+                        missingBox.innerHTML = `
+                            <div class="bg-amber-50/90 border border-amber-200 p-3 rounded-2xl space-y-1.5">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 block"><i class="fa-solid fa-user-clock mr-1"></i> Non hanno ancora votato (${missingList.length})</span>
+                                <div class="flex flex-wrap gap-1.5">${missingList.map(m => `<span class="bg-white border border-amber-200 text-amber-900 px-2.5 py-1 rounded-xl text-xs font-bold">${escapeHtml(m)}</span>`).join('')}</div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    missingBox.classList.add('hidden');
+                    missingBox.innerHTML = '';
+                }
+            }
+
             summaryTextForWA += `\n🔗 *Vota qui:* ${appUrl}`;
             const encodedWA = encodeURIComponent(summaryTextForWA.trim());
             whatsappContainer.innerHTML = `
@@ -1656,7 +1818,10 @@
             if (confirm("Vuoi davvero eliminare questo elemento?")) {
                 const { db, ref, set } = window.fbDB;
                 delete dbData[section][id];
-                set(ref(db, 'classe3e'), dbData).then(() => { renderFondoChart(); });
+                set(ref(db, `classe3e/${section}/${id}`), null).then(() => {
+                    renderFondoChart();
+                    renderTomorrowBackpack();
+                });
             }
         }
 
@@ -1704,6 +1869,8 @@
             const selectedMateria = document.getElementById('filterMateria') ? document.getElementById('filterMateria').value : 'tutte';
             const cleanBaseUrl = window.location.href.split('#')[0];
 
+            renderTomorrowBackpack();
+
             const compitiArr = Object.values(dbData.compiti || {});
             const summaryTextEl = document.getElementById('homeworkSummaryText');
             if (summaryTextEl) summaryTextEl.innerText = compitiArr.length === 0 ? "Nessun compito registrato al momento." : `Ci sono ${compitiArr.length} attività/compiti attivi nel diario di classe.`;
@@ -1742,8 +1909,10 @@
             // Compiti
             renderCustomSection('compiti', 'list-compiti', item => {
                 if (selectedMateria !== 'tutte' && item.materia !== selectedMateria) return '';
-                const appUrl = cleanBaseUrl + '#compiti';
                 const isDoneLocal = !!completedCompitiLocal[item.id];
+                if (filterOnlyTodo && isDoneLocal) return '';
+
+                const appUrl = cleanBaseUrl + '#compiti';
                 
                 let waText = `📚 *Compito 3E (${item.materia || 'Generale'})*\n*${item.title}*\n`;
                 if (item.date) waText += `⏰ Scadenza: ${new Date(item.date).toLocaleString('it-IT')}\n`;
@@ -1878,8 +2047,16 @@
                 const votesMap = item.votes || {};
                 const isClosed = Boolean(item.closed);
                 let totalVotes = 0;
-                optionsArr.forEach((_, idx) => { if (Array.isArray(votesMap[idx])) totalVotes += votesMap[idx].length; });
+                const votedNamesLower = new Set();
+                optionsArr.forEach((_, idx) => {
+                    if (Array.isArray(votesMap[idx])) {
+                        totalVotes += votesMap[idx].length;
+                        votesMap[idx].forEach(n => votedNamesLower.add(String(n).toLowerCase()));
+                    }
+                });
                 const currentVoter = activeVoterSession[item.id] || '';
+                const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+                const missingCount = roster.length > 0 ? roster.filter(s => !votedNamesLower.has(s.toLowerCase())).length : null;
                 
                 let optionsHtml = '';
                 optionsArr.forEach((optionName, idx) => {
@@ -1951,11 +2128,18 @@
                     </button>
                 ` : '';
 
+                const missingBadgeHtml = missingCount !== null
+                    ? `<span class="text-[11px] font-bold ${missingCount === 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-amber-800 bg-amber-50 border-amber-200'} border px-2.5 py-1 rounded-xl">${missingCount === 0 ? '✓ Tutti hanno votato' : `Mancano ${missingCount}`}</span>`
+                    : '';
+
                 return `
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4 transition hover:shadow-md">
                     <div class="flex justify-between items-start">
                         <div class="space-y-1">
-                            <span class="inline-flex items-center gap-1.5 ${isClosed ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-violet-50 text-violet-700 border-violet-100'} text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border"><i class="fa-solid fa-square-poll-vertical"></i> ${isClosed ? 'Sondaggio Chiuso' : 'Sondaggio Attivo'}</span>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="inline-flex items-center gap-1.5 ${isClosed ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-violet-50 text-violet-700 border-violet-100'} text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border"><i class="fa-solid fa-square-poll-vertical"></i> ${isClosed ? 'Sondaggio Chiuso' : 'Sondaggio Attivo'}</span>
+                                ${missingBadgeHtml}
+                            </div>
                             <h3 class="font-black text-slate-900 text-base mt-1">${escapeHtml(item.title)}</h3>
                             ${item.details ? `<p class="text-xs text-slate-500 font-medium">${escapeHtml(item.details)}</p>` : ''}
                         </div>
@@ -2139,7 +2323,13 @@
                 return;
             }
 
-            container.innerHTML = Object.values(data).sort((a, b) => b.createdAt - a.createdAt).map(templateFn).join('');
+            const renderedItems = Object.values(data).sort((a, b) => b.createdAt - a.createdAt).map(templateFn).join('');
+            if (!renderedItems.trim()) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-10 text-sm font-medium col-span-full bg-white/50 rounded-3xl border border-dashed border-slate-200">Nessun elemento corrisponde al filtro selezionato.</p>`;
+                return;
+            }
+
+            container.innerHTML = renderedItems;
         }
 
         function escapeHtml(text) {
