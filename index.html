@@ -536,6 +536,9 @@
             </div>
             <div id="adminLogoutDiv" class="hidden space-y-3.5">
                 <p class="text-xs text-emerald-600 font-bold flex items-center bg-emerald-50 p-3 rounded-2xl border border-emerald-100"><i class="fa-solid fa-circle-check mr-2 text-base"></i> Autenticato come Amministratore.</p>
+                <button onclick="downloadBackupJSON()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-download"></i><span>Scarica Backup Dati (.json)</span>
+                </button>
                 <button onclick="logoutAdmin()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 py-3 rounded-2xl text-sm font-bold transition">Esci dall'Area Admin</button>
             </div>
         </div>
@@ -583,13 +586,14 @@
         </div>
     </div>
 
-    <!-- Modale Visualizzazione Elenco Votanti -->
+    <!-- Modale Visualizzazione / Modifica Elenco Votanti -->
     <div id="votersModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-100 flex flex-col max-h-[90vh]">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100 flex flex-col max-h-[90vh]">
             <div class="flex justify-between items-center">
                 <h3 class="text-lg font-black text-slate-900" id="votersModalTitle">Elenco Votanti</h3>
                 <button onclick="closeVotersModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
+            <div id="adminPollAddBox" class="hidden"></div>
             <div id="votersListContent" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
             <div class="space-y-2 pt-2 border-t border-slate-100">
                 <div id="modalWhatsAppContainer"></div>
@@ -610,6 +614,9 @@
         updateClock();
 
         let isAdmin = localStorage.getItem('isAdmin_3e') === 'true';
+        let completedCompitiLocal = JSON.parse(localStorage.getItem('completedCompiti_3e') || '{}');
+        let currentVotersModalState = { pollId: null, optionIndex: null };
+
         let dbData = { 
             compiti: {}, 
             orario: {}, 
@@ -860,7 +867,6 @@
                                 const prevCount = previousDataSnapshot[section] ? Object.keys(previousDataSnapshot[section]).length : 0;
                                 const newCount = Object.keys(val[section]).length;
                                 if (newCount > prevCount) {
-                                    // Notifica visiva e sonora per i genitori su qualsiasi sezione aggiornata
                                     playNotificationVisualAndAudio(`Nuovo aggiornamento in: ${section.toUpperCase()}!`);
                                 }
                             }
@@ -874,6 +880,9 @@
                 renderSnakeLeaderboard();
                 updateVisitsCounter();
                 renderFondoChart();
+                if (currentVotersModalState.pollId && !document.getElementById('votersModal').classList.contains('hidden')) {
+                    showVotersModal(currentVotersModalState.pollId, currentVotersModalState.optionIndex);
+                }
             });
         });
 
@@ -1126,6 +1135,23 @@
             }
         }
 
+        function toggleCompitoDoneLocal(compitoId) {
+            completedCompitiLocal[compitoId] = !completedCompitiLocal[compitoId];
+            localStorage.setItem('completedCompiti_3e', JSON.stringify(completedCompitiLocal));
+            renderAll();
+        }
+
+        function downloadBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dbData, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", `backup_classe3e_${today}.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
         function updateAdminUI() {
             const adminOnlyElements = document.querySelectorAll('.admin-only');
             const adminIcon = document.getElementById('adminIcon');
@@ -1356,12 +1382,14 @@
             
             const idToUse = itemId ? itemId : ('item_' + Date.now());
             const createdAtTime = (itemId && dbData[section][itemId]) ? dbData[section][itemId].createdAt : Date.now();
+            const existingClosed = (itemId && dbData[section][itemId]) ? Boolean(dbData[section][itemId].closed) : false;
 
             let itemData = { id: idToUse, title, materia: section === 'compiti' ? materia : '', date, details, fileUrl, createdAt: createdAtTime };
 
             if (section === 'sondaggi') {
                 const optionsArr = details.split('\n').map(o => o.trim()).filter(o => o.length > 0);
                 itemData.options = optionsArr;
+                itemData.closed = existingClosed;
                 const existingVotes = (itemId && dbData[section][itemId] && dbData[section][itemId].votes) ? dbData[section][itemId].votes : {};
                 let votesObj = {};
                 optionsArr.forEach((opt, index) => { votesObj[index] = existingVotes[index] || []; });
@@ -1389,6 +1417,8 @@
         function resetVoter(pollId) { delete activeVoterSession[pollId]; renderAll(); }
 
         function votePoll(pollId, optionIndex) {
+            const pollCheck = dbData.sondaggi && dbData.sondaggi[pollId];
+            if (pollCheck && pollCheck.closed) { alert('Questo sondaggio è stato chiuso dall\'amministratore.'); return; }
             const childName = activeVoterSession[pollId];
             if (!childName) { alert('Prima di votare devi inserire il nome!'); return; }
             const { db, ref, runTransaction } = window.fbDB;
@@ -1413,14 +1443,133 @@
             }).then(() => { renderAll(); });
         }
 
+        // Funzioni Admin per gestione voti e stato sondaggi
+        function togglePollClosed(pollId) {
+            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
+            const { db, ref, set } = window.fbDB;
+            dbData.sondaggi[pollId].closed = !dbData.sondaggi[pollId].closed;
+            set(ref(db, 'classe3e'), dbData).then(() => { renderAll(); });
+        }
+
+        function adminMoveVote(pollId, fromIndex, targetIndex, voterName) {
+            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
+            const newIdx = parseInt(targetIndex, 10);
+            if (isNaN(newIdx) || fromIndex === newIdx) return;
+
+            const { db, ref, runTransaction } = window.fbDB;
+            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
+            runTransaction(votesRef, (currentVotes) => {
+                const poll = dbData.sondaggi[pollId];
+                const votes = currentVotes || {};
+                if (poll && Array.isArray(poll.options)) {
+                    poll.options.forEach((_, idx) => {
+                        if (!Array.isArray(votes[idx])) votes[idx] = [];
+                    });
+                }
+                for (const idx in votes) {
+                    if (!Array.isArray(votes[idx])) votes[idx] = [];
+                    votes[idx] = votes[idx].filter(name => name.toLowerCase() !== voterName.toLowerCase());
+                }
+                if (!Array.isArray(votes[newIdx])) votes[newIdx] = [];
+                votes[newIdx].push(voterName);
+                return votes;
+            });
+        }
+
+        function adminDeleteVote(pollId, optionIndex, voterName) {
+            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
+            if (!confirm(`Vuoi rimuovere il voto di "${voterName}"?`)) return;
+
+            const { db, ref, runTransaction } = window.fbDB;
+            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
+            runTransaction(votesRef, (currentVotes) => {
+                const votes = currentVotes || {};
+                if (Array.isArray(votes[optionIndex])) {
+                    votes[optionIndex] = votes[optionIndex].filter(name => name.toLowerCase() !== voterName.toLowerCase());
+                }
+                return votes;
+            });
+        }
+
+        function adminAddManualVote(pollId) {
+            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
+            const nameInput = document.getElementById('adminManualVoterName');
+            const optionSelect = document.getElementById('adminManualVoterOption');
+            if (!nameInput || !optionSelect) return;
+
+            const voterName = nameInput.value.trim();
+            const targetIdx = parseInt(optionSelect.value, 10);
+            if (!voterName) { alert('Inserisci il nome del bambino o genitore.'); return; }
+
+            const { db, ref, runTransaction } = window.fbDB;
+            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
+            runTransaction(votesRef, (currentVotes) => {
+                const poll = dbData.sondaggi[pollId];
+                const votes = currentVotes || {};
+                if (poll && Array.isArray(poll.options)) {
+                    poll.options.forEach((_, idx) => {
+                        if (!Array.isArray(votes[idx])) votes[idx] = [];
+                    });
+                }
+                for (const idx in votes) {
+                    if (!Array.isArray(votes[idx])) votes[idx] = [];
+                    votes[idx] = votes[idx].filter(name => name.toLowerCase() !== voterName.toLowerCase());
+                }
+                if (!Array.isArray(votes[targetIdx])) votes[targetIdx] = [];
+                votes[targetIdx].push(voterName);
+                return votes;
+            }).then(() => {
+                nameInput.value = '';
+            });
+        }
+
+        function buildAdminOptionSelect(poll, pollId, currentIdx, voterName) {
+            if (!isAdmin || !poll.options || poll.options.length <= 1) return '';
+            const safeName = voterName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const optionsMarkup = poll.options.map((opt, idx) =>
+                `<option value="${idx}" ${idx === currentIdx ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+            ).join('');
+            return `
+                <select onchange="adminMoveVote('${pollId}', ${currentIdx}, this.value, '${safeName}')" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 max-w-[130px]" title="Sposta su un'altra risposta">
+                    ${optionsMarkup}
+                </select>
+            `;
+        }
+
         function showVotersModal(pollId, optionIndex = null) {
             const poll = dbData.sondaggi && dbData.sondaggi[pollId];
             if (!poll || !poll.options) return;
 
+            currentVotersModalState = { pollId, optionIndex };
+
             const titleEl = document.getElementById('votersModalTitle');
             const contentEl = document.getElementById('votersListContent');
             const whatsappContainer = document.getElementById('modalWhatsAppContainer');
+            const adminAddBox = document.getElementById('adminPollAddBox');
             const appUrl = window.location.href.split('#')[0] + '#sondaggi';
+
+            if (adminAddBox) {
+                if (isAdmin) {
+                    const defaultIdx = optionIndex !== null ? optionIndex : 0;
+                    const optSelectHtml = poll.options.map((opt, idx) =>
+                        `<option value="${idx}" ${idx === defaultIdx ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+                    ).join('');
+                    adminAddBox.classList.remove('hidden');
+                    adminAddBox.innerHTML = `
+                        <div class="bg-indigo-50/90 border border-indigo-200 p-3 rounded-2xl space-y-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 block"><i class="fa-solid fa-user-plus mr-1"></i> Aggiungi o correggi voto (Admin)</span>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="adminManualVoterName" placeholder="Nome bambino/genitore..." class="flex-1 bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <select id="adminManualVoterOption" class="bg-white border border-indigo-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">${optSelectHtml}</select>
+                                <button onclick="adminAddManualVote('${pollId}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    adminAddBox.classList.add('hidden');
+                    adminAddBox.innerHTML = '';
+                }
+            }
 
             let summaryTextForWA = `📊 *Sondaggio 3E: ${poll.title}*\n\n`;
 
@@ -1434,7 +1583,20 @@
                 } else {
                     contentEl.innerHTML = namesList.map(name => {
                         summaryTextForWA += `- ${name}\n`;
-                        return `<div class="flex items-center space-x-2.5 bg-indigo-50/80 p-3 rounded-2xl text-xs font-bold text-indigo-900 border border-indigo-100"><span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px]"><i class="fa-solid fa-child"></i></span><span>${escapeHtml(name)}</span></div>`;
+                        const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                        const adminControls = isAdmin ? `
+                            <div class="flex items-center space-x-1.5 shrink-0">
+                                ${buildAdminOptionSelect(poll, pollId, optionIndex, name)}
+                                <button onclick="adminDeleteVote('${pollId}', ${optionIndex}, '${safeName}')" class="bg-rose-100 hover:bg-rose-200 text-rose-600 p-1.5 rounded-lg transition" title="Elimina voto"><i class="fa-solid fa-trash text-[11px]"></i></button>
+                            </div>
+                        ` : '';
+                        return `<div class="flex items-center justify-between gap-2 bg-indigo-50/80 p-3 rounded-2xl text-xs font-bold text-indigo-900 border border-indigo-100">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-child"></i></span>
+                                <span class="truncate">${escapeHtml(name)}</span>
+                            </div>
+                            ${adminControls}
+                        </div>`;
                     }).join('');
                 }
             } else {
@@ -1451,10 +1613,22 @@
                                 <span class="text-sm">${escapeHtml(optName)}</span>
                                 <span class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-xl text-[11px] font-black">${count} voti</span>
                             </div>
-                            <div class="flex flex-wrap gap-1.5 pt-1">
+                            <div class="${isAdmin ? 'space-y-1.5' : 'flex flex-wrap gap-1.5'} pt-1">
                                 ${count === 0 ? '<span class="text-xs text-slate-400 italic">Nessun voto</span>' : namesList.map(n => {
                                     summaryTextForWA += `  - ${n}\n`;
-                                    return `<span class="inline-flex items-center bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-xl text-xs font-bold"><i class="fa-solid fa-child mr-1.5 text-indigo-600"></i>${escapeHtml(n)}</span>`;
+                                    if (!isAdmin) {
+                                        return `<span class="inline-flex items-center bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-xl text-xs font-bold"><i class="fa-solid fa-child mr-1.5 text-indigo-600"></i>${escapeHtml(n)}</span>`;
+                                    }
+                                    const safeName = n.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                                    return `
+                                        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+                                            <span class="truncate"><i class="fa-solid fa-child mr-1.5 text-indigo-600"></i>${escapeHtml(n)}</span>
+                                            <div class="flex items-center space-x-1.5 shrink-0">
+                                                ${buildAdminOptionSelect(poll, pollId, idx, n)}
+                                                <button onclick="adminDeleteVote('${pollId}', ${idx}, '${safeName}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-1.5 rounded-lg transition" title="Elimina voto"><i class="fa-solid fa-trash text-[11px]"></i></button>
+                                            </div>
+                                        </div>
+                                    `;
                                 }).join('')}
                             </div>
                         </div>
@@ -1473,7 +1647,10 @@
             document.getElementById('votersModal').classList.remove('hidden');
         }
 
-        function closeVotersModal() { document.getElementById('votersModal').classList.add('hidden'); }
+        function closeVotersModal() {
+            currentVotersModalState = { pollId: null, optionIndex: null };
+            document.getElementById('votersModal').classList.add('hidden');
+        }
 
         function deleteItem(section, id) {
             if (confirm("Vuoi davvero eliminare questo elemento?")) {
@@ -1566,6 +1743,7 @@
             renderCustomSection('compiti', 'list-compiti', item => {
                 if (selectedMateria !== 'tutte' && item.materia !== selectedMateria) return '';
                 const appUrl = cleanBaseUrl + '#compiti';
+                const isDoneLocal = !!completedCompitiLocal[item.id];
                 
                 let waText = `📚 *Compito 3E (${item.materia || 'Generale'})*\n*${item.title}*\n`;
                 if (item.date) waText += `⏰ Scadenza: ${new Date(item.date).toLocaleString('it-IT')}\n`;
@@ -1584,13 +1762,16 @@
                 const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ml-2 animate-pulse">Nuovo</span>` : '';
                 
                 return `
-                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
+                <div class="${isDoneLocal ? 'bg-emerald-50/40 border-emerald-200/80' : 'bg-white border-slate-200/80'} p-5 rounded-3xl shadow-sm border flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
                         <div class="flex items-center flex-wrap gap-2">
                             <span class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border border-indigo-100"><i class="fa-solid fa-bookmark text-indigo-500"></i>${escapeHtml(item.materia || 'Compito')}</span>
                             ${badgeNew}
+                            <button onclick="toggleCompitoDoneLocal('${item.id}')" class="inline-flex items-center gap-1.5 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border transition ${isDoneLocal ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200'}">
+                                <i class="fa-solid ${isDoneLocal ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i>${isDoneLocal ? 'Svolto' : 'Segna svolto'}
+                            </button>
                         </div>
-                        <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                        <h3 class="font-black text-slate-900 text-base ${isDoneLocal ? 'line-through opacity-70' : ''}">${escapeHtml(item.title)}</h3>
                         ${item.date ? `<p class="text-xs text-indigo-600 font-bold flex items-center gap-1.5"><i class="fa-regular fa-clock"></i>Scadenza: ${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
                         ${item.details ? `<p class="text-sm text-slate-600 font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
                         ${renderMultipleLinks(item.fileUrl)}
@@ -1695,6 +1876,7 @@
             renderCustomSection('sondaggi', 'list-sondaggi', item => {
                 const optionsArr = item.options || [];
                 const votesMap = item.votes || {};
+                const isClosed = Boolean(item.closed);
                 let totalVotes = 0;
                 optionsArr.forEach((_, idx) => { if (Array.isArray(votesMap[idx])) totalVotes += votesMap[idx].length; });
                 const currentVoter = activeVoterSession[item.id] || '';
@@ -1704,14 +1886,15 @@
                     const namesList = votesMap[idx] || [];
                     const count = namesList.length;
                     const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-                    const voteBtnClass = !currentVoter ? 'opacity-40 cursor-not-allowed bg-slate-300 text-slate-600' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md cursor-pointer';
+                    const canVote = currentVoter && !isClosed;
+                    const voteBtnClass = !canVote ? 'opacity-40 cursor-not-allowed bg-slate-300 text-slate-600' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md cursor-pointer';
 
                     optionsHtml += `
                         <div class="space-y-3 bg-slate-50/80 p-4.5 rounded-2xl border border-slate-200/70 transition">
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5">
                                 <span class="font-black text-slate-900 text-sm">${escapeHtml(optionName)}</span>
                                 <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                                    <button onclick="votePoll('${item.id}', ${idx})" class="${voteBtnClass} px-4 py-2 rounded-xl text-xs font-bold transition flex items-center" ${!currentVoter ? 'title="Inserisci prima il nome"' : ''}><i class="fa-solid fa-check mr-1.5"></i> Vota</button>
+                                    <button onclick="votePoll('${item.id}', ${idx})" class="${voteBtnClass} px-4 py-2 rounded-xl text-xs font-bold transition flex items-center" ${!canVote ? 'title="Inserisci prima il nome o sondaggio chiuso"' : ''}><i class="fa-solid fa-check mr-1.5"></i> Vota</button>
                                     <button onclick="showVotersModal('${item.id}', ${idx})" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center shadow-2xs"><i class="fa-solid fa-list mr-1.5 text-indigo-600"></i> Votanti (${count})</button>
                                 </div>
                             </div>
@@ -1729,36 +1912,55 @@
                 const appUrl = cleanBaseUrl + '#sondaggi';
                 const waText = encodeURIComponent(`📊 *Sondaggio 3E*\n*${item.title}*\nTotale voti: ${totalVotes}\n\n🔗 *Vota qui:* ${appUrl}`);
 
-                let voterSectionHtml = !currentVoter ? `
-                    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-4 rounded-2xl border border-indigo-100 flex flex-col sm:flex-row items-center gap-3">
-                        <div class="flex items-center space-x-3 w-full">
-                            <div class="bg-indigo-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-md"><i class="fa-solid fa-child"></i></div>
-                            <input type="text" id="voterInput_${item.id}" placeholder="Nome e cognome del bambino/a..." class="w-full bg-white border border-indigo-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                let voterSectionHtml = '';
+                if (isClosed) {
+                    voterSectionHtml = `
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 flex items-center space-x-3 text-xs font-bold text-amber-900">
+                            <i class="fa-solid fa-lock text-amber-600 text-base"></i>
+                            <span>Votazioni chiuse dall'amministratore. Puoi comunque consultare i risultati e i votanti.</span>
                         </div>
-                        <button onclick="validateVoter('${item.id}')" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center"><i class="fa-solid fa-check-to-slot mr-1.5"></i> Conferma Nome</button>
-                    </div>
-                ` : `
-                    <div class="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 flex justify-between items-center shadow-2xs">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-emerald-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-md"><i class="fa-solid fa-check"></i></div>
-                            <div class="text-xs">
-                                <span class="text-slate-500 block font-medium">Stai votando per:</span>
-                                <span class="font-black text-emerald-950 text-sm">${escapeHtml(currentVoter)}</span>
+                    `;
+                } else if (!currentVoter) {
+                    voterSectionHtml = `
+                        <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-4 rounded-2xl border border-indigo-100 flex flex-col sm:flex-row items-center gap-3">
+                            <div class="flex items-center space-x-3 w-full">
+                                <div class="bg-indigo-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-md"><i class="fa-solid fa-child"></i></div>
+                                <input type="text" id="voterInput_${item.id}" placeholder="Nome e cognome del bambino/a..." class="w-full bg-white border border-indigo-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
                             </div>
+                            <button onclick="validateVoter('${item.id}')" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center"><i class="fa-solid fa-check-to-slot mr-1.5"></i> Conferma Nome</button>
                         </div>
-                        <button onclick="resetVoter('${item.id}')" class="bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">Cambia nome</button>
-                    </div>
-                `;
+                    `;
+                } else {
+                    voterSectionHtml = `
+                        <div class="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 flex justify-between items-center shadow-2xs">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-emerald-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-md"><i class="fa-solid fa-check"></i></div>
+                                <div class="text-xs">
+                                    <span class="text-slate-500 block font-medium">Stai votando per:</span>
+                                    <span class="font-black text-emerald-950 text-sm">${escapeHtml(currentVoter)}</span>
+                                </div>
+                            </div>
+                            <button onclick="resetVoter('${item.id}')" class="bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">Cambia nome</button>
+                        </div>
+                    `;
+                }
+
+                const adminLockBtn = isAdmin ? `
+                    <button onclick="togglePollClosed('${item.id}')" class="${isClosed ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} p-2.5 rounded-xl transition" title="${isClosed ? 'Riapri sondaggio' : 'Chiudi votazioni'}">
+                        <i class="fa-solid ${isClosed ? 'fa-lock' : 'fa-lock-open'} text-sm"></i>
+                    </button>
+                ` : '';
 
                 return `
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4 transition hover:shadow-md">
                     <div class="flex justify-between items-start">
                         <div class="space-y-1">
-                            <span class="inline-flex items-center gap-1.5 bg-violet-50 text-violet-700 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border border-violet-100"><i class="fa-solid fa-square-poll-vertical"></i> Sondaggio Attivo</span>
+                            <span class="inline-flex items-center gap-1.5 ${isClosed ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-violet-50 text-violet-700 border-violet-100'} text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border"><i class="fa-solid fa-square-poll-vertical"></i> ${isClosed ? 'Sondaggio Chiuso' : 'Sondaggio Attivo'}</span>
                             <h3 class="font-black text-slate-900 text-base mt-1">${escapeHtml(item.title)}</h3>
                             ${item.details ? `<p class="text-xs text-slate-500 font-medium">${escapeHtml(item.details)}</p>` : ''}
                         </div>
                         <div class="flex items-center space-x-2 shrink-0">
+                            ${adminLockBtn}
                             <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                             ${getAdminButtons('sondaggi', item.id)}
                         </div>
@@ -1766,7 +1968,7 @@
                     ${voterSectionHtml}
                     <div class="space-y-3 pt-1">${optionsHtml}</div>
                     <div class="flex justify-between items-center pt-3 border-t border-slate-100">
-                        <button onclick="showVotersModal('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2"><i class="fa-solid fa-chart-pie text-indigo-600"></i><span>Visualizza Riepilogo Voti</span></button>
+                        <button onclick="showVotersModal('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2"><i class="fa-solid fa-chart-pie text-indigo-600"></i><span>${isAdmin ? 'Gestisci / Riepilogo Voti' : 'Visualizza Riepilogo Voti'}</span></button>
                         <div class="text-xs font-black text-slate-600">Totale votanti: <span class="text-indigo-700 text-sm bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100 ml-1">${totalVotes}</span></div>
                     </div>
                 </div>`;
