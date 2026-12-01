@@ -647,67 +647,67 @@
         let fondoChartInstance = null;
         let previousDataSnapshot = null;
 
-        // MENU AUTUNNALE COMUNE DELL'AQUILA - NORMALE (Novembre 2026 - Vivenda)
+        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - NORMALE (Vivenda)[cite: 3]
         const menuMensaComune = {
             settimana1: {
-                1: { giorno: "Lunedì", primo: "Pasta olio e Parmigiano", secondo: "Platessa gratinata", contorno: "Piselli al tegame" },
-                2: { giorno: "Martedì", primo: "Pasta al pomodoro", secondo: "Robiola", contorno: "Insalata di carote, lattuga e finocchi" },
-                3: { giorno: "Mercoledì", primo: "Risotto con spinaci", secondo: "Polpette di Vitellone", contorno: "Carote all'olio" },
-                4: { giorno: "Giovedì", primo: "Quadrucci in brodo vegetale", secondo: "Strascetti di tacchino alla salvia", contorno: "Finocchi gratinati" },
-                5: { giorno: "Venerdì", primo: "Pasta di farro al pomodoro", secondo: "Frittata al forno", contorno: "Fagiolini all'olio" }
+                1: { giorno: "Lunedì (30/11)", primo: "Pasta olio e Parmigiano", secondo: "Platessa gratinata", contorno: "Piselli al tegame" },
+                2: { giorno: "Martedì (01/12)", primo: "Quadrucci in brodo", secondo: "Bocconcini di tacchino gratinati", contorno: "Purè di patate" },
+                3: { giorno: "Mercoledì (02/12)", primo: "Risotto al pomodoro", secondo: "Polpette di Vitellone", contorno: "Carote all'olio" },
+                4: { giorno: "Giovedì (03/12)", primo: "Pasta e Lenticchie", secondo: "Caciotta", contorno: "Insalata di Carote, lattuga e finocchi" },
+                5: { giorno: "Venerdì (04/12)", primo: "Pasta Sen. Cappelli al pomodoro", secondo: "Frittata al forno", contorno: "Spinaci all'olio" }
             },
             settimana2: {
-                1: { giorno: "Lunedì", primo: "Riso e piselli", secondo: "Ciliegine di mozzarella", contorno: "Insalata verde" },
-                2: { giorno: "Martedì", primo: "Sagnette e fagioli", secondo: "Bocconcini di Pollo gratinati", contorno: "Bieta all'olio" },
-                3: { giorno: "Mercoledì", primo: "Pasta al pomodoro", secondo: "Merluzzo gratinato", contorno: "Spinaci all'olio" },
-                4: { giorno: "Giovedì", primo: "Pasta al ragù di pesce fresco dell'Adriatico", secondo: "Frittata al forno + Dolce*", contorno: "Carote gratinate" },
-                5: { giorno: "Venerdì", primo: "Pasta olio e Parmigiano", secondo: "Polpette di maiale", contorno: "Patate al forno" }
+                1: { giorno: "Lunedì (07/12)", vacanza: true, nota: "Vacanza / Chiusura" },
+                2: { giorno: "Martedì (08/12)", vacanza: true, nota: "Festa dell'Immacolata" },
+                3: { giorno: "Mercoledì (09/12)", vacanza: true, nota: "Vacanza" },
+                4: { giorno: "Giovedì (10/12)", vacanza: true, nota: "Vacanza" },
+                5: { giorno: "Venerdì (11/12)", vacanza: true, nota: "Vacanza" }
             },
             settimana3: {
-                1: { giorno: "Lunedì", primo: "Pasta integrale al pomodoro", secondo: "Frittata con spinaci al forno", contorno: "Fagiolini" },
-                2: { giorno: "Martedì", primo: "Gnocchetti sardi ricotta e pomodoro", secondo: "Polpette di pollo", contorno: "Bieta all'olio" },
-                3: { giorno: "Mercoledì", primo: "Risotto alla Zucca", secondo: "Arista di maiale", contorno: "Cavolfiori gratinati" },
-                4: { giorno: "Giovedì", primo: "Pasta olio e Parmigiano", secondo: "Robiola", contorno: "Insalata verde" },
-                5: { giorno: "Venerdì", primo: "Passato di legumi con orzo", secondo: "Platessa gratinata con nocciole", contorno: "Spinaci all'olio" }
+                1: { giorno: "Lunedì (14/12)", primo: "Pasta al pomodoro", secondo: "Merluzzo gratinato", contorno: "Spinaci all'olio" },
+                2: { giorno: "Martedì (15/12)", primo: "Pasta olio e Parmigiano", secondo: "Fior di latte", contorno: "Insalata verde" },
+                3: { giorno: "Mercoledì (16/12)", primo: "Risotto alla Zucca", secondo: "Frittata con spinaci al forno", contorno: "Fagiolini all'olio" },
+                4: { giorno: "Giovedì (17/12)", primo: "Gnocchetti sardi al pomodoro", secondo: "Polpette di pollo", contorno: "Bieta all'olio" },
+                5: { giorno: "Venerdì (18/12)", primo: "Passato di legumi con orzo", secondo: "Arrosto di tacchino", contorno: "Cavolfiori gratinati" }
             },
             settimana4: {
-                1: { giorno: "Lunedì", primo: "Pasta al pomodoro", secondo: "Spezzatino di maiale con patate", contorno: "Frutta di stagione" },
-                2: { giorno: "Martedì", primo: "Riso olio e parmigiano", secondo: "Merluzzo Gratinato", contorno: "Fagiolini all'olio" },
-                3: { giorno: "Mercoledì", primo: "Pasta al pomodoro", secondo: "Burger di Lenticchie e Purè di carote + Cioccolato Bio", contorno: "Frutta" },
-                4: { giorno: "Giovedì", primo: "Timballo di Pasta al forno", secondo: "Formaggio / Secondo del giorno", contorno: "Insalatona cavolo cappuccio e carote" },
-                5: { giorno: "Venerdì", primo: "Pasta olio e Parmigiano", secondo: "Hamburger di pollo", contorno: "Insalata di lattuga finocchi e noci" }
+                1: { giorno: "Lunedì (21/12)", primo: "Pasta olio e parmigiano", secondo: "Frittata al forno", contorno: "Bieta all'olio" },
+                2: { giorno: "Martedì (22/12) - Menu di Natale", primo: "Lasagna", secondo: "Pandorino + Succo di frutta", contorno: "Insalatona lattuga carote finocchi e mais" },
+                3: { giorno: "Mercoledì (23/12)", vacanza: true, nota: "Vacanze Natalizie" },
+                4: { giorno: "Giovedì (24/12)", vacanza: true, nota: "Vigilia di Natale" },
+                5: { giorno: "Venerdì (25/12)", vacanza: true, nota: "Natale" }
             }
         };
 
-        // MENU AUTUNNALE COMUNE DELL'AQUILA - LEGGERO (Novembre 2026 - Vivenda)
+        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - LEGGERO (Vivenda)[cite: 3]
         const menuMensaLeggero = {
             settimana1: {
-                1: { giorno: "Lunedì", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
-                2: { giorno: "Martedì", primo: "Pasta in bianco", secondo: "Scaglie di Parmigiano", contorno: "Verdura cruda" },
-                3: { giorno: "Mercoledì", primo: "Riso in bianco", secondo: "Carne al vapore", contorno: "Carote all'olio" },
-                4: { giorno: "Giovedì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
-                5: { giorno: "Venerdì", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" }
+                1: { giorno: "Lunedì (30/11)", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
+                2: { giorno: "Martedì (01/12)", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
+                3: { giorno: "Mercoledì (02/12)", primo: "Riso in bianco", secondo: "Carne al vapore", contorno: "Carote all'olio" },
+                4: { giorno: "Giovedì (03/12)", primo: "Pasta in bianco", secondo: "Scaglie di Parmigiano", contorno: "Verdura cruda" },
+                5: { giorno: "Venerdì (04/12)", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" }
             },
             settimana2: {
-                1: { giorno: "Lunedì", primo: "Riso in bianco", secondo: "Scaglie di Parmigiano", contorno: "Verdura cruda" },
-                2: { giorno: "Martedì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
-                3: { giorno: "Mercoledì", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
-                4: { giorno: "Giovedì", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Carote all'olio" },
-                5: { giorno: "Venerdì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Patate all'olio" }
+                1: { giorno: "Lunedì (07/12)", vacanza: true, nota: "Vacanza / Chiusura" },
+                2: { giorno: "Martedì (08/12)", vacanza: true, nota: "Festa dell'Immacolata" },
+                3: { giorno: "Mercoledì (09/12)", vacanza: true, nota: "Vacanza" },
+                4: { giorno: "Giovedì (10/12)", vacanza: true, nota: "Vacanza" },
+                5: { giorno: "Venerdì (11/12)", vacanza: true, nota: "Vacanza" }
             },
             settimana3: {
-                1: { giorno: "Lunedì", primo: "Pasta integrale in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
-                2: { giorno: "Martedì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
-                3: { giorno: "Mercoledì", primo: "Riso in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
-                4: { giorno: "Giovedì", primo: "Pasta in bianco", secondo: "Scaglie di Parmigiano", contorno: "Verdura cruda" },
-                5: { giorno: "Venerdì", primo: "Riso in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" }
+                1: { giorno: "Lunedì (14/12)", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
+                2: { giorno: "Martedì (15/12)", primo: "Pasta in bianco", secondo: "Scaglie di Parmigiano", contorno: "Verdura cruda" },
+                3: { giorno: "Mercoledì (16/12)", primo: "Riso in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
+                4: { giorno: "Giovedì (17/12)", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
+                5: { giorno: "Venerdì (18/12)", primo: "Riso in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" }
             },
             settimana4: {
-                1: { giorno: "Lunedì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Patate all'olio" },
-                2: { giorno: "Martedì", primo: "Riso in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
-                3: { giorno: "Mercoledì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Carote all'olio" },
-                4: { giorno: "Giovedì", primo: "Pasta in bianco", secondo: "Scaglie di Parmigiano", contorno: "Verdura cruda" },
-                5: { giorno: "Venerdì", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" }
+                1: { giorno: "Lunedì (21/12)", primo: "Pasta in bianco", secondo: "Carne al vapore", contorno: "Verdura cotta" },
+                2: { giorno: "Martedì (22/12) - Menu di Natale", primo: "Pasta o riso in bianco", secondo: "Carne o pesce al vapore + Pandorino", contorno: "Verdura cotta" },
+                3: { giorno: "Mercoledì (23/12)", vacanza: true, nota: "Vacanze Natalizie" },
+                4: { giorno: "Giovedì (24/12)", vacanza: true, nota: "Vigilia di Natale" },
+                5: { giorno: "Venerdì (25/12)", vacanza: true, nota: "Natale" }
             }
         };
 
@@ -726,7 +726,7 @@
             const currentDateNum = now.getDate();
             const currentMonth = now.getMonth();
 
-            if (dayOfWeek < 1 || dayOfWeek > 5 || currentMonth !== 10) {
+            if (dayOfWeek < 1 || dayOfWeek > 5 || currentMonth !== 11) {
                 container.innerHTML = `
                     <div class="bg-slate-100 text-slate-600 p-4 rounded-2xl text-xs font-bold text-center border border-slate-200">
                         🌿 Oggi è fine settimana o festivo: la mensa scolastica non è attiva.
@@ -736,18 +736,34 @@
             }
 
             let settimanaKey = 'settimana1';
-            if (currentDateNum >= 9 && currentDateNum <= 13) settimanaKey = 'settimana2';
-            else if (currentDateNum >= 16 && currentDateNum <= 20) settimanaKey = 'settimana3';
-            else if (currentDateNum >= 23 && currentDateNum <= 27) settimanaKey = 'settimana4';
-            else if (currentDateNum >= 30) settimanaKey = 'settimana1';
+            if (currentDateNum >= 7 && currentDateNum <= 11) settimanaKey = 'settimana2';
+            else if (currentDateNum >= 14 && currentDateNum <= 18) settimanaKey = 'settimana3';
+            else if (currentDateNum >= 21 && currentDateNum <= 25) settimanaKey = 'settimana4';
+            else if (currentDateNum >= 28) {
+                container.innerHTML = `
+                    <div class="bg-slate-100 text-slate-600 p-4 rounded-2xl text-xs font-bold text-center border border-slate-200">
+                        🎄 Vacanze natalizie: la mensa scolastica è sospesa.
+                    </div>
+                `;
+                return;
+            }
 
             const oggiMenu = datasetAttivo[settimanaKey][dayOfWeek];
+
+            if (oggiMenu.vacanza) {
+                container.innerHTML = `
+                    <div class="bg-slate-100 text-slate-700 p-4 rounded-2xl text-xs font-bold text-center border border-slate-200">
+                        ❄️ ${oggiMenu.giorno} — ${oggiMenu.nota || 'Vacanza'}: la mensa scolastica non è attiva.
+                    </div>
+                `;
+                return;
+            }
 
             container.innerHTML = `
                 <div class="bg-gradient-to-r from-emerald-700 via-teal-800 to-emerald-900 text-white p-5 rounded-3xl shadow-lg border border-emerald-500/30">
                     <div class="flex justify-between items-center mb-2">
                         <span class="backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${badgeColore}">${etichettaStile} (${oggiMenu.giorno})</span>
-                        <span class="text-xs text-emerald-200 font-bold">Comune dell'Aquila • Novembre</span>
+                        <span class="text-xs text-emerald-200 font-bold">Comune dell'Aquila • Dicembre</span>
                     </div>
                     <div class="space-y-1 text-xs sm:text-sm font-medium mt-2">
                         <p>• <strong>Primo:</strong> ${oggiMenu.primo}</p>
@@ -970,25 +986,28 @@
         }
 
         function saveSnakeScoreToFirebase(name, finalScore) {
-            const { db, ref, set } = window.fbDB;
-            if (!dbData.snakeScores) dbData.snakeScores = {};
-            let existingUserKey = null;
-            for (const key in dbData.snakeScores) {
-                if (dbData.snakeScores[key].name.toLowerCase() === name.toLowerCase()) {
-                    existingUserKey = key;
-                    break;
+            const { db, ref, runTransaction } = window.fbDB;
+            const scoresRef = ref(db, 'classe3e/snakeScores');
+            runTransaction(scoresRef, (currentScores) => {
+                const scoresObj = currentScores || {};
+                let existingUserKey = null;
+                for (const key in scoresObj) {
+                    if (scoresObj[key] && scoresObj[key].name && scoresObj[key].name.toLowerCase() === name.toLowerCase()) {
+                        existingUserKey = key;
+                        break;
+                    }
                 }
-            }
-            if (existingUserKey) {
-                if (finalScore > dbData.snakeScores[existingUserKey].score) {
-                    dbData.snakeScores[existingUserKey].score = finalScore;
-                    dbData.snakeScores[existingUserKey].date = Date.now();
+                if (existingUserKey) {
+                    if (finalScore > (scoresObj[existingUserKey].score || 0)) {
+                        scoresObj[existingUserKey].score = finalScore;
+                        scoresObj[existingUserKey].date = Date.now();
+                    }
+                } else {
+                    const newKey = 'player_' + Date.now();
+                    scoresObj[newKey] = { name: name, score: finalScore, date: Date.now() };
                 }
-            } else {
-                const newKey = 'player_' + Date.now();
-                dbData.snakeScores[newKey] = { name: name, score: finalScore, date: Date.now() };
-            }
-            set(ref(db, 'classe3e'), dbData);
+                return scoresObj;
+            });
         }
 
         function renderSnakeLeaderboard() {
@@ -1372,21 +1391,26 @@
         function votePoll(pollId, optionIndex) {
             const childName = activeVoterSession[pollId];
             if (!childName) { alert('Prima di votare devi inserire il nome!'); return; }
-            const { db, ref, set } = window.fbDB;
+            const { db, ref, runTransaction } = window.fbDB;
             if (!dbData.sondaggi || !dbData.sondaggi[pollId]) return;
 
-            let poll = dbData.sondaggi[pollId];
-            if (!poll.votes) poll.votes = {};
-
-            for (const idx in poll.votes) {
-                if (!Array.isArray(poll.votes[idx])) poll.votes[idx] = [];
-                poll.votes[idx] = poll.votes[idx].filter(name => name.toLowerCase() !== childName.toLowerCase());
-            }
-
-            if (!poll.votes[optionIndex]) poll.votes[optionIndex] = [];
-            poll.votes[optionIndex].push(childName);
-
-            set(ref(db, 'classe3e'), dbData).then(() => { renderAll(); });
+            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
+            runTransaction(votesRef, (currentVotes) => {
+                const poll = dbData.sondaggi[pollId];
+                const votes = currentVotes || {};
+                if (poll && Array.isArray(poll.options)) {
+                    poll.options.forEach((_, idx) => {
+                        if (!Array.isArray(votes[idx])) votes[idx] = [];
+                    });
+                }
+                for (const idx in votes) {
+                    if (!Array.isArray(votes[idx])) votes[idx] = [];
+                    votes[idx] = votes[idx].filter(name => name.toLowerCase() !== childName.toLowerCase());
+                }
+                if (!Array.isArray(votes[optionIndex])) votes[optionIndex] = [];
+                votes[optionIndex].push(childName);
+                return votes;
+            }).then(() => { renderAll(); });
         }
 
         function showVotersModal(pollId, optionIndex = null) {
