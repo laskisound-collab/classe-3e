@@ -126,7 +126,7 @@
                 </div>
             </div>
 
-            <!-- Riquadro Zaino e Cartella per il giorno successivo -->
+            <!-- Riquadro Zaino e Cartella per il giorno successivo (gestibile da Admin) -->
             <div id="tomorrowBackpackBox"></div>
 
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
@@ -237,7 +237,7 @@
                         <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm"><i class="fa-solid fa-hourglass-half"></i></span>
                         Conto alla Rovescia
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Eventi importanti, gite e fine scuola</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Eventi importanti, gite e fine scuola (con sfondo personalizzabile)</p>
                 </div>
                 <button onclick="openAddModal('countdown')" class="admin-only hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-indigo-200 transition flex items-center space-x-1.5">
                     <i class="fa-solid fa-plus"></i><span>Nuovo Countdown</span>
@@ -588,11 +588,48 @@
                     <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelDetails">Descrizione / Note (Opzionale)</label>
                     <textarea id="inputDetails" rows="4" placeholder="Note..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium"></textarea>
                 </div>
-                <div>
+                <div id="countdownBgWrapper" class="hidden space-y-2 bg-purple-50/70 p-3.5 rounded-2xl border border-purple-200/80">
+                    <label class="block text-xs font-black text-purple-950"><i class="fa-solid fa-image mr-1 text-purple-600"></i> Immagine di Sfondo Intero Riquadro (Opzionale)</label>
+                    <input type="file" id="inputBgFile" accept="image/*" onchange="handleCountdownBgFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer">
+                    <input type="text" id="inputBgUrl" placeholder="Oppure incolla link immagine https://..." oninput="updateCountdownBgPreview(this.value)" class="w-full bg-white border border-purple-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+                    <div id="countdownBgPreviewBox" class="hidden pt-1 space-y-2">
+                        <img id="countdownBgPreviewImg" src="" alt="Anteprima sfondo" class="w-full h-24 object-cover rounded-xl border border-purple-200 shadow-2xs">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-purple-200">
+                            <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Sfondo pronto (testo sovrapposto visibile)</span>
+                            <button type="button" onclick="clearCountdownBg()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-rose-50">Rimuovi</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="fileUrlWrapper">
                     <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelFileUrl">Link Web / Link PDF Ufficiale</label>
                     <input type="text" id="inputFileUrl" placeholder="https://link-al-pdf.com" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium">
                 </div>
                 <button type="submit" id="saveBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-indigo-200 transition">Pubblica</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Gestione Zaino & Nota del Giorno (Admin) -->
+    <div id="backpackModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-black text-slate-900" id="backpackModalTitle">Modifica Zaino & Nota</h3>
+                <button onclick="closeBackpackModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveBackpackOverride(event)" class="space-y-4">
+                <input type="hidden" id="backpackTargetDayKey">
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">Nota / Avviso speciale nello zaino (Opzionale)</label>
+                    <input type="text" id="backpackNoteInput" placeholder="Es. Ricordarsi ombrello / Doppio zaino / Portare astuccio" class="w-full bg-amber-50/70 border border-amber-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-inner">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">Cosa mettere nello zaino (Materie / Libri / Materiale)</label>
+                    <textarea id="backpackCustomItemsInput" rows="4" placeholder="Lascia vuoto per usare le materie dell'orario, oppure scrivi tu l'elenco esatto..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner"></textarea>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="resetBackpackOverride()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-2xl text-xs font-bold transition">Ripristina Orario</button>
+                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-2xl text-xs font-bold shadow-lg shadow-indigo-200 transition">Salva Zaino</button>
+                </div>
             </form>
         </div>
     </div>
@@ -633,6 +670,7 @@
         let dbData = { 
             compiti: {}, 
             orario: {}, 
+            backpackOverrides: {},
             mensa: {}, 
             libri: {
                 default_libro_verde: {
@@ -795,47 +833,156 @@
             `;
         }
 
-        // Logica Zaino e Cartella per il giorno scolastico successivo
+        // Logica Zaino e Cartella per il giorno scolastico successivo + Controlli Admin
         function getNextSchoolDayInfo() {
             const now = new Date();
             const day = now.getDay(); // 0=Dom, 1=Lun, ..., 5=Ven, 6=Sab
             const dayNames = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+            const dayKeys = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'];
 
             let targetDayIndex;
             let prefixLabel;
-            if (day === 5) { // Venerdì -> Lunedì
+            if (day === 5) {
                 targetDayIndex = 1;
                 prefixLabel = "Prossimo giorno di scuola (Lunedì)";
-            } else if (day === 6) { // Sabato -> Lunedì
+            } else if (day === 6) {
                 targetDayIndex = 1;
                 prefixLabel = "Prossimo giorno di scuola (Lunedì)";
-            } else if (day === 0) { // Domenica -> Lunedì
+            } else if (day === 0) {
                 targetDayIndex = 1;
                 prefixLabel = "Domani (Lunedì)";
-            } else { // Lun..Gio -> giorno successivo
+            } else {
                 targetDayIndex = day + 1;
                 prefixLabel = `Domani (${dayNames[targetDayIndex]})`;
             }
 
-            return { targetDayIndex, targetDayName: dayNames[targetDayIndex], prefixLabel };
+            return {
+                targetDayIndex,
+                targetDayName: dayNames[targetDayIndex],
+                targetDayKey: dayKeys[targetDayIndex],
+                prefixLabel
+            };
+        }
+
+        function openBackpackModal(dayKey, dayName) {
+            if (!isAdmin) return;
+            const existing = (dbData.backpackOverrides && dbData.backpackOverrides[dayKey]) || {};
+            document.getElementById('backpackTargetDayKey').value = dayKey;
+            document.getElementById('backpackModalTitle').innerText = `Zaino & Nota - ${dayName}`;
+            document.getElementById('backpackNoteInput').value = existing.note || '';
+            document.getElementById('backpackCustomItemsInput').value = existing.customItems || '';
+            document.getElementById('backpackModal').classList.remove('hidden');
+        }
+
+        function closeBackpackModal() {
+            document.getElementById('backpackModal').classList.add('hidden');
+        }
+
+        function saveBackpackOverride(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const dayKey = document.getElementById('backpackTargetDayKey').value;
+            const note = document.getElementById('backpackNoteInput').value.trim();
+            const customItems = document.getElementById('backpackCustomItemsInput').value.trim();
+            const existing = (dbData.backpackOverrides && dbData.backpackOverrides[dayKey]) || {};
+
+            const payload = {
+                note,
+                customItems,
+                hidden: Boolean(existing.hidden),
+                updatedAt: Date.now()
+            };
+
+            if (!dbData.backpackOverrides) dbData.backpackOverrides = {};
+            dbData.backpackOverrides[dayKey] = payload;
+
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/backpackOverrides/${dayKey}`), payload).then(() => {
+                closeBackpackModal();
+                renderTomorrowBackpack();
+            });
+        }
+
+        function resetBackpackOverride() {
+            if (!isAdmin) return;
+            const dayKey = document.getElementById('backpackTargetDayKey').value;
+            if (dbData.backpackOverrides) delete dbData.backpackOverrides[dayKey];
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/backpackOverrides/${dayKey}`), null).then(() => {
+                closeBackpackModal();
+                renderTomorrowBackpack();
+            });
+        }
+
+        function toggleBackpackDayHidden(dayKey) {
+            if (!isAdmin) return;
+            const existing = (dbData.backpackOverrides && dbData.backpackOverrides[dayKey]) || {};
+            const nextHidden = !existing.hidden;
+            const payload = {
+                note: existing.note || '',
+                customItems: existing.customItems || '',
+                hidden: nextHidden,
+                updatedAt: Date.now()
+            };
+            if (!dbData.backpackOverrides) dbData.backpackOverrides = {};
+            dbData.backpackOverrides[dayKey] = payload;
+
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/backpackOverrides/${dayKey}`), payload).then(() => {
+                renderTomorrowBackpack();
+            });
         }
 
         function renderTomorrowBackpack() {
             const box = document.getElementById('tomorrowBackpackBox');
             if (!box) return;
 
-            const { targetDayName, prefixLabel } = getNextSchoolDayInfo();
+            const { targetDayName, targetDayKey, prefixLabel } = getNextSchoolDayInfo();
+            const override = (dbData.backpackOverrides && dbData.backpackOverrides[targetDayKey]) || {};
             const orarioItems = Object.values(dbData.orario || {});
             const matchedSchedule = orarioItems.find(item =>
                 (item.title || '').toLowerCase().includes(targetDayName.toLowerCase())
             );
 
-            if (!matchedSchedule) {
-                box.innerHTML = '';
+            if (override.hidden) {
+                if (!isAdmin) {
+                    box.innerHTML = '';
+                    return;
+                }
+                box.innerHTML = `
+                    <div class="bg-slate-100/90 border border-dashed border-slate-300 p-4 rounded-3xl flex items-center justify-between gap-3">
+                        <div class="text-xs font-bold text-slate-600 flex items-center gap-2">
+                            <i class="fa-solid fa-eye-slash text-slate-400"></i>
+                            <span>Zaino per <strong>${escapeHtml(targetDayName)}</strong> nascosto ai genitori.</span>
+                        </div>
+                        <button onclick="toggleBackpackDayHidden('${targetDayKey}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs">
+                            Ripristina giorno
+                        </button>
+                    </div>
+                `;
                 return;
             }
 
-            const scheduleText = `${matchedSchedule.title || ''} ${matchedSchedule.details || ''}`.toLowerCase();
+            if (!matchedSchedule && !override.note && !override.customItems) {
+                if (!isAdmin) {
+                    box.innerHTML = '';
+                    return;
+                }
+                box.innerHTML = `
+                    <div class="bg-white p-4 rounded-3xl shadow-sm border border-sky-200/80 flex items-center justify-between gap-3">
+                        <div class="text-xs font-bold text-slate-600">
+                            <i class="fa-solid fa-briefcase text-sky-600 mr-1.5"></i> Nessun orario trovato per <strong>${escapeHtml(targetDayName)}</strong>. Puoi comunque inserire una nota zaino:
+                        </div>
+                        <button onclick="openBackpackModal('${targetDayKey}', '${targetDayName}')" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            + Nota / Zaino
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const baseText = override.customItems ? override.customItems : (matchedSchedule ? matchedSchedule.details || '' : '');
+            const scheduleText = `${matchedSchedule ? matchedSchedule.title || '' : ''} ${baseText}`.toLowerCase();
             const allSubjects = ['Italiano', 'Matematica', 'Inglese', 'Storia/Geografia', 'Scienze', 'Altro'];
             const detectedSubjects = allSubjects.filter(subj => {
                 if (subj === 'Storia/Geografia') {
@@ -854,9 +1001,16 @@
                 return scheduleText.includes(mat);
             });
 
+            const noteBannerHtml = override.note
+                ? `<div class="bg-amber-50 border border-amber-300 text-amber-950 px-4 py-3 rounded-2xl text-xs font-black flex items-center gap-2.5 shadow-2xs">
+                    <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-bell"></i></span>
+                    <span>${escapeHtml(override.note)}</span>
+                   </div>`
+                : '';
+
             const subjectsChipsHtml = detectedSubjects.length > 0
                 ? detectedSubjects.map(s => `<span class="bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-xl text-[11px] font-black">${escapeHtml(s)}</span>`).join('')
-                : `<span class="text-xs text-slate-500 font-medium">Dettagli orario: ${escapeHtml(matchedSchedule.details || '')}</span>`;
+                : '';
 
             const relatedCompitiHtml = relatedCompiti.length > 0
                 ? `<div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
@@ -864,6 +1018,17 @@
                     ${relatedCompiti.map(c => `<div class="text-xs text-slate-700 font-bold bg-indigo-50/60 px-3 py-1.5 rounded-xl border border-indigo-100/80">• <strong>${escapeHtml(c.materia)}:</strong> ${escapeHtml(c.title)}</div>`).join('')}
                    </div>`
                 : '';
+
+            const adminControlsHtml = isAdmin
+                ? `<div class="flex items-center space-x-1.5">
+                    <button onclick="openBackpackModal('${targetDayKey}', '${targetDayName}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1" title="Modifica contenuto zaino o aggiungi nota">
+                        <i class="fa-solid fa-pen"></i><span>Modifica / Nota</span>
+                    </button>
+                    <button onclick="toggleBackpackDayHidden('${targetDayKey}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Cancella / Nascondi questo giorno">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                   </div>`
+                : `<button onclick="switchTab('orario')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 self-start sm:self-center">Vedi Orario →</button>`;
 
             box.innerHTML = `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-sky-200/80 space-y-2.5">
@@ -877,11 +1042,110 @@
                                 <h3 class="font-black text-slate-900 text-sm mt-1">Cosa mettere nello zaino per ${escapeHtml(prefixLabel)}</h3>
                             </div>
                         </div>
-                        <button onclick="switchTab('orario')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 self-start sm:self-center">Vedi Orario completo →</button>
+                        ${adminControlsHtml}
                     </div>
-                    <p class="text-xs text-slate-600 font-medium whitespace-pre-line bg-slate-50 p-3 rounded-2xl border border-slate-100">${escapeHtml(matchedSchedule.details || '')}</p>
-                    <div class="flex flex-wrap items-center gap-1.5 pt-1">${subjectsChipsHtml}</div>
+                    ${noteBannerHtml}
+                    ${baseText ? `<p class="text-xs text-slate-700 font-medium whitespace-pre-line bg-slate-50 p-3 rounded-2xl border border-slate-100">${escapeHtml(baseText)}</p>` : ''}
+                    ${subjectsChipsHtml ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${subjectsChipsHtml}</div>` : ''}
                     ${relatedCompitiHtml}
+                </div>
+            `;
+        }
+
+        // Gestione immagine di sfondo a pieno riquadro + anteprima per il Conto alla Rovescia
+        function handleCountdownBgFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxWidth = 960;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('inputBgUrl').value = compressedDataUrl;
+                    updateCountdownBgPreview(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateCountdownBgPreview(val) {
+            const previewBox = document.getElementById('countdownBgPreviewBox');
+            const previewImg = document.getElementById('countdownBgPreviewImg');
+            if (!previewBox) return;
+            const trimmed = (val || '').trim();
+            if (trimmed.length > 0) {
+                if (previewImg) previewImg.src = trimmed;
+                previewBox.classList.remove('hidden');
+            } else {
+                if (previewImg) previewImg.src = '';
+                previewBox.classList.add('hidden');
+            }
+        }
+
+        function clearCountdownBg() {
+            const fileEl = document.getElementById('inputBgFile');
+            const urlEl = document.getElementById('inputBgUrl');
+            if (fileEl) fileEl.value = '';
+            if (urlEl) urlEl.value = '';
+            updateCountdownBgPreview('');
+        }
+
+        function buildCountdownCardMarkup(cdItem, showDetails = false) {
+            const t = cdItem.date ? getTimeRemaining(cdItem.date) : { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
+            const isUrgent = t.days <= 2 && t.total > 0;
+            const hasBg = Boolean(cdItem.bgImage && cdItem.bgImage.trim());
+            const waText = encodeURIComponent(`⏳ *Conto alla rovescia 3E*\n*${cdItem.title}*\nMancano ${t.days} giorni, ${t.hours} ore e ${t.minutes} minuti!`);
+
+            const cardBgClass = hasBg
+                ? 'bg-slate-950 border-white/20'
+                : (isUrgent
+                    ? 'bg-gradient-to-br from-rose-950 via-purple-950 to-indigo-950 border-rose-500/50 animate-pulse'
+                    : 'bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-950 border-white/10');
+
+            const inlineBgStyle = hasBg
+                ? `style="background-image: url('${cdItem.bgImage.replace(/'/g, "\\'")}'); background-size: cover; background-position: center;"`
+                : '';
+
+            const overlayHtml = hasBg
+                ? `<div class="absolute inset-0 bg-slate-950/60 backdrop-blur-[1px] pointer-events-none"></div>`
+                : `<div class="absolute -right-4 -bottom-4 text-white/5 text-9xl font-black pointer-events-none"><i class="fa-solid fa-hourglass-half"></i></div>`;
+
+            const badgeLabel = showDetails
+                ? (isUrgent ? '⚠️ Scadenza imminente' : 'Conto alla Rovescia')
+                : 'Countdown';
+
+            const timerSpanId = showDetails ? 'id="homeCountdownContent"' : '';
+
+            return `
+                <div ${inlineBgStyle} class="${cardBgClass} text-white p-6 rounded-3xl shadow-xl flex justify-between items-center relative overflow-hidden border transition-all ${showDetails ? 'mb-4' : ''}">
+                    ${overlayHtml}
+                    <div class="space-y-2 z-10 flex-1 pr-3 drop-shadow">
+                        <span class="bg-black/40 backdrop-blur-md border border-white/25 text-white text-[10px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5"><i class="fa-solid fa-hourglass-half ${isUrgent ? 'text-amber-300' : 'text-emerald-300'}"></i> ${badgeLabel}</span>
+                        <h3 class="font-black text-lg text-white mt-1 drop-shadow-md">${escapeHtml(cdItem.title)}</h3>
+                        ${cdItem.date ? `<p class="text-xs text-white/90 font-semibold flex items-center gap-1.5 drop-shadow"><i class="fa-regular fa-calendar"></i>${new Date(cdItem.date).toLocaleString('it-IT')}</p>` : ''}
+                        ${(!showDetails && cdItem.details) ? `<p class="text-xs text-white/90 font-medium drop-shadow">${escapeHtml(cdItem.details)}</p>` : ''}
+                        <div class="pt-2 flex items-baseline space-x-2" ${timerSpanId}>
+                            <span class="text-2xl sm:text-3xl font-black ${isUrgent ? 'text-amber-300' : 'text-emerald-300'} tracking-tight drop-shadow-md">${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end space-y-2.5 z-10">
+                        <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-2xl transition shadow-lg flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        ${isAdmin ? `<div class="bg-black/40 backdrop-blur-md p-1.5 rounded-2xl border border-white/20">${getAdminButtons('countdown', cdItem.id)}</div>` : ''}
+                    </div>
                 </div>
             `;
         }
@@ -906,8 +1170,8 @@
                     osc.stop(ctx.currentTime + start + duration);
                 };
 
-                playTone(587.33, 0, 0.15); // Nota Re5
-                playTone(880, 0.15, 0.3);    // Nota La5
+                playTone(587.33, 0, 0.15);
+                playTone(880, 0.15, 0.3);
             } catch (e) {
                 console.log("Audio riprodotto o bloccato da policy browser", e);
             }
@@ -968,7 +1232,7 @@
                 if (val) {
                     if (previousDataSnapshot) {
                         Object.keys(val).forEach(section => {
-                            if (section !== 'stats' && section !== 'fondoIniziale' && section !== 'classRoster' && typeof val[section] === 'object' && val[section] !== null) {
+                            if (section !== 'stats' && section !== 'fondoIniziale' && section !== 'classRoster' && section !== 'backpackOverrides' && typeof val[section] === 'object' && val[section] !== null) {
                                 const prevCount = previousDataSnapshot[section] ? Object.keys(previousDataSnapshot[section]).length : 0;
                                 const newCount = Object.keys(val[section]).length;
                                 if (newCount > prevCount) {
@@ -1222,7 +1486,6 @@
             if (e.key === 'ArrowRight') changeSnakeDir('RIGHT');
         });
 
-        // Cancella solo i singoli compiti scaduti senza riscrivere l'intero nodo classe3e
         function checkAndCleanExpiredCompiti() {
             if (!dbData.compiti || !window.fbDB) return;
             const now = Date.now();
@@ -1469,9 +1732,11 @@
             document.getElementById('currentSection').value = section;
             document.getElementById('editItemId').value = itemId || '';
             document.getElementById('dataForm').reset();
+            clearCountdownBg();
             
             const materiaWrapper = document.getElementById('materiaWrapper');
             const dateWrapper = document.getElementById('dateWrapper');
+            const countdownBgWrapper = document.getElementById('countdownBgWrapper');
             const modalTitle = document.getElementById('modalTitle');
             const saveBtn = document.getElementById('saveBtn');
 
@@ -1484,6 +1749,10 @@
                 document.getElementById('inputDate').value = item.date || '';
                 document.getElementById('inputDetails').value = section === 'sondaggi' && item.options ? item.options.join('\n') : (item.details || '');
                 document.getElementById('inputFileUrl').value = item.fileUrl || '';
+                if (section === 'countdown' && item.bgImage) {
+                    document.getElementById('inputBgUrl').value = item.bgImage;
+                    updateCountdownBgPreview(item.bgImage);
+                }
             } else {
                 modalTitle.innerText = "Aggiungi a " + section.toUpperCase();
                 saveBtn.innerText = "Pubblica";
@@ -1491,6 +1760,7 @@
 
             materiaWrapper.classList.toggle('hidden', section !== 'compiti');
             dateWrapper.classList.toggle('hidden', section === 'orario' || section === 'mensa' || section === 'libri' || section === 'sondaggi' || section === 'compleanni');
+            if (countdownBgWrapper) countdownBgWrapper.classList.toggle('hidden', section !== 'countdown');
             document.getElementById('dataModal').classList.remove('hidden');
         }
 
@@ -1505,6 +1775,7 @@
             const date = document.getElementById('inputDate').value;
             const details = document.getElementById('inputDetails').value;
             const fileUrl = document.getElementById('inputFileUrl').value;
+            const bgImage = section === 'countdown' ? (document.getElementById('inputBgUrl').value.trim()) : '';
 
             const saveBtn = document.getElementById('saveBtn');
             saveBtn.innerText = "Salvataggio...";
@@ -1518,6 +1789,9 @@
             const existingClosed = (itemId && dbData[section][itemId]) ? Boolean(dbData[section][itemId].closed) : false;
 
             let itemData = { id: idToUse, title, materia: section === 'compiti' ? materia : '', date, details, fileUrl, createdAt: createdAtTime };
+            if (section === 'countdown') {
+                itemData.bgImage = bgImage;
+            }
 
             if (section === 'sondaggi') {
                 const optionsArr = details.split('\n').map(o => o.trim()).filter(o => o.length > 0);
@@ -1577,7 +1851,6 @@
             }).then(() => { renderAll(); });
         }
 
-        // Funzioni Admin per gestione voti e stato sondaggi
         function togglePollClosed(pollId) {
             if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
             const { db, ref, set } = window.fbDB;
@@ -1777,7 +2050,6 @@
                 contentEl.innerHTML = summaryHtml || `<p class="text-slate-400 text-xs text-center py-4 font-medium">Nessun voto registrato.</p>`;
             }
 
-            // Mancate risposte se impostato l'elenco alunni
             const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
             if (missingBox) {
                 if (roster.length > 0) {
@@ -1862,7 +2134,7 @@
             const t = getTimeRemaining(latestCD.date);
             const isUrgent = t.days <= 2 && t.total > 0;
             const homeCDHtml = document.getElementById('homeCountdownContent');
-            if (homeCDHtml) homeCDHtml.innerHTML = `<span class="text-2xl sm:text-3xl font-black ${isUrgent ? 'text-amber-300 animate-pulse' : 'text-emerald-400'} tracking-tight">${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s</span>`;
+            if (homeCDHtml) homeCDHtml.innerHTML = `<span class="text-2xl sm:text-3xl font-black ${isUrgent ? 'text-amber-300 animate-pulse' : 'text-emerald-300'} tracking-tight drop-shadow-md">${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s</span>`;
         }, 1000);
 
         function renderAll() {
@@ -1882,27 +2154,7 @@
                     homeCountdownContainer.innerHTML = '';
                 } else {
                     const latestCD = countdownData.sort((a, b) => b.createdAt - a.createdAt)[0];
-                    const t = latestCD.date ? getTimeRemaining(latestCD.date) : { days: 0, hours: 0, minutes: 0, seconds: 0 };
-                    const isUrgent = t.days <= 2 && t.total > 0;
-                    const cardBg = isUrgent ? 'bg-gradient-to-br from-rose-950 via-purple-950 to-indigo-950 border-rose-500/50 animate-pulse' : 'bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-950 border-white/10';
-                    const waText = encodeURIComponent(`⏳ *Conto alla rovescia 3E*\n*${latestCD.title}*\nMancano ${t.days} giorni, ${t.hours} ore e ${t.minutes} minuti!`);
-                    
-                    homeCountdownContainer.innerHTML = `
-                    <div class="${cardBg} text-white p-6 rounded-3xl shadow-xl flex justify-between items-center relative overflow-hidden mb-4 border transition-all">
-                        <div class="absolute -right-4 -bottom-4 text-white/5 text-9xl font-black pointer-events-none"><i class="fa-solid fa-hourglass-half"></i></div>
-                        <div class="space-y-2 z-10 flex-1 pr-3">
-                            <span class="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5"><i class="fa-solid fa-hourglass-half ${isUrgent ? 'text-amber-400' : 'text-emerald-400'}"></i> ${isUrgent ? '⚠️ Scadenza imminente' : 'Conto alla Rovescia'}</span>
-                            <h3 class="font-black text-lg text-white mt-1">${escapeHtml(latestCD.title)}</h3>
-                            ${latestCD.date ? `<p class="text-xs text-indigo-200 font-medium flex items-center gap-1.5"><i class="fa-regular fa-calendar"></i>${new Date(latestCD.date).toLocaleString('it-IT')}</p>` : ''}
-                            <div class="pt-2 flex items-baseline space-x-2" id="homeCountdownContent">
-                                <span class="text-2xl sm:text-3xl font-black ${isUrgent ? 'text-amber-300' : 'text-emerald-400'} tracking-tight">${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s</span>
-                            </div>
-                        </div>
-                        <div class="flex flex-col items-end space-y-2.5 z-10">
-                            <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-2xl transition shadow-lg flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
-                            ${isAdmin ? `<div class="bg-white/10 backdrop-blur-md p-1.5 rounded-2xl border border-white/20">${getAdminButtons('countdown', latestCD.id)}</div>` : ''}
-                        </div>
-                    </div>`;
+                    homeCountdownContainer.innerHTML = buildCountdownCardMarkup(latestCD, true);
                 }
             }
 
@@ -2018,28 +2270,7 @@
             });
 
             // Countdown Tab
-            renderCustomSection('countdown', 'list-countdown', item => {
-                const t = item.date ? getTimeRemaining(item.date) : { days: 0, hours: 0, minutes: 0, seconds: 0 };
-                const isUrgent = t.days <= 2 && t.total > 0;
-                const waText = encodeURIComponent(`⏳ *Conto alla rovescia 3E*\n*${item.title}*\nMancano ${t.days} giorni, ${t.hours} ore e ${t.minutes} minuti!`);
-                return `
-                <div class="${isUrgent ? 'bg-gradient-to-br from-rose-950 via-purple-950 to-indigo-950 border-rose-500/50 animate-pulse' : 'bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-950 border-white/10'} text-white p-6 rounded-3xl shadow-xl flex justify-between items-center relative overflow-hidden border">
-                    <div class="absolute -right-4 -bottom-4 text-white/5 text-9xl font-black pointer-events-none"><i class="fa-solid fa-hourglass-half"></i></div>
-                    <div class="space-y-2 z-10 flex-1 pr-3">
-                        <span class="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5">Countdown</span>
-                        <h3 class="font-black text-lg text-white mt-1">${escapeHtml(item.title)}</h3>
-                        ${item.date ? `<p class="text-xs text-indigo-200 font-medium flex items-center gap-1.5"><i class="fa-regular fa-calendar"></i>${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
-                        ${item.details ? `<p class="text-xs text-indigo-100/80 font-medium">${escapeHtml(item.details)}</p>` : ''}
-                        <div class="pt-2 flex items-baseline space-x-2">
-                            <span class="text-2xl sm:text-3xl font-black ${isUrgent ? 'text-amber-300' : 'text-emerald-400'} tracking-tight">${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s</span>
-                        </div>
-                    </div>
-                    <div class="flex flex-col items-end space-y-2.5 z-10">
-                        <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-2xl transition shadow-lg flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
-                        ${getAdminButtons('countdown', item.id)}
-                    </div>
-                </div>`;
-            });
+            renderCustomSection('countdown', 'list-countdown', item => buildCountdownCardMarkup(item, false));
 
             // Sondaggi
             renderCustomSection('sondaggi', 'list-sondaggi', item => {
