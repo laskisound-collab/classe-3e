@@ -85,7 +85,7 @@
 
     <!-- Header con Orologio in Tempo Reale -->
     <header id="appHeader" style="background: var(--month-header-bg);" class="text-white shadow-xl sticky top-0 z-50 backdrop-blur-md bg-opacity-95 border-b border-white/10 transition-all duration-500">
-        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-2">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-3">
             <div class="flex items-center space-x-3.5 min-w-0">
                 <div id="brandBadge3E" class="theme-primary-btn p-2.5 rounded-2xl font-black text-xl shadow-lg shadow-black/25 flex items-center justify-center w-12 h-12 border border-white/25 shrink-0 transition-colors duration-300">
                     3E
@@ -93,41 +93,23 @@
                 <div class="min-w-0">
                     <h1 class="text-base sm:text-lg font-black tracking-tight leading-tight text-white flex items-center gap-2 flex-wrap">
                         <span>Classe 3E</span>
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/95 border border-white/15 hidden sm:inline-block">Mariele Ventre</span>
-                        <span id="monthThemeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200 border border-white/20 truncate">❄️ Dicembre</span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 border border-white/20 hidden sm:inline-block">Mariele Ventre</span>
                     </h1>
-                    <div class="flex items-center space-x-2 text-xs text-white/90 mt-1">
+                    <div class="flex items-center space-x-2 text-xs sm:text-sm text-white font-semibold mt-1">
                         <span class="live-clock inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400 shrink-0"></span>
-                        <span id="liveClockDisplay" class="font-medium tracking-wide truncate">Caricamento orologio...</span>
+                        <span id="liveClockDisplay" class="tracking-wide whitespace-nowrap">Caricamento data e ora...</span>
                     </div>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <select id="monthThemeSelect" onchange="setMonthThemeOverride(this.value)" title="Scegli il tema visivo del mese" class="bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-2xl px-2.5 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-300 backdrop-blur-sm cursor-pointer">
-                    <option value="auto" class="text-slate-900">🗓️ Auto Mese</option>
-                    <option value="0" class="text-slate-900">❄️ Gennaio</option>
-                    <option value="1" class="text-slate-900">🎭 Febbraio</option>
-                    <option value="2" class="text-slate-900">🌱 Marzo</option>
-                    <option value="3" class="text-slate-900">🌷 Aprile</option>
-                    <option value="4" class="text-slate-900">🌻 Maggio</option>
-                    <option value="5" class="text-slate-900">☀️ Giugno</option>
-                    <option value="6" class="text-slate-900">🌊 Luglio</option>
-                    <option value="7" class="text-slate-900">🌅 Agosto</option>
-                    <option value="8" class="text-slate-900">🎒 Settembre</option>
-                    <option value="9" class="text-slate-900">🍂 Ottobre</option>
-                    <option value="10" class="text-slate-900">🌰 Novembre</option>
-                    <option value="11" class="text-slate-900">🎄 Dicembre</option>
-                </select>
-                <button id="adminBtn" onclick="toggleAdminModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition shadow-sm flex items-center space-x-2 backdrop-blur-sm">
-                    <i class="fa-solid fa-lock text-xs text-amber-300" id="adminIcon"></i>
-                    <span id="adminText">Area Admin</span>
-                </button>
-            </div>
+            <button id="adminBtn" onclick="toggleAdminModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition shadow-sm flex items-center space-x-2 backdrop-blur-sm shrink-0">
+                <i class="fa-solid fa-lock text-xs text-amber-300" id="adminIcon"></i>
+                <span id="adminText">Area Admin</span>
+            </button>
         </div>
     </header>
 
     <!-- Navigation Tabs -->
-    <nav class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 sticky top-[77px] z-40 overflow-x-auto">
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 sticky top-[78px] z-40 overflow-x-auto">
         <div class="max-w-4xl mx-auto flex space-x-1.5 px-3 py-2.5">
             <button onclick="switchTab('compiti')" class="tab-btn active-tab py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl shadow-xs whitespace-nowrap transition flex items-center space-x-2" data-tab="compiti"><i class="fa-solid fa-book-open"></i><span>Compiti</span></button>
             <button onclick="switchTab('orario')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="orario"><i class="fa-solid fa-calendar-days"></i><span>Orario</span></button>
@@ -605,13 +587,36 @@
         </div>
     </div>
 
-    <!-- Modale Login Admin -->
+    <!-- Modale Login / Impostazioni Admin -->
     <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-100">
             <div class="flex justify-between items-center">
                 <h3 class="text-lg font-black text-slate-900">Accesso Area Admin</h3>
                 <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
+
+            <!-- Impostazione Tema Mensile dentro Admin -->
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <label for="adminMonthThemeSelect" class="block text-xs font-black text-slate-800">
+                    <i class="fa-solid fa-palette mr-1 text-indigo-600"></i> Tema Mensile della Bacheca
+                </label>
+                <select id="adminMonthThemeSelect" onchange="setMonthThemeOverride(this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                    <option value="auto">🗓️ Auto Mese (segue il mese corrente)</option>
+                    <option value="0">❄️ Gennaio • Ghiaccio & Azzurro</option>
+                    <option value="1">🎭 Febbraio • Carnevale & Colori</option>
+                    <option value="2">🌱 Marzo • Primavera in Bocciolo</option>
+                    <option value="3">🌷 Aprile • Rinascita & Fioritura</option>
+                    <option value="4">🌻 Maggio • Sole & Prati Fioriti</option>
+                    <option value="5">☀️ Giugno • Fine Scuola & Estate</option>
+                    <option value="6">🌊 Luglio • Estate & Mare</option>
+                    <option value="7">🌅 Agosto • Tramonto & Vacanze</option>
+                    <option value="8">🎒 Settembre • Ritorno sui Banchi</option>
+                    <option value="9">🍂 Ottobre • Colori d'Autunno</option>
+                    <option value="10">🌰 Novembre • Castagne & Bosco</option>
+                    <option value="11">🎄 Dicembre • Natale & Feste</option>
+                </select>
+            </div>
+
             <div id="adminLoginForm" class="space-y-3.5">
                 <p class="text-xs text-slate-500 font-medium">Inserisci la password amministratore per sbloccare i comandi.</p>
                 <input type="password" id="adminPasswordInput" placeholder="Password" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
@@ -886,8 +891,7 @@
             const rootStyle = document.documentElement.style;
             const body = document.getElementById('appBody');
             const header = document.getElementById('appHeader');
-            const badge = document.getElementById('monthThemeBadge');
-            const selectEl = document.getElementById('monthThemeSelect');
+            const adminSelectEl = document.getElementById('adminMonthThemeSelect');
 
             rootStyle.setProperty('--month-bg', theme.bg);
             rootStyle.setProperty('--month-header-bg', theme.headerBg);
@@ -899,8 +903,7 @@
 
             if (body) body.style.background = theme.bg;
             if (header) header.style.background = theme.headerBg;
-            if (badge) badge.innerText = theme.label;
-            if (selectEl) selectEl.value = selectedMonthOverride;
+            if (adminSelectEl) adminSelectEl.value = selectedMonthOverride;
         }
 
         function setMonthThemeOverride(val) {
@@ -1111,9 +1114,11 @@
 
         function updateClock() {
             const now = new Date();
-            const options = { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const weekdayShort = now.toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '');
+            const datePart = now.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+            const timePart = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const clockEl = document.getElementById('liveClockDisplay');
-            if (clockEl) clockEl.innerText = now.toLocaleDateString('it-IT', options);
+            if (clockEl) clockEl.innerText = `${weekdayShort} ${datePart} • ${timePart}`;
         }
         setInterval(updateClock, 1000);
         updateClock();
