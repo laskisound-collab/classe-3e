@@ -80,6 +80,27 @@
 </head>
 <body id="appBody" style="background: var(--month-bg);" class="text-slate-800 font-sans min-h-screen flex flex-col selection:bg-rose-600 selection:text-white transition-all duration-500">
 
+    <!-- Splash Overlay a Pagina Intera per Compleanno del Giorno (solo all'apertura, con dissolvenza) -->
+    <div id="birthdayFullscreenOverlay" onclick="dismissBirthdayOverlay()" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6 bg-gradient-to-br from-pink-700/95 via-rose-700/95 to-amber-600/95 backdrop-blur-md text-white transition-opacity duration-1000 opacity-0 cursor-pointer select-none">
+        <div class="max-w-md w-full text-center space-y-5 bg-white/15 border border-white/25 backdrop-blur-lg p-8 rounded-[2rem] shadow-2xl">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 border border-white/30 flex items-center justify-center text-4xl shadow-lg animate-bounce">
+                🎂
+            </div>
+            <span class="inline-block bg-white/20 border border-white/30 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest">
+                🎉 Festa in Classe 3E
+            </span>
+            <h2 id="birthdayOverlayTitle" class="text-2xl sm:text-3xl font-black tracking-tight leading-tight drop-shadow">
+                Buon Compleanno!
+            </h2>
+            <p class="text-sm text-white/90 font-semibold">
+                Tanti auguri da tutta la Classe 3E!
+            </p>
+            <p class="text-[11px] text-white/75 font-medium pt-2">
+                Questo avviso si chiuderà tra pochi secondi (oppure tocca per continuare)
+            </p>
+        </div>
+    </div>
+
     <!-- Container Notifiche Admin / Genitori -->
     <div id="adminNotificationContainer" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none max-w-sm w-full px-4"></div>
 
@@ -520,7 +541,7 @@
                         <span class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm"><i class="fa-solid fa-cake-candles"></i></span>
                         Compleanni Compagni
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Elenco ordinato automaticamente per data con evidenza del mese corrente</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Elenco ordinato automaticamente per data con evidenza del giorno e del mese corrente</p>
                 </div>
                 <div class="flex items-center flex-wrap gap-2">
                     <button onclick="openBulkBirthdaysModal()" class="admin-only hidden bg-pink-600 hover:bg-pink-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-pink-200 transition flex items-center space-x-1.5">
@@ -534,6 +555,7 @@
                     </button>
                 </div>
             </div>
+            <div id="todayBirthdayBanner" class="hidden"></div>
             <div id="list-compleanni" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
         </section>
 
@@ -916,9 +938,38 @@
             renderAll();
         }
 
-        // Gestione nomi e omonimi nei sondaggi:
-        // Se ci sono omonimi (stesso nome nei primi 5 caratteri con cognomi diversi nell'elenco classe o nei voti),
-        // chiede sempre anche cognome o iniziale e usa il cognome per non sovrascrivere.
+        function buildWhatsAppShareUrl({ emoji = '📌', category = 'Classe 3E', title = '', lines = [], fileUrl = '', hash = '', footerLabel = 'Apri sulla Bacheca 3E' }) {
+            const cleanBaseUrl = window.location.href.split('#')[0];
+            const targetUrl = hash ? `${cleanBaseUrl}#${hash}` : cleanBaseUrl;
+
+            const formattedLines = (lines || [])
+                .map(l => String(l || '').trim())
+                .filter(Boolean)
+                .join('\n');
+
+            let linksBlock = '';
+            if (fileUrl) {
+                const urls = String(fileUrl).split(/[\s,]+/).map(u => u.trim()).filter(u => u.startsWith('http'));
+                if (urls.length === 1) {
+                    linksBlock = `\n📎 *Allegato:* ${urls[0]}`;
+                } else if (urls.length > 1) {
+                    linksBlock = `\n📎 *Allegati:*\n` + urls.map((u, i) => `  • Link ${i + 1}: ${u}`).join('\n');
+                }
+            }
+
+            const message = [
+                `${emoji} *${category}* • _Classe 3E_`,
+                `━━━━━━━━━━━━━━`,
+                title ? `*${String(title).trim()}*` : '',
+                formattedLines,
+                linksBlock ? linksBlock.trim() : '',
+                `━━━━━━━━━━━━━━`,
+                `✨ *${footerLabel}:* ${targetUrl}`
+            ].filter(Boolean).join('\n');
+
+            return `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+        }
+
         function parseNameParts(name) {
             const cleaned = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
             if (!cleaned) return { first5: '', surname: '', surnameInitial: '', raw: '' };
@@ -993,7 +1044,6 @@
             dl.innerHTML = roster.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
         }
 
-        // Stili cromatici dedicati alle materie (Storia e Geografia separati)
         const SUBJECT_STYLES = {
             'Italiano': {
                 badge: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -1115,6 +1165,62 @@
                 }
             }
             return '99-99';
+        }
+
+        function isBirthdayToday(detailsText) {
+            const mmdd = parseBirthdayMonthDay(detailsText);
+            if (!mmdd || mmdd === '99-99') return false;
+            const now = new Date();
+            const todayMmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            return mmdd === todayMmdd;
+        }
+
+        let birthdayOverlayTimer = null;
+
+        function dismissBirthdayOverlay() {
+            const overlay = document.getElementById('birthdayFullscreenOverlay');
+            if (!overlay || overlay.classList.contains('hidden')) return;
+            if (birthdayOverlayTimer) {
+                clearTimeout(birthdayOverlayTimer);
+                birthdayOverlayTimer = null;
+            }
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 950);
+        }
+
+        function maybeShowBirthdaySplashOnOpen(todayBirthdays) {
+            if (!Array.isArray(todayBirthdays) || todayBirthdays.length === 0) return;
+
+            const now = new Date();
+            const todaySessionKey = `birthdaySplashShown_${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            if (sessionStorage.getItem(todaySessionKey) === 'true') return;
+            sessionStorage.setItem(todaySessionKey, 'true');
+
+            const overlay = document.getElementById('birthdayFullscreenOverlay');
+            const titleEl = document.getElementById('birthdayOverlayTitle');
+            if (!overlay || !titleEl) return;
+
+            const names = todayBirthdays.map(b => b.title.trim()).filter(Boolean);
+            titleEl.innerText = names.length === 1
+                ? `Oggi è il compleanno di ${names[0]}!`
+                : `Oggi è il compleanno di ${names.join(' e ')}!`;
+
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+            });
+
+            if (typeof confetti === 'function') {
+                setTimeout(() => {
+                    confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+                }, 200);
+            }
+
+            birthdayOverlayTimer = setTimeout(() => {
+                dismissBirthdayOverlay();
+            }, 4200);
         }
 
         function openBulkBirthdaysModal() {
@@ -1254,7 +1360,6 @@
         let fondoChartInstance = null;
         let previousDataSnapshot = null;
 
-        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - NORMALE (Vivenda)
         const menuMensaComune = {
             settimana1: {
                 1: { giorno: "Lunedì (30/11)", primo: "Pasta olio e Parmigiano", secondo: "Platessa gratinata", contorno: "Piselli al tegame" },
@@ -1286,7 +1391,6 @@
             }
         };
 
-        // MENU DICEMBRE 2026 COMUNE DELL'AQUILA - LEGGERO (Vivenda)
         const menuMensaLeggero = {
             settimana1: {
                 1: { giorno: "Lunedì (30/11)", primo: "Pasta in bianco", secondo: "Pesce al vapore", contorno: "Verdura cotta" },
@@ -1381,7 +1485,6 @@
             `;
         }
 
-        // Logica Zaino e Cartella con soglia alle ore 12:00
         function getNextSchoolDayInfo() {
             const now = new Date();
             const day = now.getDay();
@@ -1740,7 +1843,18 @@
             const t = cdItem.date ? getTimeRemaining(cdItem.date) : { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
             const isUrgent = t.days <= 2 && t.total > 0;
             const hasBg = Boolean(cdItem.bgImage && cdItem.bgImage.trim());
-            const waText = encodeURIComponent(`⏳ *Conto alla rovescia 3E*\n*${cdItem.title}*\nMancano ${t.days} giorni, ${t.hours} ore e ${t.minutes} minuti!`);
+            const waUrl = buildWhatsAppShareUrl({
+                emoji: '⏳',
+                category: 'Countdown',
+                title: cdItem.title,
+                lines: [
+                    `⏱️ *Mancano:* ${t.days}g ${t.hours}h ${t.minutes}m`,
+                    cdItem.date ? `🗓️ *Data:* ${new Date(cdItem.date).toLocaleString('it-IT')}` : '',
+                    cdItem.details ? `📝 ${cdItem.details}` : ''
+                ],
+                hash: 'countdown',
+                footerLabel: 'Segui il conto alla rovescia'
+            });
 
             const cardBgClass = hasBg
                 ? 'bg-slate-950 border-white/20'
@@ -1775,7 +1889,7 @@
                         </div>
                     </div>
                     <div class="flex flex-col items-end space-y-2.5 z-10">
-                        <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-2xl transition shadow-lg flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-2xl transition shadow-lg flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${isAdmin ? `<div class="bg-black/40 backdrop-blur-md p-1.5 rounded-2xl border border-white/20">${getAdminButtons('countdown', cdItem.id)}</div>` : ''}
                     </div>
                 </div>
@@ -1980,11 +2094,17 @@
                 document.getElementById('snakeStatusText').innerText = "Game Over! Punteggio: " + score;
                 saveSnakeScoreToFirebase(currentPlayer, score);
 
-                const appUrl = window.location.href.split('#')[0] + '#snake';
-                const waText = encodeURIComponent(`🎮 *Record Snake 3E*\n${currentPlayer} ha totalizzato ${score} punti nella bacheca di classe!\n\n🔗 *Vieni a battere il record qui:* ${appUrl}`);
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '🎮',
+                    category: 'Hall of Fame Snake 3E',
+                    title: `${currentPlayer} • ${score} punti`,
+                    lines: ['🏆 Nuovo punteggio registrato nella classifica di classe!'],
+                    hash: 'snake',
+                    footerLabel: 'Prova a battere il record'
+                });
                 
                 document.getElementById('snakeShareContainer').innerHTML = `
-                    <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                    <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
                         <i class="fa-brands fa-whatsapp text-sm"></i><span>Condividi Punteggio su WhatsApp</span>
                     </a>
                 `;
@@ -2231,7 +2351,8 @@
             if (names.length === 0 || tasks.length === 0) { alert('Inserisci almeno un nome e un compito!'); return; }
 
             const shuffledNames = [...names].sort(() => Math.random() - 0.5);
-            let outputHtml = '', waTextList = `🎉 *Assegnazioni Festa / Attività - Classe 3E*\n\n`;
+            let outputHtml = '';
+            const assignmentLines = [];
 
             tasks.forEach((task, index) => {
                 const assignedName = shuffledNames[index % shuffledNames.length];
@@ -2241,19 +2362,24 @@
                         <span class="bg-white/25 text-white px-2.5 py-1 rounded-xl font-black">${escapeHtml(assignedName)}</span>
                     </div>
                 `;
-                waTextList += `▪️ *${task}* ➔ ${assignedName}\n`;
+                assignmentLines.push(`• *${task}* → ${assignedName}`);
             });
 
             document.getElementById('wheelResultOutput').innerHTML = outputHtml;
             document.getElementById('wheelStatusCount').innerText = "Abbinamenti completati!";
             confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
 
-            const appUrl = window.location.href.split('#')[0] + '#ruota';
-            waTextList += `\n🔗 *Gestito tramite la Web App 3E:* ${appUrl}`;
-            const encodedWA = encodeURIComponent(waTextList.trim());
+            const waUrl = buildWhatsAppShareUrl({
+                emoji: '🎡',
+                category: 'Ruota Festa & Assegnazioni',
+                title: 'Ecco gli abbinamenti estratti:',
+                lines: assignmentLines,
+                hash: 'ruota',
+                footerLabel: 'Apri la Ruota Festa'
+            });
 
             document.getElementById('wheelWhatsAppContainer').innerHTML = `
-                <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
                     <i class="fa-brands fa-whatsapp text-base"></i><span>Condividi Assegnazioni su WhatsApp</span>
                 </a>
             `;
@@ -2634,7 +2760,6 @@
             const missingBox = document.getElementById('missingVotersBox');
             const whatsappContainer = document.getElementById('modalWhatsAppContainer');
             const adminAddBox = document.getElementById('adminPollAddBox');
-            const appUrl = window.location.href.split('#')[0] + '#sondaggi';
             const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
 
             if (adminAddBox) {
@@ -2660,7 +2785,7 @@
                 }
             }
 
-            let summaryTextForWA = `📊 *Sondaggio 3E: ${poll.title}*\n\n`;
+            const shareLines = [];
             const allVotedKeys = new Set();
             Object.values(poll.votes || {}).forEach(arr => {
                 if (Array.isArray(arr)) arr.forEach(n => {
@@ -2673,12 +2798,14 @@
                 const optName = poll.options[optionIndex];
                 titleEl.innerText = "Votanti per: " + optName;
                 const namesList = poll.votes && poll.votes[optionIndex] ? poll.votes[optionIndex] : [];
-                summaryTextForWA += `*Opzione:* ${optName}\n*Votanti (${namesList.length}):*\n`;
+                shareLines.push(`🔹 *Opzione:* ${optName} (${namesList.length})`);
+                if (namesList.length > 0) {
+                    shareLines.push(namesList.map(n => `  • ${n}`).join('\n'));
+                }
                 if (namesList.length === 0) {
                     contentEl.innerHTML = `<p class="text-slate-400 text-xs text-center py-4 font-medium">Nessuna adesione.</p>`;
                 } else {
                     contentEl.innerHTML = namesList.map(name => {
-                        summaryTextForWA += `- ${name}\n`;
                         const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                         const adminControls = isAdmin ? `
                             <div class="flex items-center space-x-1.5 shrink-0">
@@ -2702,7 +2829,10 @@
                 poll.options.forEach((optName, idx) => {
                     const namesList = votesMap[idx] || [];
                     const count = namesList.length;
-                    summaryTextForWA += `*${optName}* (${count} voti):\n`;
+                    shareLines.push(`🔹 *${optName}* (${count})`);
+                    if (count > 0) {
+                        shareLines.push(namesList.map(n => `  • ${n}`).join('\n'));
+                    }
                     summaryHtml += `
                         <div class="mb-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60 shadow-sm">
                             <div class="font-black text-xs text-indigo-950 mb-2 flex justify-between items-center">
@@ -2711,7 +2841,6 @@
                             </div>
                             <div class="${isAdmin ? 'space-y-1.5' : 'flex flex-wrap gap-1.5'} pt-1">
                                 ${count === 0 ? '<span class="text-xs text-slate-400 italic">Nessun voto</span>' : namesList.map(n => {
-                                    summaryTextForWA += `  - ${n}\n`;
                                     if (!isAdmin) {
                                         return `<span class="inline-flex items-center bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-xl text-xs font-bold"><i class="fa-solid fa-child mr-1.5 text-indigo-600"></i>${escapeHtml(n)}</span>`;
                                     }
@@ -2753,10 +2882,16 @@
                 }
             }
 
-            summaryTextForWA += `\n🔗 *Vota qui:* ${appUrl}`;
-            const encodedWA = encodeURIComponent(summaryTextForWA.trim());
+            const waUrl = buildWhatsAppShareUrl({
+                emoji: '📊',
+                category: 'Sondaggio 3E',
+                title: poll.title,
+                lines: shareLines,
+                hash: 'sondaggi',
+                footerLabel: 'Partecipa al sondaggio'
+            });
             whatsappContainer.innerHTML = `
-                <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
                     <i class="fa-brands fa-whatsapp text-base"></i><span>Condividi su WhatsApp</span>
                 </a>
             `;
@@ -2854,7 +2989,6 @@
         function renderAll() {
             syncClassRosterDatalist();
             const selectedMateria = document.getElementById('filterMateria') ? document.getElementById('filterMateria').value : 'tutte';
-            const cleanBaseUrl = window.location.href.split('#')[0];
 
             renderTomorrowBackpack();
 
@@ -2899,22 +3033,18 @@
                 const subjStyle = getSubjectStyle(item.materia);
                 const urgencyBadge = !isDoneLocal ? getDeadlineUrgencyBadge(item.date) : '';
 
-                const appUrl = cleanBaseUrl + '#compiti';
-                
-                let waText = `📚 *Compito 3E (${item.materia || 'Generale'})*\n*${item.title}*\n`;
-                if (item.date) waText += `⏰ Scadenza: ${new Date(item.date).toLocaleString('it-IT')}\n`;
-                if (item.details) waText += `${item.details}\n`;
-                
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length === 1) waText += `🔗 *Link 1:* ${urls[0]}\n`;
-                    else if (urls.length > 1) {
-                        waText += `🔗 *Link utili:*\n`;
-                        urls.forEach((u, idx) => { waText += `Link ${idx + 1}: ${u}\n`; });
-                    }
-                }
-                waText += `\n📲 *Verifica sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '📚',
+                    category: `Compiti • ${item.materia || 'Generale'}`,
+                    title: item.title,
+                    lines: [
+                        item.date ? `⏰ *Scadenza:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
+                        item.details ? `📝 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'compiti',
+                    footerLabel: 'Apri il Diario dei Compiti'
+                });
                 const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">Nuovo</span>` : '';
                 
                 return `
@@ -2935,7 +3065,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('compiti', item.id)}
                     </div>
                 </div>`;
@@ -2957,14 +3087,15 @@
 
             // Menu Mensa (PDF / Pubblicazioni)
             renderCustomSection('mensa', 'list-mensa', item => {
-                const appUrl = cleanBaseUrl + '#mensa';
-                let waText = `🍽️ *Menu Mensa 3E (${item.title})*\n${item.details ? item.details + '\n' : ''}`;
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length > 0) waText += `🔗 *PDF Ufficiale:* ${urls[0]}\n`;
-                }
-                waText += `\n📲 *Vedi sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '🍽️',
+                    category: 'Menu Mensa',
+                    title: item.title,
+                    lines: [item.details ? `📋 ${item.details}` : ''],
+                    fileUrl: item.fileUrl,
+                    hash: 'mensa',
+                    footerLabel: 'Apri la sezione Mensa'
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
@@ -2975,7 +3106,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('mensa', item.id)}
                     </div>
                 </div>`;
@@ -2983,14 +3114,15 @@
 
             // Libri & Materiale
             renderCustomSection('libri', 'list-libri', item => {
-                const appUrl = cleanBaseUrl + '#libri';
-                let waText = `📚 *Libri e Materiale 3E*\n*${item.title}*\n${item.details ? item.details + '\n' : ''}`;
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length > 0) waText += `🔗 *Link / Allegato:* ${urls[0]}\n`;
-                }
-                waText += `\n📲 *Verifica sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '📖',
+                    category: 'Libri & Materiale',
+                    title: item.title,
+                    lines: [item.details ? `📝 ${item.details}` : ''],
+                    fileUrl: item.fileUrl,
+                    hash: 'libri',
+                    footerLabel: 'Apri Libri & Materiale'
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
@@ -3002,7 +3134,7 @@
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
                         ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" class="theme-primary-btn text-xs font-bold px-4 py-2.5 rounded-2xl transition shadow-md whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-arrow-right"></i>Apri</a>` : ''}
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('libri', item.id)}
                     </div>
                 </div>`;
@@ -3059,8 +3191,21 @@
                     `;
                 });
 
-                const appUrl = cleanBaseUrl + '#sondaggi';
-                const waText = encodeURIComponent(`📊 *Sondaggio 3E*\n*${item.title}*\nTotale voti: ${totalVotes}\n\n🔗 *Vota qui:* ${appUrl}`);
+                const pollShareLines = optionsArr.map((optName, idx) => {
+                    const count = (votesMap[idx] || []).length;
+                    const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                    return `• *${optName}:* ${count} voti (${pct}%)`;
+                });
+                pollShareLines.push(`🗳️ *Totale voti:* ${totalVotes}`);
+
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '📊',
+                    category: 'Sondaggio',
+                    title: item.title,
+                    lines: pollShareLines,
+                    hash: 'sondaggi',
+                    footerLabel: 'Esprimi il tuo voto'
+                });
 
                 let voterSectionHtml = '';
                 if (isClosed) {
@@ -3119,7 +3264,7 @@
                         </div>
                         <div class="flex items-center space-x-2 shrink-0">
                             ${adminLockBtn}
-                            <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                             ${getAdminButtons('sondaggi', item.id)}
                         </div>
                     </div>
@@ -3134,16 +3279,18 @@
 
             // Fondo Cassa
             renderCustomSection('fondo', 'list-fondo', item => {
-                const appUrl = cleanBaseUrl + '#fondo';
-                let waText = `💶 *Fondo Cassa 3E*\n*${item.title}*\n`;
-                if (item.date) waText += `📅 Data: ${new Date(item.date).toLocaleDateString('it-IT')}\n`;
-                if (item.details) waText += `${item.details}\n`;
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length > 0) waText += `🔗 *Link / Scontrino:* ${urls[0]}\n`;
-                }
-                waText += `\n📲 *Verifica sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '💶',
+                    category: 'Fondo Cassa',
+                    title: item.title,
+                    lines: [
+                        item.date ? `📅 *Data:* ${new Date(item.date).toLocaleDateString('it-IT')}` : '',
+                        item.details ? `📝 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'fondo',
+                    footerLabel: 'Controlla il Fondo Cassa'
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start transition hover:shadow-md">
                     <div class="space-y-1.5 flex-1 pr-3">
@@ -3154,7 +3301,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
                         ${getAdminButtons('fondo', item.id)}
                     </div>
                 </div>`;
@@ -3162,16 +3309,18 @@
 
             // Avvisi
             renderCustomSection('avvisi', 'list-avvisi', item => {
-                const appUrl = cleanBaseUrl + '#avvisi';
-                let waText = `⚠️ *Avviso Classe 3E*\n*${item.title}*\n`;
-                if (item.date) waText += `⏰ Data: ${new Date(item.date).toLocaleString('it-IT')}\n`;
-                if (item.details) waText += `${item.details}\n`;
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length > 0) waText += `🔗 *Allegato:* ${urls[0]}\n`;
-                }
-                waText += `\n📲 *Leggi sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '⚠️',
+                    category: 'Avviso Importante',
+                    title: item.title,
+                    lines: [
+                        item.date ? `⏰ *Data:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
+                        item.details ? `📢 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'avvisi',
+                    footerLabel: 'Leggi l\'avviso completo'
+                });
                 const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ml-2 animate-pulse">Nuovo</span>` : '';
                 return `
                 <div class="bg-gradient-to-br from-amber-50/90 via-amber-50/50 to-white border-2 border-amber-200/90 p-5 rounded-3xl shadow-sm flex justify-between items-start space-x-3 transition hover:shadow-md">
@@ -3186,7 +3335,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-white hover:bg-amber-100 text-emerald-600 p-3 rounded-2xl transition border border-amber-200 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-white hover:bg-amber-100 text-emerald-600 p-3 rounded-2xl transition border border-amber-200 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('avvisi', item.id)}
                     </div>
                 </div>`;
@@ -3194,21 +3343,22 @@
 
             // Galleria
             renderCustomSection('galleria', 'list-galleria', item => {
-                const appUrl = cleanBaseUrl + '#galleria';
-                let waText = `📸 *Galleria 3E*\n*${item.title}*\n${item.details ? item.details + '\n' : ''}`;
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length > 0) waText += `🔗 *Link / Foto:* ${urls[0]}\n`;
-                }
-                waText += `\n📲 *Guarda sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '📸',
+                    category: 'Foto & Video',
+                    title: item.title,
+                    lines: [item.details ? `✨ ${item.details}` : ''],
+                    fileUrl: item.fileUrl,
+                    hash: 'galleria',
+                    footerLabel: 'Guarda la Galleria 3E'
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-3 flex flex-col justify-between transition hover:shadow-md">
                     <div class="space-y-1.5">
                         <div class="flex justify-between items-start">
                             <h3 class="font-black text-slate-900 text-base flex items-center gap-2"><span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-image"></i></span>${escapeHtml(item.title)}</h3>
                             <div class="flex items-center space-x-1.5 shrink-0">
-                                <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
                                 ${getAdminButtons('galleria', item.id)}
                             </div>
                         </div>
@@ -3221,11 +3371,15 @@
 
             // Link Utili
             renderCustomSection('linkutili', 'list-linkutili', item => {
-                const appUrl = cleanBaseUrl + '#linkutili';
-                let waText = `🔗 *Link Utile 3E*\n*${item.title}*\n${item.details ? item.details + '\n' : ''}`;
-                if (item.fileUrl) waText += `🌐 ${item.fileUrl}\n`;
-                waText += `\n📲 *Accedi dalla Bacheca:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '🔗',
+                    category: 'Link Utile',
+                    title: item.title,
+                    lines: [item.details ? `ℹ️ ${item.details}` : ''],
+                    fileUrl: item.fileUrl,
+                    hash: 'linkutili',
+                    footerLabel: 'Apri i Link Utili'
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex items-start justify-between transition hover:shadow-md">
                     <div class="space-y-1 pr-3 flex-1">
@@ -3235,34 +3389,79 @@
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
                         ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" class="theme-primary-btn text-xs font-bold px-4 py-2.5 rounded-2xl transition shadow-md whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-arrow-right"></i>Visita</a>` : ''}
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
                         ${getAdminButtons('linkutili', item.id)}
                     </div>
                 </div>
             `;
             });
 
-            // Compleanni
+            // Compleanni + Overlay a Pagina Intera all'apertura e Banner Sezione
+            const compleanniArr = Object.values(dbData.compleanni || {});
+            const todayBirthdays = compleanniArr.filter(item => isBirthdayToday(item.details));
+            maybeShowBirthdaySplashOnOpen(todayBirthdays);
+
+            const todayBannerEl = document.getElementById('todayBirthdayBanner');
+            if (todayBannerEl) {
+                if (todayBirthdays.length > 0) {
+                    const namesJoined = todayBirthdays.map(b => escapeHtml(b.title)).join(', ');
+                    todayBannerEl.classList.remove('hidden');
+                    todayBannerEl.innerHTML = `
+                        <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 text-white p-5 rounded-3xl shadow-lg border border-white/25 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-cake-candles"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Festa in Classe</span>
+                                    <h3 class="font-black text-base mt-1">🎂 Oggi è il compleanno di ${namesJoined}!</h3>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    todayBannerEl.classList.add('hidden');
+                    todayBannerEl.innerHTML = '';
+                }
+            }
+
             renderCustomSection('compleanni', 'list-compleanni', item => {
+                const isToday = isBirthdayToday(item.details);
                 const isThisMonth = isBirthdayInActiveMonth(item.details);
-                const appUrl = cleanBaseUrl + '#compleanni';
-                let waText = `🎂 *Compleanno in Classe 3E*\nFesteggiamo insieme ${item.title}!\n${item.details ? 'Data: ' + item.details + '\n' : ''}\n📲 *Vedi sulla Bacheca:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '🎂',
+                    category: 'Compleanno',
+                    title: `Tanti auguri a ${item.title}! 🎈`,
+                    lines: [
+                        item.details ? `🗓️ *Data:* ${item.details}` : '',
+                        isToday ? `🎉 *Oggi è il grande giorno!*` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'compleanni',
+                    footerLabel: 'Apri la Bacheca Compleanni'
+                });
+                const cardStyle = isToday
+                    ? 'bg-gradient-to-br from-amber-50/95 via-pink-50/90 to-white border-2 border-amber-400 shadow-lg'
+                    : (isThisMonth
+                        ? 'bg-gradient-to-br from-pink-50/90 via-amber-50/50 to-white border-2 border-pink-300 shadow-md'
+                        : 'bg-white border-slate-200/80 shadow-sm');
+
                 return `
-                <div class="${isThisMonth ? 'bg-gradient-to-br from-pink-50/90 via-amber-50/50 to-white border-2 border-pink-300 shadow-md' : 'bg-white border-slate-200/80 shadow-sm'} p-5 rounded-3xl flex flex-col justify-between space-y-2.5 transition hover:shadow-md">
+                <div class="${cardStyle} p-5 rounded-3xl flex flex-col justify-between space-y-2.5 transition hover:shadow-md">
                     <div class="flex justify-between items-center gap-2">
                         <div class="flex items-center space-x-3.5 min-w-0">
                             <div class="bg-gradient-to-br from-pink-100 to-rose-100 text-pink-600 w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shadow-inner border border-pink-200/60 shrink-0"><i class="fa-solid fa-cake-candles"></i></div>
                             <div class="min-w-0">
                                 <div class="flex items-center flex-wrap gap-1.5">
                                     <h4 class="font-black text-slate-900 text-sm truncate">${escapeHtml(item.title)}</h4>
+                                    ${isToday ? `<span class="bg-amber-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">🎂 Oggi!</span>` : ''}
                                     ${isThisMonth ? `<span class="bg-pink-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">🎉 Questo mese!</span>` : ''}
                                 </div>
                                 ${item.details ? `<p class="text-xs text-pink-600 font-bold mt-0.5 flex items-center gap-1"><i class="fa-regular fa-star"></i>${escapeHtml(item.details)}</p>` : ''}
                             </div>
                         </div>
                         <div class="flex items-center space-x-2 shrink-0">
-                            <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Auguri"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Auguri"><i class="fa-brands fa-whatsapp text-base"></i></a>
                             ${getAdminButtons('compleanni', item.id)}
                         </div>
                     </div>
@@ -3273,16 +3472,18 @@
 
             // Promemoria
             renderCustomSection('promemoria', 'list-promemoria', item => {
-                const appUrl = cleanBaseUrl + '#promemoria';
-                let waText = `⏰ *Promemoria 3E*\n*${item.title}*\n`;
-                if (item.date) waText += `📅 Data: ${new Date(item.date).toLocaleString('it-IT')}\n`;
-                if (item.details) waText += `${item.details}\n`;
-                if (item.fileUrl) {
-                    const urls = item.fileUrl.split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                    if (urls.length > 0) waText += `🔗 *Link / Allegato:* ${urls[0]}\n`;
-                }
-                waText += `\n📲 *Vedi sulla Bacheca di Classe:* ${appUrl}`;
-                const encodedWA = encodeURIComponent(waText.trim());
+                const waUrl = buildWhatsAppShareUrl({
+                    emoji: '⏰',
+                    category: 'Promemoria',
+                    title: item.title,
+                    lines: [
+                        item.date ? `📅 *Quando:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
+                        item.details ? `📌 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'promemoria',
+                    footerLabel: 'Apri i Promemoria'
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
@@ -3293,7 +3494,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        <a href="https://api.whatsapp.com/send?text=${encodedWA}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('promemoria', item.id)}
                     </div>
                 </div>`;
