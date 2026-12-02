@@ -3,740 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bacheca & Diario 3E</title>
+    <title>Diario Scolastico e Bacheca 3E</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        body.theme-winter {
-            background-color: #f1f5f9;
-            background-image: radial-gradient(circle at 12% 15%, rgba(14, 165, 233, 0.14) 0%, transparent 38%),
-                              radial-gradient(circle at 88% 82%, rgba(79, 70, 229, 0.11) 0%, transparent 42%);
-        }
-        body.theme-spring {
-            background-color: #f4fdf6;
-            background-image: radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14) 0%, transparent 38%),
-                              radial-gradient(circle at 85% 80%, rgba(244, 114, 182, 0.11) 0%, transparent 40%);
-        }
-        body.theme-summer {
-            background-color: #fffdf5;
-            background-image: radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.16) 0%, transparent 38%),
-                              radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.13) 0%, transparent 40%);
-        }
-        body.theme-autumn {
-            background-color: #fdf8f4;
-            background-image: radial-gradient(circle at 15% 15%, rgba(217, 119, 6, 0.15) 0%, transparent 38%),
-                              radial-gradient(circle at 85% 80%, rgba(180, 83, 9, 0.11) 0%, transparent 40%);
-        }
-
-        .theme-header-banner {
-            transition: background 0.4s ease;
-        }
-        body.theme-winter .theme-header-banner {
-            background: linear-gradient(120deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
-        }
-        body.theme-spring .theme-header-banner {
-            background: linear-gradient(120deg, #064e3b 0%, #059669 55%, #10b981 100%);
-        }
-        body.theme-summer .theme-header-banner {
-            background: linear-gradient(120deg, #78350f 0%, #d97706 55%, #0284c7 100%);
-        }
-        body.theme-autumn .theme-header-banner {
-            background: linear-gradient(120deg, #451a03 0%, #9a3412 55%, #b45309 100%);
-        }
-
-        .theme-primary-btn {
-            background: linear-gradient(135deg, var(--theme-accent-start, #4f46e5), var(--theme-accent-end, #2563eb));
-            color: #ffffff;
-        }
-        .theme-primary-btn:hover {
-            filter: brightness(1.07);
-        }
-
-        .active-tab {
-            background: linear-gradient(135deg, var(--theme-accent-start, #4f46e5), var(--theme-accent-end, #2563eb)) !important;
-            color: #ffffff !important;
-            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.35);
-        }
-    </style>
-</head>
-<body class="theme-winter text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
-
-    <!-- Avviso Compleanno a Pagina Intera all'Apertura con Dissolvenza -->
-    <div id="birthdayFullscreenOverlay" onclick="dismissBirthdayOverlay()" class="fixed inset-0 z-[100] hidden opacity-0 transition-opacity duration-900 bg-gradient-to-br from-pink-600 via-rose-500 to-amber-500 text-white flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none">
-        <div class="max-w-lg w-full bg-white/15 backdrop-blur-xl border border-white/30 rounded-3xl p-8 shadow-2xl space-y-5">
-            <div class="w-20 h-20 mx-auto rounded-3xl bg-white/25 flex items-center justify-center text-4xl shadow-lg animate-bounce">
-                <i class="fa-solid fa-cake-candles"></i>
-            </div>
-            <span class="inline-block bg-white/25 text-white text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-white/30">
-                Festa nella Classe 3E
-            </span>
-            <h2 id="birthdayOverlayTitle" class="text-3xl sm:text-4xl font-black tracking-tight drop-shadow-md">
-                Oggi è il compleanno!
-            </h2>
-            <p class="text-sm sm:text-base font-bold text-white/95">
-                Tanti auguri di cuore da tutta la 3E! 🎉🎈
-            </p>
-            <p class="text-[11px] uppercase tracking-wider font-bold text-white/80 pt-2">
-                Tocca ovunque per chiudere • Dissolvenza automatica
-            </p>
-        </div>
-    </div>
-
-    <!-- Header Principale a Tema Mensile -->
-    <header class="theme-header-banner text-white shadow-xl sticky top-0 z-30 border-b border-white/15 backdrop-blur-md">
-        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="bg-white/15 backdrop-blur-md p-2.5 rounded-2xl border border-white/20 shadow-inner">
-                    <i class="fa-solid fa-graduation-cap text-xl text-white"></i>
-                </div>
-                <div>
-                    <div class="flex items-center flex-wrap gap-2">
-                        <h1 class="text-xl font-black tracking-tight leading-none text-white">Bacheca & Diario 3E</h1>
-                        <span id="monthlyThemeBadge" class="inline-flex items-center gap-1 bg-white/20 backdrop-blur-md text-white text-[10px] font-black px-2.5 py-0.5 rounded-full border border-white/25 uppercase tracking-wider">
-                            <i id="monthlyThemeIcon" class="fa-solid fa-snowflake"></i>
-                            <span id="monthlyThemeLabel">Dicembre • Inverno</span>
-                        </span>
-                    </div>
-                    <p id="liveClockDisplay" class="text-xs text-white/85 font-semibold mt-1 tracking-wide">Caricamento data e ora...</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center space-x-2">
-                <button onclick="downloadBackupJSON()" class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 border border-white/15" title="Scarica backup completo dati JSON">
-                    <i class="fa-solid fa-download text-xs"></i>
-                    <span class="hidden sm:inline">Backup</span>
-                </button>
-                <button onclick="toggleAdminModal()" id="adminToggleBtn" class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 border border-white/15 shadow-sm">
-                    <i id="adminIcon" class="fa-solid fa-lock text-xs text-amber-300"></i>
-                    <span id="adminText">Area Admin</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Barra Navigazione Sezioni -->
-        <nav class="bg-white/95 backdrop-blur-md text-slate-700 border-t border-slate-200/80 shadow-sm">
-            <div class="max-w-6xl mx-auto px-3 py-2 flex space-x-1.5 overflow-x-auto no-scrollbar" id="navTabs">
-                <button onclick="switchTab('compiti')" data-tab="compiti" class="tab-btn active-tab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-book-open text-[13px]"></i><span>Compiti</span>
-                </button>
-                <button onclick="switchTab('orario')" data-tab="orario" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-calendar-days text-[13px]"></i><span>Orario</span>
-                </button>
-                <button onclick="switchTab('mensa')" data-tab="mensa" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-utensils text-[13px]"></i><span>Mensa</span>
-                </button>
-                <button onclick="switchTab('libri')" data-tab="libri" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-book text-[13px]"></i><span>Libri</span>
-                </button>
-                <button onclick="switchTab('countdown')" data-tab="countdown" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-hourglass-half text-[13px]"></i><span>Countdown</span>
-                </button>
-                <button onclick="switchTab('sondaggi')" data-tab="sondaggi" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-square-poll-vertical text-[13px]"></i><span>Sondaggi</span>
-                </button>
-                <button onclick="switchTab('ruota')" data-tab="ruota" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-dharmachakra text-[13px]"></i><span>Ruota Festa</span>
-                </button>
-                <button onclick="switchTab('snake')" data-tab="snake" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-gamepad text-[13px]"></i><span>Snake 3E</span>
-                </button>
-                <button onclick="switchTab('fondo')" data-tab="fondo" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-piggy-bank text-[13px]"></i><span>Fondo Cassa</span>
-                </button>
-                <button onclick="switchTab('avvisi')" data-tab="avvisi" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-bullhorn text-[13px]"></i><span>Avvisi</span>
-                </button>
-                <button onclick="switchTab('galleria')" data-tab="galleria" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-images text-[13px]"></i><span>Galleria</span>
-                </button>
-                <button onclick="switchTab('linkutili')" data-tab="linkutili" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-link text-[13px]"></i><span>Link Utili</span>
-                </button>
-                <button onclick="switchTab('compleanni')" data-tab="compleanni" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-cake-candles text-[13px]"></i><span>Compleanni</span>
-                </button>
-                <button onclick="switchTab('promemoria')" data-tab="promemoria" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100/80 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-bell text-[13px]"></i><span>Promemoria</span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <!-- Contenuto Principale -->
-    <main class="max-w-6xl mx-auto px-4 py-6 flex-grow w-full">
-
-        <!-- 1. COMPITI & SCADENZE -->
-        <section id="compiti" class="tab-content active space-y-5">
-            <div id="homeCountdownBox"></div>
-
-            <!-- Zaino del Giorno / Domani con Cambio alle 12:00 -->
-            <div id="tomorrowBackpackBox"></div>
-
-            <div class="bg-gradient-to-r from-indigo-50 via-white to-blue-50 p-5 rounded-3xl shadow-sm border border-indigo-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <span class="inline-block bg-indigo-100 text-indigo-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Registro Attività</span>
-                    <h2 class="text-lg font-black text-slate-900">Compiti & Scadenze</h2>
-                    <p id="homeworkSummaryText" class="text-xs text-slate-500 font-medium mt-0.5">Caricamento stato compiti...</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                    <select id="filterMateria" onchange="renderAll()" class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-grow sm:flex-grow-0 shadow-2xs">
-                        <option value="tutte">Tutte le materie</option>
-                        <option value="Italiano">Italiano</option>
-                        <option value="Matematica">Matematica</option>
-                        <option value="Inglese">Inglese</option>
-                        <option value="Storia">Storia</option>
-                        <option value="Geografia">Geografia</option>
-                        <option value="Scienze">Scienze</option>
-                        <option value="Altro">Altro</option>
-                    </select>
-                    <button type="button" id="filterOnlyTodoBtn" onclick="toggleFilterOnlyTodo()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5">
-                        <i class="fa-regular fa-square"></i><span>Solo da fare</span>
-                    </button>
-                    <button onclick="openAddModal('compiti')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                        <i class="fa-solid fa-plus"></i><span>Aggiungi Compito</span>
-                    </button>
-                </div>
-            </div>
-
-            <div id="compitiCompletedBanner" class="hidden"></div>
-            <div id="list-compiti" class="space-y-4"></div>
-        </section>
-
-        <!-- 2. ORARIO SCOLASTICO -->
-        <section id="orario" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-blue-50 text-blue-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Settimana Didattica</span>
-                    <h2 class="text-lg font-black text-slate-900">Orario Scolastico</h2>
-                </div>
-                <button onclick="openAddModal('orario')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Aggiungi Giorno/Orario</span>
-                </button>
-            </div>
-            <div id="list-orario" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- 3. MENU MENSA -->
-        <section id="mensa" class="tab-content space-y-6">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <span class="inline-block bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Ristorazione Scolastica</span>
-                    <h2 class="text-lg font-black text-slate-900">Menu Mensa Scolastica</h2>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                    <select id="tipoMenuSelect" onchange="renderMenuDelGiorno()" class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-grow sm:flex-grow-0">
-                        <option value="normale">🍽️ Menu Normale</option>
-                        <option value="leggero">🥗 Menu Leggero</option>
-                    </select>
-                    <button onclick="openAddModal('mensa')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                        <i class="fa-solid fa-plus"></i><span>Aggiungi Menu</span>
-                    </button>
-                </div>
-            </div>
-
-            <div id="menuDelGiornoContainer"></div>
-
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-file-pdf text-rose-500"></i> Menu & Avvisi Mensa Pubblicati
-                    </h3>
-                </div>
-                <div id="list-mensa" class="space-y-3"></div>
-            </div>
-        </section>
-
-        <!-- 4. LIBRI & MATERIALE -->
-        <section id="libri" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-sky-50 text-sky-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Risorse Didattiche</span>
-                    <h2 class="text-lg font-black text-slate-900">Libri & Materiale Scolastico</h2>
-                </div>
-                <button onclick="openAddModal('libri')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Aggiungi Libro/Materiale</span>
-                </button>
-            </div>
-            <div id="list-libri" class="space-y-4"></div>
-        </section>
-
-        <!-- 5. COUNTDOWN -->
-        <section id="countdown" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-purple-50 text-purple-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Scadenze & Eventi</span>
-                    <h2 class="text-lg font-black text-slate-900">Conto alla Rovescia</h2>
-                </div>
-                <button onclick="openAddModal('countdown')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Nuovo Countdown</span>
-                </button>
-            </div>
-            <div id="list-countdown" class="space-y-4"></div>
-        </section>
-
-        <!-- 6. SONDAGGI -->
-        <section id="sondaggi" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-violet-50 text-violet-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Partecipazione Genitori</span>
-                    <h2 class="text-lg font-black text-slate-900">Sondaggi di Classe</h2>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button onclick="promptClassRoster()" class="admin-only hidden bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 border border-slate-200">
-                        <i class="fa-solid fa-users"></i><span class="hidden sm:inline">Elenco Alunni</span>
-                    </button>
-                    <button onclick="openAddModal('sondaggi')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                        <i class="fa-solid fa-plus"></i><span>Nuovo Sondaggio</span>
-                    </button>
-                </div>
-            </div>
-            <div id="list-sondaggi" class="space-y-5"></div>
-        </section>
-
-        <!-- 7. RUOTA FESTA -->
-        <section id="ruota" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-pink-50 text-pink-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Estrazione Casuali</span>
-                    <h2 class="text-lg font-black text-slate-900">Ruota Festa & Assegnazioni</h2>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
-                    <div>
-                        <label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">Elenco Nomi / Genitori (uno per riga)</label>
-                        <textarea id="wheelNames" rows="5" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Mario Rossi&#10;Anna Bianchi&#10;Luca Verdi..."></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black text-slate-700 mb-1.5 uppercase tracking-wider">Elenco Compiti / Ruoli (uno per riga)</label>
-                        <textarea id="wheelTasks" rows="5" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Torta / Dolci&#10;Bibite / Acqua&#10;Piatti e bicchieri..."></textarea>
-                    </div>
-                    <button onclick="spinWheel()" class="w-full theme-primary-btn py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-lg flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-play"></i><span>Estrai & Abbina</span>
-                    </button>
-                </div>
-
-                <div class="bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white p-6 rounded-3xl shadow-xl flex flex-col justify-between border border-white/10">
-                    <div class="space-y-4">
-                        <div class="flex justify-between items-center border-b border-white/10 pb-3">
-                            <h3 class="font-black text-sm uppercase tracking-wider text-pink-300"><i class="fa-solid fa-sparkles mr-2"></i>Risultato Estrazione</h3>
-                            <span id="wheelStatusCount" class="text-[11px] bg-white/10 px-2.5 py-1 rounded-xl font-bold text-slate-200">In attesa...</span>
-                        </div>
-                        <div id="wheelResultOutput" class="space-y-2.5 min-h-[180px]">
-                            <p class="text-xs text-slate-400 italic text-center py-12">Clicca su "Estrai & Abbina" per generare le assegnazioni.</p>
-                        </div>
-                    </div>
-                    <div id="wheelWhatsAppContainer" class="pt-4"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 8. SNAKE 3E -->
-        <section id="snake" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Mini-Gioco Arcade</span>
-                    <h2 class="text-lg font-black text-slate-900">Snake 3E & Hall of Fame</h2>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-slate-950 text-white p-6 rounded-3xl shadow-xl border border-slate-800 space-y-4 flex flex-col items-center">
-                    <div class="w-full flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="snakeStatusText" class="text-xs font-bold text-emerald-300">Inserisci il nome per iniziare</span>
-                        </div>
-                        <div class="bg-slate-900 border border-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-black">
-                            Punti: <span id="snakeScore" class="text-emerald-400 text-sm ml-1">0</span>
-                        </div>
-                    </div>
-
-                    <div id="snakePlayerBox" class="w-full max-w-sm flex items-center space-x-2">
-                        <input type="text" id="snakePlayerName" placeholder="Nome del giocatore (es. Giulia)..." class="flex-1 bg-slate-900 border border-slate-700 rounded-2xl px-4 py-2.5 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <button onclick="confirmSnakePlayer()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition shadow-md">OK</button>
-                    </div>
-
-                    <div id="snakeActivePlayerDisplay" class="hidden w-full max-w-sm bg-emerald-950/60 border border-emerald-700/50 px-4 py-2.5 rounded-2xl flex justify-between items-center text-xs">
-                        <span>Giocatore: <strong id="snakeCurrentPlayerName" class="text-emerald-300"></strong></span>
-                        <button onclick="changeSnakePlayer()" class="text-emerald-400 hover:underline font-bold">Cambia</button>
-                    </div>
-
-                    <canvas id="snakeCanvas" width="300" height="300" class="rounded-2xl border-2 border-slate-800 shadow-2xl bg-slate-950"></canvas>
-
-                    <div class="grid grid-cols-3 gap-2 w-44 select-none">
-                        <div></div>
-                        <button onclick="changeSnakeDir('UP')" class="bg-slate-800 hover:bg-slate-700 active:scale-95 p-3 rounded-xl flex justify-center items-center text-white shadow"><i class="fa-solid fa-chevron-up"></i></button>
-                        <div></div>
-                        <button onclick="changeSnakeDir('LEFT')" class="bg-slate-800 hover:bg-slate-700 active:scale-95 p-3 rounded-xl flex justify-center items-center text-white shadow"><i class="fa-solid fa-chevron-left"></i></button>
-                        <button onclick="changeSnakeDir('DOWN')" class="bg-slate-800 hover:bg-slate-700 active:scale-95 p-3 rounded-xl flex justify-center items-center text-white shadow"><i class="fa-solid fa-chevron-down"></i></button>
-                        <button onclick="changeSnakeDir('RIGHT')" class="bg-slate-800 hover:bg-slate-700 active:scale-95 p-3 rounded-xl flex justify-center items-center text-white shadow"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-
-                    <button id="snakeStartBtn" onclick="startSnakeGame()" disabled class="w-full max-w-sm bg-slate-700 text-slate-400 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center space-x-2 cursor-not-allowed">
-                        <i class="fa-solid fa-play"></i><span>Avvia Partita</span>
-                    </button>
-
-                    <div id="snakeShareContainer" class="w-full max-w-sm"></div>
-                </div>
-
-                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
-                    <h3 class="font-black text-sm uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-trophy text-amber-500"></i> Classifica 3E
-                    </h3>
-                    <div id="snakeLeaderboardList" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 9. FONDO CASSA -->
-        <section id="fondo" class="tab-content space-y-6">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-wrap justify-between items-center gap-3">
-                <div>
-                    <span class="inline-block bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Trasparenza Classe</span>
-                    <h2 class="text-lg font-black text-slate-900">Fondo Cassa</h2>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button onclick="promptSetFondoIniziale()" class="admin-only hidden bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-coins"></i><span>Imposta Raccolto</span>
-                    </button>
-                    <button onclick="openAddModal('fondo')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                        <i class="fa-solid fa-plus"></i><span>Nuova Voce / Spesa</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Totale Raccolto</span>
-                    <p id="displayFondoIniziale" class="text-2xl font-black text-emerald-600 mt-1">0 €</p>
-                </div>
-                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Totale Spese</span>
-                    <p id="displayTotaleSpese" class="text-2xl font-black text-rose-600 mt-1">0 €</p>
-                </div>
-                <div class="bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-5 rounded-3xl shadow-md">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-indigo-100">Saldo Attuale</span>
-                    <p id="displaySaldoAttuale" class="text-2xl font-black text-white mt-1">0 €</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col items-center">
-                    <h3 class="font-black text-xs uppercase tracking-wider text-slate-700 mb-4 self-start">Ripartizione Spese</h3>
-                    <div class="w-full h-64 relative">
-                        <canvas id="fondoChart"></canvas>
-                    </div>
-                </div>
-                <div id="list-fondo" class="lg:col-span-2 space-y-3"></div>
-            </div>
-        </section>
-
-        <!-- 10. AVVISI -->
-        <section id="avvisi" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-rose-50 text-rose-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Comunicazioni Rapide</span>
-                    <h2 class="text-lg font-black text-slate-900">Avvisi Urgenti</h2>
-                </div>
-                <button onclick="openAddModal('avvisi')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Nuovo Avviso</span>
-                </button>
-            </div>
-            <div id="list-avvisi" class="space-y-4"></div>
-        </section>
-
-        <!-- 11. GALLERIA -->
-        <section id="galleria" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-fuchsia-50 text-fuchsia-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Ricordi di Classe</span>
-                    <h2 class="text-lg font-black text-slate-900">Galleria Foto & Video</h2>
-                </div>
-                <button onclick="openAddModal('galleria')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Aggiungi Foto/Link</span>
-                </button>
-            </div>
-            <div id="list-galleria" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 12. LINK UTILI -->
-        <section id="linkutili" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-teal-50 text-teal-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Portali & Modulistica</span>
-                    <h2 class="text-lg font-black text-slate-900">Link Utili</h2>
-                </div>
-                <button onclick="openAddModal('linkutili')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Aggiungi Link</span>
-                </button>
-            </div>
-            <div id="list-linkutili" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 13. COMPLEANNI -->
-        <section id="compleanni" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                    <span class="inline-block bg-pink-50 text-pink-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Auguri 3E</span>
-                    <h2 class="text-lg font-black text-slate-900">Compleanni della Classe</h2>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                    <button type="button" id="filterBirthdaysMonthBtn" onclick="toggleFilterBirthdaysThisMonth()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5">
-                        <i class="fa-regular fa-calendar"></i><span>Solo questo mese</span>
-                    </button>
-                    <button onclick="openBulkBirthdaysModal()" class="admin-only hidden bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i><span>Inserimento Multiplo</span>
-                    </button>
-                    <button onclick="openAddModal('compleanni')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                        <i class="fa-solid fa-plus"></i><span>Aggiungi Compleanno</span>
-                    </button>
-                </div>
-            </div>
-            <div id="todayBirthdayBanner" class="hidden"></div>
-            <div id="list-compleanni" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 14. PROMEMORIA -->
-        <section id="promemoria" class="tab-content space-y-5">
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
-                <div>
-                    <span class="inline-block bg-cyan-50 text-cyan-700 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">Agenda Rapida</span>
-                    <h2 class="text-lg font-black text-slate-900">Promemoria</h2>
-                </div>
-                <button onclick="openAddModal('promemoria')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md">
-                    <i class="fa-solid fa-plus"></i><span>Nuovo Promemoria</span>
-                </button>
-            </div>
-            <div id="list-promemoria" class="space-y-4"></div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white/90 backdrop-blur-md border-t border-slate-200/80 py-5 px-4 mt-10">
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-500 font-medium">
-            <p>Bacheca & Diario 3E • Spazio condiviso per famiglie e attività di classe</p>
-            <div class="flex items-center space-x-2 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200/70">
-                <i class="fa-solid fa-eye text-indigo-600"></i>
-                <span>Visite totali:</span>
-                <strong id="totalVisitsCounter" class="text-slate-900 font-black">...</strong>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Container Notifiche Toast -->
-    <div id="adminNotificationContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col space-y-2 pointer-events-none max-w-xs w-full"></div>
-
-    <!-- Datalist Nomi Classe -->
-    <datalist id="classRosterDatalist"></datalist>
-
-    <!-- Modale Login Admin -->
-    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-5">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-indigo-600"></i> Gestione Area Admin
-                </h3>
-                <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-
-            <div id="adminLoginForm" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Codice / Password Admin</label>
-                    <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') checkAdminPassword()" placeholder="Inserisci password..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <button onclick="checkAdminPassword()" class="w-full theme-primary-btn py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-md">
-                    Accedi come Admin
-                </button>
-            </div>
-
-            <div id="adminLogoutDiv" class="hidden space-y-4 text-center">
-                <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3.5 rounded-2xl text-xs font-bold">
-                    <i class="fa-solid fa-circle-check mr-1.5"></i> Modalità Amministratore attiva.
-                </div>
-                <button onclick="logoutAdmin()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-md">
-                    Esci dalla Modalità Admin
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modale Aggiungi / Modifica Elemento -->
-    <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 my-auto">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 id="modalTitle" class="font-black text-slate-900 text-base">Aggiungi Elemento</h3>
-                <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-
-            <form id="dataForm" onsubmit="saveData(event)" class="space-y-4">
-                <input type="hidden" id="currentSection">
-                <input type="hidden" id="editItemId">
-                <input type="hidden" id="inputPhotoData">
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Titolo / Nome</label>
-                    <input type="text" id="inputTitle" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div id="materiaWrapper" class="hidden">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Materia</label>
-                    <select id="inputMateria" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="Italiano">Italiano</option>
-                        <option value="Matematica">Matematica</option>
-                        <option value="Inglese">Inglese</option>
-                        <option value="Storia">Storia</option>
-                        <option value="Geografia">Geografia</option>
-                        <option value="Scienze">Scienze</option>
-                        <option value="Altro">Altro</option>
-                    </select>
-                </div>
-
-                <div id="dateWrapper" class="hidden">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Data / Scadenza</label>
-                    <input type="datetime-local" id="inputDate" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Dettagli / Descrizione / Opzioni Sondaggio (una per riga)</label>
-                    <textarea id="inputDetails" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Esterni / PDF / Drive (opzionale, anche più link)</label>
-                    <input type="text" id="inputFileUrl" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div id="countdownBgWrapper" class="hidden bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                    <div class="flex justify-between items-center">
-                        <label class="text-xs font-bold text-slate-700">Sfondo personalizzato Countdown</label>
-                        <button type="button" onclick="clearCountdownBg()" class="text-[11px] font-bold text-rose-600 hover:underline">Rimuovi sfondo</button>
-                    </div>
-                    <input type="file" id="inputBgFile" accept="image/*" onchange="handleCountdownBgFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                    <input type="text" id="inputBgUrl" oninput="updateCountdownBgPreview(this.value)" placeholder="Oppure incolla URL immagine..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800">
-                    <div id="countdownBgPreviewBox" class="hidden pt-1">
-                        <img id="countdownBgPreviewImg" src="" alt="Anteprima sfondo" class="h-24 w-full object-cover rounded-xl border border-slate-200">
-                    </div>
-                </div>
-
-                <div id="directPhotoWrapper" class="hidden bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                    <div class="flex justify-between items-center">
-                        <label class="text-xs font-bold text-slate-700">Foto diretta allegata (opzionale)</label>
-                        <button type="button" onclick="clearDirectPhoto()" class="text-[11px] font-bold text-rose-600 hover:underline">Rimuovi foto</button>
-                    </div>
-                    <input type="file" id="inputDirectPhotoFile" accept="image/*" onchange="handleDirectPhotoFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                    <div id="directPhotoPreviewBox" class="hidden pt-1">
-                        <img id="directPhotoPreviewImg" src="" alt="Anteprima foto" class="max-h-32 w-auto rounded-xl border border-slate-200">
-                    </div>
-                </div>
-
-                <div class="flex justify-end space-x-2 pt-2">
-                    <button type="button" onclick="closeAddModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-2xl text-xs font-bold transition">Annulla</button>
-                    <button type="submit" id="saveBtn" class="theme-primary-btn px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-md">Pubblica</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modale Zaino & Nota Giornaliera -->
-    <div id="backpackModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 id="backpackModalTitle" class="font-black text-slate-900 text-base">Zaino & Nota</h3>
-                <button onclick="closeBackpackModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-
-            <form onsubmit="saveBackpackOverride(event)" class="space-y-4">
-                <input type="hidden" id="backpackTargetDayKey">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Avviso / Nota evidenziata</label>
-                    <input type="text" id="backpackNoteInput" placeholder="Es. Portare astuccio nuovo, scarpe ginnastica..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Contenuto zaino personalizzato (se diverso dall'orario)</label>
-                    <textarea id="backpackCustomItemsInput" rows="3" placeholder="Lascia vuoto per usare automaticamente le materie dell'orario..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-                <div class="flex justify-between items-center pt-2 gap-2">
-                    <button type="button" onclick="resetBackpackOverride()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition">Ripristina Orario</button>
-                    <div class="flex items-center space-x-2">
-                        <button type="button" onclick="closeBackpackModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-2xl text-xs font-bold transition">Chiudi</button>
-                        <button type="submit" id="saveBackpackBtn" class="theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-black transition shadow-md">Salva Zaino</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modale Inserimento Multiplo Compleanni -->
-    <div id="bulkBirthdaysModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
-                    <i class="fa-solid fa-cake-candles text-pink-600"></i> Inserimento Multiplo Compleanni
-                </h3>
-                <button onclick="closeBulkBirthdaysModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <form onsubmit="saveBulkBirthdays(event)" class="space-y-4">
-                <p class="text-xs text-slate-500 font-medium">
-                    Scrivi una riga per ogni bambino (es. <strong>Giulia - 15/09</strong> oppure <strong>Marco 12 ottobre</strong>). I compleanni esistenti con lo stesso nome vengono aggiornati.
-                </p>
-                <textarea id="bulkBirthdaysTextarea" rows="8" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
-                <div class="flex justify-end space-x-2 pt-1">
-                    <button type="button" onclick="closeBulkBirthdaysModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-2xl text-xs font-bold transition">Annulla</button>
-                    <button type="submit" id="saveBulkBirthdaysBtn" class="bg-pink-600 hover:bg-pink-700 text-white px-5 py-2.5 rounded-2xl text-xs font-black transition shadow-md">Crea Compleanni in Automatico</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modale Votanti & Riepilogo Sondaggio -->
-    <div id="votersModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 my-auto max-h-[90vh] flex flex-col">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 id="votersModalTitle" class="font-black text-slate-900 text-base">Votanti</h3>
-                <button onclick="closeVotersModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-
-            <div id="adminPollAddBox" class="hidden"></div>
-            <div id="votersListContent" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
-            <div id="missingVotersBox" class="hidden"></div>
-            <div id="modalWhatsAppContainer" class="pt-2 border-t border-slate-100"></div>
-        </div>
-    </div>
-
-    <!-- Lightbox Foto -->
-    <div id="photoLightboxModal" onclick="closePhotoLightbox()" class="fixed inset-0 z-[80] hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out">
-        <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center">
-            <button onclick="closePhotoLightbox()" class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-xmark"></i> Chiudi
-            </button>
-            <img id="photoLightboxImg" src="" alt="Foto ingrandita" class="max-h-[82vh] w-auto object-contain rounded-2xl shadow-2xl border border-white/15 bg-slate-900">
-        </div>
-    </div>
-
-    <!-- Firebase SDK v10 -->
+    
+    <!-- Chart.js per Grafico Fondo Cassa -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti per effetti visivi -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Firebase SDKs -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyA2u0h-o-o-o-o-o-o-o-o-o-o-o-o-o-o",
-            authDomain: "classe-3e-bacheca.firebaseapp.com",
-            databaseURL: "https://classe-3e-bacheca-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "classe-3e-bacheca",
-            storageBucket: "classe-3e-bacheca.appspot.com",
-            messagingSenderId: "1234567890",
-            appId: "1:1234567890:web:abcdef123456"
+            apiKey: "AIzaSyB6o4NS1nZJ-2QrPkUhom41Pq2ZNJioWuc",
+            authDomain: "classe3e-f033d.firebaseapp.com",
+            databaseURL: "https://classe3e-f033d-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "classe3e-f033d",
+            storageBucket: "classe3e-f033d.appspot.com",
+            messagingSenderId: "228436277197",
+            appId: "1:228436277197:web:771ed2341a98a5ccc43684",
+            measurementId: "G-00RMS3J403"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -746,163 +35,939 @@
         window.dispatchEvent(new Event('firebase-ready'));
     </script>
 
-    <!-- Logica Applicativa -->
+    <style>
+        :root {
+            --month-bg: linear-gradient(135deg, #fff1f2 0%, #fef2f2 45%, #ecfdf5 100%);
+            --month-header-bg: linear-gradient(90deg, #881337 0%, #14532d 55%, #7f1d1d 100%);
+            --month-primary: #be123c;
+            --month-primary-hover: #9f1239;
+            --month-accent-text: #9f1239;
+            --month-accent-soft: #ffe4e6;
+            --month-accent-border: #fecdd3;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .live-clock { animation: pulse-subtle 2s infinite; }
+
+        .theme-primary-btn {
+            background-color: var(--month-primary);
+            color: #ffffff;
+        }
+        .theme-primary-btn:hover {
+            background-color: var(--month-primary-hover);
+        }
+
+        .tab-btn.active-tab {
+            background-color: var(--month-accent-soft);
+            color: var(--month-accent-text);
+            border: 1px solid var(--month-accent-border);
+        }
+
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--month-accent-border); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--month-primary); }
+    </style>
+</head>
+<body id="appBody" style="background: var(--month-bg);" class="text-slate-800 font-sans min-h-screen flex flex-col selection:bg-rose-600 selection:text-white transition-all duration-500">
+
+    <!-- Splash Overlay a Pagina Intera per Compleanno del Giorno (solo all'apertura, con dissolvenza) -->
+    <div id="birthdayFullscreenOverlay" onclick="dismissBirthdayOverlay()" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6 bg-gradient-to-br from-pink-700/95 via-rose-700/95 to-amber-600/95 backdrop-blur-md text-white transition-opacity duration-1000 opacity-0 cursor-pointer select-none">
+        <div class="max-w-md w-full text-center space-y-5 bg-white/15 border border-white/25 backdrop-blur-lg p-8 rounded-[2rem] shadow-2xl">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 border border-white/30 flex items-center justify-center text-4xl shadow-lg animate-bounce">
+                🎂
+            </div>
+            <span class="inline-block bg-white/20 border border-white/30 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest">
+                🎉 Festa in Classe 3E
+            </span>
+            <h2 id="birthdayOverlayTitle" class="text-2xl sm:text-3xl font-black tracking-tight leading-tight drop-shadow">
+                Buon Compleanno!
+            </h2>
+            <p class="text-sm text-white/90 font-semibold">
+                Tanti auguri da tutta la Classe 3E!
+            </p>
+            <p class="text-[11px] text-white/75 font-medium pt-2">
+                Questo avviso si chiuderà tra pochi secondi (oppure tocca per continuare)
+            </p>
+        </div>
+    </div>
+
+    <!-- Container Notifiche Admin / Genitori -->
+    <div id="adminNotificationContainer" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none max-w-sm w-full px-4"></div>
+
+    <!-- Header con Orologio in Tempo Reale -->
+    <header id="appHeader" style="background: var(--month-header-bg);" class="text-white shadow-xl sticky top-0 z-50 backdrop-blur-md bg-opacity-95 border-b border-white/10 transition-all duration-500">
+        <div class="max-w-4xl mx-auto px-3 py-3 sm:px-4 sm:py-4 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0 flex-1">
+                <div id="brandBadge3E" class="theme-primary-btn p-2 sm:p-2.5 rounded-2xl font-black text-lg sm:text-xl shadow-lg shadow-black/25 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 border border-white/25 shrink-0 transition-colors duration-300">
+                    3E
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-sm sm:text-lg font-black tracking-tight leading-tight text-white flex items-center gap-2 flex-wrap">
+                        <span>Classe 3E</span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 border border-white/20 hidden sm:inline-block">Mariele Ventre</span>
+                    </h1>
+                    <div class="flex items-center space-x-1.5 sm:space-x-2 text-[11px] sm:text-sm text-white font-semibold mt-0.5 sm:mt-1">
+                        <span class="live-clock inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400 shrink-0"></span>
+                        <span id="liveClockDisplay" class="tracking-tight sm:tracking-wide break-words">Caricamento data e ora...</span>
+                    </div>
+                </div>
+            </div>
+            <button id="adminBtn" onclick="toggleAdminModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition shadow-sm flex items-center space-x-1.5 sm:space-x-2 backdrop-blur-sm shrink-0">
+                <i class="fa-solid fa-lock text-xs text-amber-300" id="adminIcon"></i>
+                <span id="adminText">Area Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 sticky top-[68px] sm:top-[78px] z-40 overflow-x-auto">
+        <div class="max-w-4xl mx-auto flex space-x-1.5 px-3 py-2.5">
+            <button onclick="switchTab('compiti')" class="tab-btn active-tab py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl shadow-xs whitespace-nowrap transition flex items-center space-x-2" data-tab="compiti"><i class="fa-solid fa-book-open"></i><span>Compiti</span></button>
+            <button onclick="switchTab('orario')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="orario"><i class="fa-solid fa-calendar-days"></i><span>Orario</span></button>
+            <button onclick="switchTab('mensa')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="mensa"><i class="fa-solid fa-utensils"></i><span>Menu Mensa</span></button>
+            <button onclick="switchTab('libri')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="libri"><i class="fa-solid fa-book"></i><span>Libri & Materiale</span></button>
+            <button onclick="switchTab('countdown')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="countdown"><i class="fa-solid fa-hourglass-half"></i><span>Countdown</span></button>
+            <button onclick="switchTab('sondaggi')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="sondaggi"><i class="fa-solid fa-square-poll-vertical"></i><span>Sondaggi</span></button>
+            <button onclick="switchTab('ruota')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="ruota"><i class="fa-solid fa-dharmachakra"></i><span>Ruota Festa</span></button>
+            <button onclick="switchTab('snake')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="snake"><i class="fa-solid fa-gamepad text-emerald-500"></i><span>Snake 3E</span></button>
+            <button onclick="switchTab('fondo')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="fondo"><i class="fa-solid fa-wallet"></i><span>Fondo Cassa</span></button>
+            <button onclick="switchTab('avvisi')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="avvisi"><i class="fa-solid fa-bullhorn"></i><span>Avvisi</span></button>
+            <button onclick="switchTab('galleria')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="galleria"><i class="fa-solid fa-images"></i><span>Foto & Video</span></button>
+            <button onclick="switchTab('linkutili')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="linkutili"><i class="fa-solid fa-link"></i><span>Link Utili</span></button>
+            <button onclick="switchTab('compleanni')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="compleanni"><i class="fa-solid fa-cake-candles"></i><span>Compleanni</span></button>
+            <button onclick="switchTab('promemoria')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="promemoria"><i class="fa-solid fa-clock"></i><span>Promemoria</span></button>
+        </div>
+    </nav>
+
+    <!-- Datalist suggerimento nomi alunni per i sondaggi -->
+    <datalist id="classRosterDatalist"></datalist>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 flex-1 w-full pb-20 space-y-6">
+        
+        <!-- SEZIONE COMPITI (HOME) -->
+        <section id="compiti" class="tab-content active space-y-4">
+            <div id="homeCountdownBox"></div>
+
+            <div id="homeworkSummaryWidget" class="bg-gradient-to-r from-indigo-900 to-blue-900 text-white p-5 rounded-3xl shadow-md flex items-center justify-between border border-indigo-700/50">
+                <div class="flex items-center space-x-3.5">
+                    <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl text-indigo-200 border border-white/20">
+                        <i class="fa-solid fa-clipboard-list text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-sm tracking-tight text-white">Riepilogo Compiti Attivi</h4>
+                        <p class="text-xs text-indigo-200 font-medium mt-0.5" id="homeworkSummaryText">Caricamento stato...</p>
+                    </div>
+                </div>
+                <div class="hidden sm:block">
+                    <span class="bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-3.5 py-1.5 rounded-xl">Auto-eliminazione dopo 12h dalla scadenza</span>
+                </div>
+            </div>
+
+            <!-- Riquadro Zaino e Cartella (aggiornamento automatico alle ore 12:00, gestibile da Admin) -->
+            <div id="tomorrowBackpackBox"></div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span style="background-color: var(--month-accent-soft); color: var(--month-accent-text);" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors duration-300"><i class="fa-solid fa-book-open"></i></span>
+                        Diario dei Compiti
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Attività e consegne con foto diretta o link multi-allegato</p>
+                </div>
+                <div class="flex items-center flex-wrap gap-2 w-full sm:w-auto">
+                    <button id="filterOnlyTodoBtn" onclick="toggleFilterOnlyTodo()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5" title="Mostra solo i compiti non ancora svolti">
+                        <i class="fa-regular fa-square"></i><span>Solo da fare</span>
+                    </button>
+                    <select id="filterMateria" onchange="renderAll()" class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                        <option value="tutte">Tutte le materie</option>
+                        <option value="Italiano">Italiano</option>
+                        <option value="Matematica">Matematica</option>
+                        <option value="Inglese">Inglese</option>
+                        <option value="Storia">Storia</option>
+                        <option value="Geografia">Geografia</option>
+                        <option value="Scienze">Scienze</option>
+                        <option value="Altro">Altro</option>
+                    </select>
+                    <button onclick="openAddModal('compiti')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition whitespace-nowrap flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>Nuovo Compito</span>
+                    </button>
+                </div>
+            </div>
+            <div id="compitiCompletedBanner" class="hidden"></div>
+            <div id="list-compiti" class="space-y-3.5">
+                <p class="text-slate-400 text-center py-8 text-sm font-medium">Caricamento in corso...</p>
+            </div>
+        </section>
+
+        <!-- SEZIONE ORARIO -->
+        <section id="orario" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-calendar-days"></i></span>
+                        Orario Scolastico Settimanale
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Quadro delle lezioni gestibile dall'Admin</p>
+                </div>
+                <button onclick="openAddModal('orario')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Aggiungi Giorno</span>
+                </button>
+            </div>
+            <div id="list-orario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- SEZIONE MENU MENSA -->
+        <section id="mensa" class="tab-content space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-utensils"></i></span>
+                        Menu Mensa Scolastica (Comune dell'Aquila)
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Visualizza in tempo reale il menu del giorno (Normale o Leggero)</p>
+                </div>
+                <div>
+                    <select id="tipoMenuSelect" onchange="renderMenuDelGiorno()" class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 text-xs font-black text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner">
+                        <option value="normale">🟢 Menu Normale</option>
+                        <option value="leggero">🥗 Menu Leggero</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="menuDelGiornoContainer"></div>
+
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-file-pdf"></i></span>
+                        Pubblicazioni & PDF Ufficiali
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Elenchi, foto e comunicazioni aggiuntive sulla mensa</p>
+                </div>
+                <button onclick="openAddModal('mensa')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Pubblica Menu / PDF</span>
+                </button>
+            </div>
+            <div id="list-mensa" class="space-y-3.5"></div>
+        </section>
+
+        <!-- SEZIONE LIBRI & MATERIALE -->
+        <section id="libri" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm"><i class="fa-solid fa-book"></i></span>
+                        Libri di Testo & Materiale Scolastico
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Elenchi libri adottati, foto e materiali consigliati (PDF e link)</p>
+                </div>
+                <button onclick="openAddModal('libri')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Aggiungi Libro / Materiale</span>
+                </button>
+            </div>
+            <div id="list-libri" class="space-y-3.5"></div>
+        </section>
+
+        <!-- SEZIONE COUNTDOWN -->
+        <section id="countdown" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm"><i class="fa-solid fa-hourglass-half"></i></span>
+                        Conto alla Rovescia
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Eventi importanti, gite e fine scuola (con sfondo personalizzabile)</p>
+                </div>
+                <button onclick="openAddModal('countdown')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Nuovo Countdown</span>
+                </button>
+            </div>
+            <div id="list-countdown" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- SEZIONE SONDAGGI -->
+        <section id="sondaggi" class="tab-content space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm"><i class="fa-solid fa-square-poll-vertical"></i></span>
+                        Sondaggi e Votazioni
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Inserisci il nome del bambino (in caso di omonimi aggiungi sempre anche il cognome o l'iniziale), confermalo e vota</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="promptClassRoster()" class="admin-only hidden bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-users"></i><span>Elenco Alunni</span>
+                    </button>
+                    <button onclick="openAddModal('sondaggi')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>Crea Sondaggio</span>
+                    </button>
+                </div>
+            </div>
+            <div id="list-sondaggi" class="space-y-4"></div>
+        </section>
+
+        <!-- SEZIONE RUOTA FESTA -->
+        <section id="ruota" class="tab-content space-y-4">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm"><i class="fa-solid fa-dharmachakra"></i></span>
+                        Ruota delle Assegnazioni e Feste
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Associa automaticamente genitori e compiti (es. torte, bibite, decorazioni)</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                    <h3 class="font-black text-sm text-slate-900 uppercase tracking-wide">1. Inserisci elenchi</h3>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nomi Genitori / Bambini (uno per riga)</label>
+                        <textarea id="wheelNames" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" placeholder="Mamma Giulia&#10;Papà Marco&#10;Mamma Sara"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mansioni / Cose da portare (una per riga)</label>
+                        <textarea id="wheelTasks" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" placeholder="Torta al cioccolato&#10;Bibite e bicchieri&#10;Piatti e tovaglioli"></textarea>
+                    </div>
+                    <button onclick="spinWheel()" class="w-full bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-lg shadow-pink-200 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-dharmachakra text-base animate-spin"></i><span>Gira la Ruota e Assegna!</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-xl flex flex-col justify-between border border-white/10">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-pink-300 border border-white/10">Tabellone Abbinamenti</span>
+                            <span id="wheelStatusCount" class="text-xs text-indigo-200 font-bold">Pronto</span>
+                        </div>
+                        <h3 class="font-black text-lg text-white mb-3">Risultato Assegnazioni</h3>
+                        <div id="wheelResultOutput" class="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                            <p class="text-xs text-indigo-300 italic py-8 text-center">Inserisci i dati a sinistra e clicca su "Gira la Ruota" per generare gli abbinamenti casuali con i coriandoli!</p>
+                        </div>
+                    </div>
+                    <div id="wheelWhatsAppContainer" class="pt-4 mt-4 border-t border-white/10"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE SNAKE 3E CON CLASSIFICA -->
+        <section id="snake" class="tab-content space-y-4">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-gamepad"></i></span>
+                        Snake 3E - Hall of Fame & Classifica
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Inserisci il tuo nome, gioca e scala la classifica ufficiale della classe!</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 rounded-3xl shadow-2xl border border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div id="snakePlayerBox" class="w-full max-w-[320px] mb-4 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20 space-y-2">
+                        <label class="block text-[11px] font-bold text-indigo-200">Il tuo nome o del genitore/bambino:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="snakePlayerName" placeholder="Es. Mamma Giulia" class="w-full bg-slate-900 border border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            <button onclick="confirmSnakePlayer()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap">Salva</button>
+                        </div>
+                    </div>
+                    <div id="snakeActivePlayerDisplay" class="hidden w-full max-w-[320px] mb-3 bg-emerald-500/20 border border-emerald-500/40 p-2.5 rounded-xl text-xs text-emerald-300 font-bold flex justify-between items-center">
+                        <span>Giocatore: <strong id="snakeCurrentPlayerName" class="text-white"></strong></span>
+                        <button onclick="changeSnakePlayer()" class="text-[10px] bg-white/10 hover:bg-white/20 px-2 py-1 rounded-lg text-white">Cambia</button>
+                    </div>
+
+                    <div class="flex justify-between w-full max-w-[320px] text-xs font-bold text-indigo-200 mb-3 px-1">
+                        <span>Punteggio: <strong id="snakeScore" class="text-emerald-400 text-base">0</strong></span>
+                        <span id="snakeStatusText" class="text-indigo-300 italic">Inserisci il nome per iniziare</span>
+                    </div>
+
+                    <div class="bg-black/60 backdrop-blur-md p-2 rounded-2xl border border-white/20 shadow-inner">
+                        <canvas id="snakeCanvas" width="300" height="300" class="rounded-xl block bg-slate-950"></canvas>
+                    </div>
+
+                    <div class="mt-4 flex flex-col items-center space-y-3 w-full max-w-[320px]">
+                        <button id="snakeStartBtn" onclick="startSnakeGame()" disabled class="w-full bg-slate-700 text-slate-400 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center space-x-2 cursor-not-allowed">
+                            <i class="fa-solid fa-play text-sm"></i><span>Avvia Partita</span>
+                        </button>
+
+                        <div class="grid grid-cols-3 gap-2 w-full pt-1">
+                            <div></div>
+                            <button onclick="changeSnakeDir('UP')" class="bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-xl font-bold transition flex items-center justify-center border border-white/10 active:bg-emerald-600"><i class="fa-solid fa-arrow-up"></i></button>
+                            <div></div>
+                            <button onclick="changeSnakeDir('LEFT')" class="bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-xl font-bold transition flex items-center justify-center border border-white/10 active:bg-emerald-600"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button onclick="changeSnakeDir('DOWN')" class="bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-xl font-bold transition flex items-center justify-center border border-white/10 active:bg-emerald-600"><i class="fa-solid fa-arrow-down"></i></button>
+                            <button onclick="changeSnakeDir('RIGHT')" class="bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-xl font-bold transition flex items-center justify-center border border-white/10 active:bg-emerald-600"><i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <div id="snakeShareContainer" class="w-full pt-1"></div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-1 bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-3">
+                            <div class="bg-amber-100 text-amber-700 p-2 rounded-xl"><i class="fa-solid fa-trophy text-sm"></i></div>
+                            <h3 class="font-black text-slate-900 text-base">Classifica 3E</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mb-4">I migliori punteggi registrati in classe:</p>
+                        <div id="snakeLeaderboardList" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+                            <p class="text-xs text-slate-400 italic text-center py-6">Caricamento classifica...</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-center">
+                        <span class="text-[10px] text-slate-400 font-semibold">Aggiornato in tempo reale su Firebase</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE FONDO CASSA -->
+        <section id="fondo" class="tab-content space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-wallet"></i></span>
+                        Fondo Cassa di Classe
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Bilancio, scontrini fotografati e grafici di spesa trasparenti</p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button onclick="promptSetFondoIniziale()" class="admin-only hidden bg-amber-100 hover:bg-amber-200 text-amber-800 px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 border border-amber-200">
+                        <i class="fa-solid fa-coins"></i><span>Imposta Totale Raccolto</span>
+                    </button>
+                    <button onclick="openAddModal('fondo')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>Nuovo Movimento</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Box Riepilogo Saldo -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-gradient-to-br from-indigo-900 to-indigo-950 text-white p-5 rounded-3xl shadow-md border border-indigo-700/40">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-indigo-300">Totale Raccolto Iniziale</span>
+                    <div class="text-2xl font-black mt-1" id="displayFondoIniziale">0 €</div>
+                </div>
+                <div class="bg-gradient-to-br from-rose-900 to-rose-950 text-white p-5 rounded-3xl shadow-md border border-rose-700/40">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-rose-300">Totale Spese Sostenute</span>
+                    <div class="text-2xl font-black mt-1" id="displayTotaleSpese">0 €</div>
+                </div>
+                <div class="bg-gradient-to-br from-emerald-800 to-teal-950 text-white p-5 rounded-3xl shadow-md border border-emerald-600/40">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Saldo Attuale in Cassa</span>
+                    <div class="text-2xl font-black mt-1" id="displaySaldoAttuale">0 €</div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                <div class="md:col-span-1 flex flex-col justify-center space-y-3">
+                    <span class="bg-amber-50 text-amber-700 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border border-amber-100 self-start">Trasparenza Finanziaria</span>
+                    <h3 class="font-black text-slate-900 text-base">Riepilogo Spese</h3>
+                    <p class="text-xs text-slate-500 font-medium leading-relaxed">Suddivisione visiva delle spese sostenute prelevate dal fondo cassa.</p>
+                </div>
+                <div class="md:col-span-2 flex justify-center h-56">
+                    <canvas id="fondoChart"></canvas>
+                </div>
+            </div>
+
+            <div id="list-fondo" class="space-y-3.5"></div>
+        </section>
+
+        <!-- SEZIONE AVVISI -->
+        <section id="avvisi" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-bullhorn"></i></span>
+                        Avvisi Importanti
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Comunicazioni ufficiali con foto diretta o multi-allegato</p>
+                </div>
+                <button onclick="openAddModal('avvisi')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Pubblica Avviso</span>
+                </button>
+            </div>
+            <div id="list-avvisi" class="space-y-3.5"></div>
+        </section>
+
+        <!-- SEZIONE GALLERIA -->
+        <section id="galleria" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-images"></i></span>
+                        Galleria Foto & Video
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Ricordi delle gite e dei momenti speciali</p>
+                </div>
+                <button onclick="openAddModal('galleria')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Carica Foto/Video</span>
+                </button>
+            </div>
+            <div id="list-galleria" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- SEZIONE LINK UTILI -->
+        <section id="linkutili" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm"><i class="fa-solid fa-link"></i></span>
+                        Link Utili della Scuola
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Accesso rapido a portali, foto guida e modulistica</p>
+                </div>
+                <button onclick="openAddModal('linkutili')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Aggiungi Link</span>
+                </button>
+            </div>
+            <div id="list-linkutili" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- SEZIONE COMPLEANNI -->
+        <section id="compleanni" class="tab-content space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm"><i class="fa-solid fa-cake-candles"></i></span>
+                        Compleanni Compagni
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Elenco ordinato automaticamente per data con evidenza del giorno e del mese corrente</p>
+                </div>
+                <div class="flex items-center flex-wrap gap-2">
+                    <button onclick="openBulkBirthdaysModal()" class="admin-only hidden bg-pink-600 hover:bg-pink-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-pink-200 transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-cake-candles"></i><span>Crea</span>
+                    </button>
+                    <button onclick="openBulkBirthdaysModal()" class="admin-only hidden bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-list-check"></i><span>Inserisci Nomi & Date</span>
+                    </button>
+                    <button onclick="openAddModal('compleanni')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>Aggiungi Singolo</span>
+                    </button>
+                </div>
+            </div>
+            <div id="todayBirthdayBanner" class="hidden"></div>
+            <div id="list-compleanni" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- SEZIONE PROMEMORIA -->
+        <section id="promemoria" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-sm"><i class="fa-solid fa-clock"></i></span>
+                        Promemoria e Scadenze
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Eventi, foto promemoria e cose da ricordare</p>
+                </div>
+                <button onclick="openAddModal('promemoria')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Aggiungi Promemoria</span>
+                </button>
+            </div>
+            <div id="list-promemoria" class="space-y-3.5"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer con Contatore Visite in tempo reale e POWER_laski -->
+    <footer class="bg-white/80 backdrop-blur-md border-t border-slate-200/80 py-4 mt-auto">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 font-medium">
+            <span>Bacheca & Diario Classe 3E - Scuola Mariele Ventre</span>
+            <div class="flex items-center space-x-3">
+                <span style="background-color: var(--month-accent-soft); color: var(--month-accent-text); border-color: var(--month-accent-border);" class="font-black tracking-wider border px-3 py-1.5 rounded-xl text-[11px] transition-colors duration-300">POWER_laski</span>
+                <div class="flex items-center space-x-2 bg-slate-100 border border-slate-200 px-3.5 py-1.5 rounded-xl text-slate-800 font-bold shadow-2xs">
+                    <i style="color: var(--month-primary);" class="fa-solid fa-eye"></i>
+                    <span>Visite totali: <strong id="totalVisitsCounter" class="text-slate-900">...</strong></span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modale Inserimento Rapido Nomi & Date Compleanni -->
+    <div id="bulkBirthdaysModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-black text-slate-900">Nomi & Date Compleanni</h3>
+                <button onclick="closeBulkBirthdaysModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveBulkBirthdays(event)" class="space-y-4">
+                <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                    Scrivi un bambino per riga con la data (es. <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">Giulia - 16/09</code> oppure <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">Marco, 04/12/2018</code>). Le schede verranno generate e ordinate in automatico.
+                </p>
+                <textarea id="bulkBirthdaysTextarea" rows="8" placeholder="Giulia - 16/09&#10;Lorenzo - 08/12&#10;Sofia, 22/03/2018" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500 shadow-inner"></textarea>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeBulkBirthdaysModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-2xl text-xs font-bold transition">Annulla</button>
+                    <button type="submit" class="flex-1 bg-pink-600 hover:bg-pink-700 text-white py-3 rounded-2xl text-xs font-bold shadow-lg shadow-pink-200 transition">Crea Compleanni in Automatico</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Login / Impostazioni Admin -->
+    <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-black text-slate-900">Accesso Area Admin</h3>
+                <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Impostazione Tema Mensile dentro Admin -->
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <label for="adminMonthThemeSelect" class="block text-xs font-black text-slate-800">
+                    <i class="fa-solid fa-palette mr-1 text-indigo-600"></i> Tema Mensile della Bacheca
+                </label>
+                <select id="adminMonthThemeSelect" onchange="setMonthThemeOverride(this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                    <option value="auto">🗓️ Auto Mese (segue il mese corrente)</option>
+                    <option value="0">❄️ Gennaio • Ghiaccio & Azzurro</option>
+                    <option value="1">🎭 Febbraio • Carnevale & Colori</option>
+                    <option value="2">🌱 Marzo • Primavera in Bocciolo</option>
+                    <option value="3">🌷 Aprile • Rinascita & Fioritura</option>
+                    <option value="4">🌻 Maggio • Sole & Prati Fioriti</option>
+                    <option value="5">☀️ Giugno • Fine Scuola & Estate</option>
+                    <option value="6">🌊 Luglio • Estate & Mare</option>
+                    <option value="7">🌅 Agosto • Tramonto & Vacanze</option>
+                    <option value="8">🎒 Settembre • Ritorno sui Banchi</option>
+                    <option value="9">🍂 Ottobre • Colori d'Autunno</option>
+                    <option value="10">🌰 Novembre • Castagne & Bosco</option>
+                    <option value="11">🎄 Dicembre • Natale & Feste</option>
+                </select>
+            </div>
+
+            <div id="adminLoginForm" class="space-y-3.5">
+                <p class="text-xs text-slate-500 font-medium">Inserisci la password amministratore per sbloccare i comandi.</p>
+                <input type="password" id="adminPasswordInput" placeholder="Password" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                <button onclick="checkAdminPassword()" class="w-full theme-primary-btn py-3 rounded-2xl text-sm font-bold shadow-md transition">Accedi</button>
+            </div>
+            <div id="adminLogoutDiv" class="hidden space-y-3.5">
+                <p class="text-xs text-emerald-600 font-bold flex items-center bg-emerald-50 p-3 rounded-2xl border border-emerald-100"><i class="fa-solid fa-circle-check mr-2 text-base"></i> Autenticato come Amministratore.</p>
+                <button onclick="downloadBackupJSON()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-download"></i><span>Scarica Backup Dati (.json)</span>
+                </button>
+                <button onclick="logoutAdmin()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 py-3 rounded-2xl text-sm font-bold transition">Esci dall'Area Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Inserimento / Modifica Dati -->
+    <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto border border-slate-100">
+            <div class="flex justify-between items-center">
+                <h3 id="modalTitle" class="text-lg font-black text-slate-900">Nuovo Elemento</h3>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="dataForm" onsubmit="saveData(event)" class="space-y-4">
+                <input type="hidden" id="currentSection">
+                <input type="hidden" id="editItemId">
+                <input type="hidden" id="inputPhotoData">
+                <div id="titleWrapper">
+                    <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelTitle">Titolo / Argomento</label>
+                    <input type="text" id="inputTitle" placeholder="Es. Compiti di Matematica" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium">
+                </div>
+                <div id="materiaWrapper">
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">Materia</label>
+                    <select id="inputMateria" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium">
+                        <option value="Italiano">Italiano</option>
+                        <option value="Matematica">Matematica</option>
+                        <option value="Inglese">Inglese</option>
+                        <option value="Storia">Storia</option>
+                        <option value="Geografia">Geografia</option>
+                        <option value="Scienze">Scienze</option>
+                        <option value="Altro">Altro</option>
+                    </select>
+                </div>
+                <div id="dateWrapper">
+                    <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelDate">Data e Ora Scadenza (Opzionale)</label>
+                    <input type="datetime-local" id="inputDate" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelDetails">Descrizione / Note (Opzionale)</label>
+                    <textarea id="inputDetails" rows="4" placeholder="Note..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium"></textarea>
+                </div>
+                <div id="countdownBgWrapper" class="hidden space-y-2 bg-purple-50/70 p-3.5 rounded-2xl border border-purple-200/80">
+                    <label class="block text-xs font-black text-purple-950"><i class="fa-solid fa-image mr-1 text-purple-600"></i> Immagine di Sfondo Intero Riquadro (Opzionale)</label>
+                    <input type="file" id="inputBgFile" accept="image/*" onchange="handleCountdownBgFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer">
+                    <input type="text" id="inputBgUrl" placeholder="Oppure incolla link immagine https://..." oninput="updateCountdownBgPreview(this.value)" class="w-full bg-white border border-purple-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+                    <div id="countdownBgPreviewBox" class="hidden pt-1 space-y-2">
+                        <img id="countdownBgPreviewImg" src="" alt="Anteprima sfondo" class="w-full h-24 object-cover rounded-xl border border-purple-200 shadow-2xs">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-purple-200">
+                            <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Sfondo pronto (testo sovrapposto visibile)</span>
+                            <button type="button" onclick="clearCountdownBg()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-rose-50">Rimuovi</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="directPhotoWrapper" class="hidden space-y-2 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200/80">
+                    <label class="block text-xs font-black text-indigo-950"><i class="fa-solid fa-camera mr-1 text-indigo-600"></i> Carica Foto Diretta dal Dispositivo (Opzionale)</label>
+                    <input type="file" id="inputDirectPhotoFile" accept="image/*" onchange="handleDirectPhotoFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+                    <div id="directPhotoPreviewBox" class="hidden pt-1 space-y-2">
+                        <img id="directPhotoPreviewImg" src="" alt="Anteprima foto" class="w-full max-h-40 object-contain bg-white rounded-xl border border-indigo-200 shadow-2xs">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-indigo-200">
+                            <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Foto pronta e compressa</span>
+                            <button type="button" onclick="clearDirectPhoto()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-rose-50">Rimuovi</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="fileUrlWrapper">
+                    <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelFileUrl">Link Web / Link PDF Ufficiale (Drive)</label>
+                    <input type="text" id="inputFileUrl" placeholder="https://link-al-pdf-o-drive.com" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium">
+                </div>
+                <button type="submit" id="saveBtn" class="w-full theme-primary-btn py-3.5 rounded-2xl text-sm font-bold shadow-md transition">Pubblica</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Gestione Zaino & Nota del Giorno (Admin) -->
+    <div id="backpackModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-black text-slate-900" id="backpackModalTitle">Modifica Zaino & Nota</h3>
+                <button onclick="closeBackpackModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveBackpackOverride(event)" class="space-y-4">
+                <input type="hidden" id="backpackTargetDayKey">
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">Nota / Avviso speciale nello zaino (Opzionale)</label>
+                    <input type="text" id="backpackNoteInput" placeholder="Es. Ricordarsi ombrello / Doppio zaino / Portare astuccio" class="w-full bg-amber-50/70 border border-amber-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-inner">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">Cosa mettere nello zaino (Materie / Libri / Materiale)</label>
+                    <textarea id="backpackCustomItemsInput" rows="4" placeholder="Lascia vuoto per usare le materie dell'orario, oppure scrivi tu l'elenco esatto..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner"></textarea>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="resetBackpackOverride()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-2xl text-xs font-bold transition">Ripristina Orario</button>
+                    <button type="submit" class="flex-1 theme-primary-btn py-3 rounded-2xl text-xs font-bold shadow-md transition">Salva Zaino</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Visualizzazione / Modifica Elenco Votanti -->
+    <div id="votersModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100 flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-black text-slate-900" id="votersModalTitle">Elenco Votanti</h3>
+                <button onclick="closeVotersModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="adminPollAddBox" class="hidden"></div>
+            <div id="votersListContent" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+            <div id="missingVotersBox" class="hidden"></div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+                <div id="modalWhatsAppContainer"></div>
+                <button onclick="closeVotersModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-2xl text-xs font-bold transition">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Lightbox Foto Ingrandita -->
+    <div id="photoLightboxModal" onclick="closePhotoLightbox()" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closePhotoLightbox()" class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-xmark"></i> Chiudi</button>
+            <img id="photoLightboxImg" src="" alt="Foto allegata" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border border-white/20">
+        </div>
+    </div>
+
+    <!-- Script Logica App -->
     <script>
+        // Temi visivi dedicati a ciascuno dei 12 mesi (0 = Gennaio ... 11 = Dicembre)
+        const MONTHLY_THEMES = {
+            0: {
+                label: "❄️ Gennaio • Ghiaccio & Azzurro",
+                bg: "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%)",
+                headerBg: "linear-gradient(90deg, #0c4a6e 0%, #1d4ed8 55%, #0f172a 100%)",
+                primary: "#0284c7",
+                primaryHover: "#0369a1",
+                accentText: "#0369a1",
+                accentSoft: "#e0f2fe",
+                accentBorder: "#bae6fd"
+            },
+            1: {
+                label: "🎭 Febbraio • Carnevale & Colori",
+                bg: "linear-gradient(135deg, #fdf4ff 0%, #fce7f3 50%, #eef2ff 100%)",
+                headerBg: "linear-gradient(90deg, #701a75 0%, #9d174d 55%, #3730a3 100%)",
+                primary: "#c026d3",
+                primaryHover: "#a21caf",
+                accentText: "#86198f",
+                accentSoft: "#fae8ff",
+                accentBorder: "#f5d0fe"
+            },
+            2: {
+                label: "🌱 Marzo • Primavera in Bocciolo",
+                bg: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #f7fee7 100%)",
+                headerBg: "linear-gradient(90deg, #14532d 0%, #166534 55%, #3f6212 100%)",
+                primary: "#16a34a",
+                primaryHover: "#15803d",
+                accentText: "#166534",
+                accentSoft: "#dcfce7",
+                accentBorder: "#bbf7d0"
+            },
+            3: {
+                label: "🌷 Aprile • Rinascita & Fioritura",
+                bg: "linear-gradient(135deg, #fdf2f8 0%, #f0fdf4 50%, #eff6ff 100%)",
+                headerBg: "linear-gradient(90deg, #831843 0%, #065f46 55%, #1e40af 100%)",
+                primary: "#db2777",
+                primaryHover: "#be185d",
+                accentText: "#9d174d",
+                accentSoft: "#fce7f3",
+                accentBorder: "#fbcfe8"
+            },
+            4: {
+                label: "🌻 Maggio • Sole & Prati Fioriti",
+                bg: "linear-gradient(135deg, #fefce8 0%, #fef9c3 45%, #ecfdf5 100%)",
+                headerBg: "linear-gradient(90deg, #713f12 0%, #166534 55%, #9a3412 100%)",
+                primary: "#ca8a04",
+                primaryHover: "#a16207",
+                accentText: "#854d0e",
+                accentSoft: "#fef9c3",
+                accentBorder: "#fef08a"
+            },
+            5: {
+                label: "☀️ Giugno • Fine Scuola & Estate",
+                bg: "linear-gradient(135deg, #ecfeff 0%, #fefce8 50%, #f0f9ff 100%)",
+                headerBg: "linear-gradient(90deg, #155e75 0%, #0369a1 55%, #854d0e 100%)",
+                primary: "#0891b2",
+                primaryHover: "#0e7490",
+                accentText: "#155e75",
+                accentSoft: "#cffafe",
+                accentBorder: "#a5f3fc"
+            },
+            6: {
+                label: "🌊 Luglio • Estate & Mare",
+                bg: "linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 50%, #fff7ed 100%)",
+                headerBg: "linear-gradient(90deg, #075985 0%, #0f766e 55%, #1e3a8a 100%)",
+                primary: "#0d9488",
+                primaryHover: "#0f766e",
+                accentText: "#115e59",
+                accentSoft: "#ccfbf1",
+                accentBorder: "#99f6e4"
+            },
+            7: {
+                label: "🌅 Agosto • Tramonto & Vacanze",
+                bg: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fefce8 100%)",
+                headerBg: "linear-gradient(90deg, #7c2d12 0%, #9a3412 55%, #312e81 100%)",
+                primary: "#ea580c",
+                primaryHover: "#c2410c",
+                accentText: "#9a3412",
+                accentSoft: "#ffedd5",
+                accentBorder: "#fed7aa"
+            },
+            8: {
+                label: "🎒 Settembre • Ritorno sui Banchi",
+                bg: "linear-gradient(135deg, #eef2ff 0%, #fefce8 50%, #f8fafc 100%)",
+                headerBg: "linear-gradient(90deg, #1e1b4b 0%, #312e81 55%, #78350f 100%)",
+                primary: "#4f46e5",
+                primaryHover: "#4338ca",
+                accentText: "#3730a3",
+                accentSoft: "#e0e7ff",
+                accentBorder: "#c7d2fe"
+            },
+            9: {
+                label: "🍂 Ottobre • Colori d'Autunno",
+                bg: "linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #fafaf9 100%)",
+                headerBg: "linear-gradient(90deg, #7c2d12 0%, #92400e 55%, #292524 100%)",
+                primary: "#d97706",
+                primaryHover: "#b45309",
+                accentText: "#92400e",
+                accentSoft: "#fef3c7",
+                accentBorder: "#fde68a"
+            },
+            10: {
+                label: "🌰 Novembre • Castagne & Bosco",
+                bg: "linear-gradient(135deg, #faf5ff 0%, #fef2f2 50%, #f5f5f4 100%)",
+                headerBg: "linear-gradient(90deg, #4c1d95 0%, #7f1d1d 55%, #27272a 100%)",
+                primary: "#7c3aed",
+                primaryHover: "#6d28d9",
+                accentText: "#5b21b6",
+                accentSoft: "#ede9fe",
+                accentBorder: "#ddd6fe"
+            },
+            11: {
+                label: "🎄 Dicembre • Natale & Feste",
+                bg: "linear-gradient(135deg, #fff1f2 0%, #fef2f2 45%, #ecfdf5 100%)",
+                headerBg: "linear-gradient(90deg, #881337 0%, #14532d 55%, #7f1d1d 100%)",
+                primary: "#be123c",
+                primaryHover: "#9f1239",
+                accentText: "#9f1239",
+                accentSoft: "#ffe4e6",
+                accentBorder: "#fecdd3"
+            }
+        };
+
+        let selectedMonthOverride = localStorage.getItem('monthThemeOverride_3e') || 'auto';
+
         function getActiveMonthIndex() {
+            if (selectedMonthOverride !== 'auto') {
+                const parsed = parseInt(selectedMonthOverride, 10);
+                if (!isNaN(parsed) && MONTHLY_THEMES[parsed]) return parsed;
+            }
             return new Date().getMonth();
         }
 
         function applyMonthlyTheme() {
-            const month = getActiveMonthIndex();
-            const body = document.body;
-            const badgeLabel = document.getElementById('monthlyThemeLabel');
-            const badgeIcon = document.getElementById('monthlyThemeIcon');
+            const monthIdx = getActiveMonthIndex();
+            const theme = MONTHLY_THEMES[monthIdx] || MONTHLY_THEMES[11];
+            const rootStyle = document.documentElement.style;
+            const body = document.getElementById('appBody');
+            const header = document.getElementById('appHeader');
+            const adminSelectEl = document.getElementById('adminMonthThemeSelect');
 
-            body.classList.remove('theme-winter', 'theme-spring', 'theme-summer', 'theme-autumn');
+            rootStyle.setProperty('--month-bg', theme.bg);
+            rootStyle.setProperty('--month-header-bg', theme.headerBg);
+            rootStyle.setProperty('--month-primary', theme.primary);
+            rootStyle.setProperty('--month-primary-hover', theme.primaryHover);
+            rootStyle.setProperty('--month-accent-text', theme.accentText);
+            rootStyle.setProperty('--month-accent-soft', theme.accentSoft);
+            rootStyle.setProperty('--month-accent-border', theme.accentBorder);
 
-            const themes = [
-                { cls: 'theme-winter', label: 'Gennaio • Inverno', icon: 'fa-snowflake', start: '#1d4ed8', end: '#0284c7' },
-                { cls: 'theme-winter', label: 'Febbraio • Inverno', icon: 'fa-snowflake', start: '#1e40af', end: '#0369a1' },
-                { cls: 'theme-spring', label: 'Marzo • Primavera', icon: 'fa-seedling', start: '#059669', end: '#10b981' },
-                { cls: 'theme-spring', label: 'Aprile • Primavera', icon: 'fa-flower-tulip', start: '#047857', end: '#0d9488' },
-                { cls: 'theme-spring', label: 'Maggio • Primavera', icon: 'fa-leaf', start: '#059669', end: '#16a34a' },
-                { cls: 'theme-summer', label: 'Giugno • Estate', icon: 'fa-sun', start: '#d97706', end: '#0284c7' },
-                { cls: 'theme-summer', label: 'Luglio • Estate', icon: 'fa-sun', start: '#ea580c', end: '#0284c7' },
-                { cls: 'theme-summer', label: 'Agosto • Estate', icon: 'fa-umbrella-beach', start: '#d97706', end: '#0369a1' },
-                { cls: 'theme-autumn', label: 'Settembre • Autunno', icon: 'fa-canadian-maple-leaf', start: '#b45309', end: '#9a3412' },
-                { cls: 'theme-autumn', label: 'Ottobre • Autunno', icon: 'fa-leaf', start: '#9a3412', end: '#7c2d12' },
-                { cls: 'theme-autumn', label: 'Novembre • Autunno', icon: 'fa-cloud-rain', start: '#78350f', end: '#9a3412' },
-                { cls: 'theme-winter', label: 'Dicembre • Inverno', icon: 'fa-snowflake', start: '#1d4ed8', end: '#0284c7' }
-            ];
-
-            const active = themes[month] || themes[0];
-            body.classList.add(active.cls);
-            body.style.setProperty('--theme-accent-start', active.start);
-            body.style.setProperty('--theme-accent-end', active.end);
-
-            if (badgeLabel) badgeLabel.innerText = active.label;
-            if (badgeIcon) badgeIcon.className = `fa-solid ${active.icon}`;
+            if (body) body.style.background = theme.bg;
+            if (header) header.style.background = theme.headerBg;
+            if (adminSelectEl) adminSelectEl.value = selectedMonthOverride;
         }
 
-        const shareMessagesRegistry = {};
-        let shareMessageSeq = 0;
+        function setMonthThemeOverride(val) {
+            selectedMonthOverride = val;
+            localStorage.setItem('monthThemeOverride_3e', val);
+            applyMonthlyTheme();
+            renderAll();
+        }
 
-        function buildShareBundle(payload = {}) {
-            const {
-                emoji = '📌',
-                category = 'Classe 3E',
-                title = '',
-                lines = [],
-                fileUrl = '',
-                hash = '',
-                footerLabel = 'Apri la Bacheca 3E'
-            } = payload;
+        function buildWhatsAppShareUrl({ emoji = '📌', category = 'Classe 3E', title = '', lines = [], fileUrl = '', hash = '', footerLabel = 'Apri sulla Bacheca 3E' }) {
+            const cleanBaseUrl = window.location.href.split('#')[0];
+            const targetUrl = hash ? `${cleanBaseUrl}#${hash}` : cleanBaseUrl;
 
-            const parts = [];
-            parts.push(`${emoji} *${category} — Classe 3E*`);
-            parts.push('━━━━━━━━━━━━━━');
-            if (title) parts.push(`*${title}*`);
+            const formattedLines = (lines || [])
+                .map(l => String(l || '').trim())
+                .filter(Boolean)
+                .join('\n');
 
-            const cleanLines = (Array.isArray(lines) ? lines : [])
-                .map(l => (l || '').trim())
-                .filter(Boolean);
-            if (cleanLines.length > 0) parts.push(cleanLines.join('\n'));
-
-            if (fileUrl && String(fileUrl).trim()) {
-                const links = String(fileUrl).trim().split(/[\s,]+/).filter(u => u.trim().startsWith('http'));
-                if (links.length > 0) {
-                    parts.push(links.map((u, idx) => `🔗 *Allegato ${idx + 1}:* ${u.trim()}`).join('\n'));
-                } else {
-                    parts.push(`📎 *Allegato:* ${String(fileUrl).trim()}`);
+            let linksBlock = '';
+            if (fileUrl) {
+                const urls = String(fileUrl).split(/[\s,]+/).map(u => u.trim()).filter(u => u.startsWith('http'));
+                if (urls.length === 1) {
+                    linksBlock = `\n📎 *Allegato:* ${urls[0]}`;
+                } else if (urls.length > 1) {
+                    linksBlock = `\n📎 *Allegati:*\n` + urls.map((u, i) => `  • Link ${i + 1}: ${u}`).join('\n');
                 }
             }
 
-            const baseUrl = `${window.location.origin}${window.location.pathname}`;
-            const sectionUrl = hash ? `${baseUrl}#${hash}` : baseUrl;
-            parts.push(`🌐 *${footerLabel}:* ${sectionUrl}`);
+            const message = [
+                `${emoji} *${category}* • _Classe 3E_`,
+                `━━━━━━━━━━━━━━`,
+                title ? `*${String(title).trim()}*` : '',
+                formattedLines,
+                linksBlock ? linksBlock.trim() : '',
+                `━━━━━━━━━━━━━━`,
+                `✨ *${footerLabel}:* ${targetUrl}`
+            ].filter(Boolean).join('\n');
 
-            const message = parts.join('\n\n');
-            const key = `share_msg_${++shareMessageSeq}`;
-            shareMessagesRegistry[key] = message;
-
-            return {
-                key,
-                message,
-                waUrl: `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`
-            };
-        }
-
-        function buildWhatsAppShareUrl(payload) {
-            return buildShareBundle(payload).waUrl;
-        }
-
-        function copyShareMessage(shareKey, btnEl) {
-            const text = shareMessagesRegistry[shareKey];
-            if (!text) return;
-
-            const onSuccess = () => {
-                if (btnEl) {
-                    const prevHtml = btnEl.innerHTML;
-                    btnEl.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i>${btnEl.dataset.withLabel === '1' ? '<span>Copiato!</span>' : ''}`;
-                    setTimeout(() => { btnEl.innerHTML = prevHtml; }, 1800);
-                }
-                showToastMessage('Testo copiato negli appunti!');
-            };
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopyText(text, onSuccess));
-            } else {
-                fallbackCopyText(text, onSuccess);
-            }
-        }
-
-        function fallbackCopyText(text, onSuccess) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                if (onSuccess) onSuccess();
-            } catch (e) {
-                alert('Impossibile copiare automaticamente il testo.');
-            }
-            ta.remove();
-        }
-
-        function renderShareActionButtons(payload, options = {}) {
-            const { compact = false, fullWidth = false, dark = false } = options;
-            const bundle = buildShareBundle(payload);
-
-            if (fullWidth) {
-                return `
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <a href="${bundle.waUrl}" target="_blank" class="sm:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
-                            <i class="fa-brands fa-whatsapp text-base"></i><span>Condividi su WhatsApp</span>
-                        </a>
-                        <button type="button" data-with-label="1" onclick="copyShareMessage('${bundle.key}', this)" class="${dark ? 'bg-white/15 hover:bg-white/25 text-white border-white/20' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'} border py-3 px-3.5 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-1.5">
-                            <i class="fa-regular fa-copy"></i><span>Copia testo</span>
-                        </button>
-                    </div>
-                `;
-            }
-
-            const padClass = compact ? 'p-2.5' : 'p-3';
-            const iconSize = compact ? 'text-base' : 'text-lg';
-            const copyStyle = dark
-                ? 'bg-white/15 hover:bg-white/25 text-white border border-white/20'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200';
-
-            return `
-                <button type="button" onclick="copyShareMessage('${bundle.key}', this)" class="${copyStyle} ${padClass} rounded-2xl transition flex items-center justify-center" title="Copia testo messaggio">
-                    <i class="fa-regular fa-copy text-sm"></i>
-                </button>
-                <a href="${bundle.waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 ${padClass} rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp">
-                    <i class="fa-brands fa-whatsapp ${iconSize}"></i>
-                </a>
-            `;
+            return `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
         }
 
         function parseNameParts(name) {
@@ -1224,26 +1289,11 @@
                 };
             });
 
-            const submitBtn = document.getElementById('saveBulkBirthdaysBtn');
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerText = 'Salvataggio...';
-            }
-
+            dbData.compleanni = nextBirthdays;
             const { db, ref, set } = window.fbDB;
             set(ref(db, 'classe3e/compleanni'), nextBirthdays).then(() => {
-                dbData.compleanni = nextBirthdays;
                 closeBulkBirthdaysModal();
                 renderAll();
-                showToastMessage('Compleanni aggiornati con successo!');
-            }).catch((err) => {
-                console.error('Errore salvataggio compleanni:', err);
-                alert('Errore durante il salvataggio su Firebase. Controlla la connessione e riprova.');
-            }).finally(() => {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = 'Crea Compleanni in Automatico';
-                }
             });
         }
 
@@ -1269,7 +1319,6 @@
         let isAdmin = localStorage.getItem('isAdmin_3e') === 'true';
         let completedCompitiLocal = JSON.parse(localStorage.getItem('completedCompiti_3e') || '{}');
         let filterOnlyTodo = false;
-        let filterBirthdaysThisMonth = false;
         let currentVotersModalState = { pollId: null, optionIndex: null };
 
         let dbData = { 
@@ -1500,42 +1549,24 @@
                 updatedAt: Date.now()
             };
 
-            const btn = document.getElementById('saveBackpackBtn');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = 'Salvataggio...';
-            }
+            if (!dbData.backpackOverrides) dbData.backpackOverrides = {};
+            dbData.backpackOverrides[dayKey] = payload;
 
             const { db, ref, set } = window.fbDB;
             set(ref(db, `classe3e/backpackOverrides/${dayKey}`), payload).then(() => {
-                if (!dbData.backpackOverrides) dbData.backpackOverrides = {};
-                dbData.backpackOverrides[dayKey] = payload;
                 closeBackpackModal();
                 renderTomorrowBackpack();
-                showToastMessage('Zaino aggiornato con successo!');
-            }).catch((err) => {
-                console.error('Errore salvataggio zaino:', err);
-                alert('Errore durante il salvataggio su Firebase. Riprova.');
-            }).finally(() => {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = 'Salva Zaino';
-                }
             });
         }
 
         function resetBackpackOverride() {
             if (!isAdmin) return;
             const dayKey = document.getElementById('backpackTargetDayKey').value;
+            if (dbData.backpackOverrides) delete dbData.backpackOverrides[dayKey];
             const { db, ref, set } = window.fbDB;
             set(ref(db, `classe3e/backpackOverrides/${dayKey}`), null).then(() => {
-                if (dbData.backpackOverrides) delete dbData.backpackOverrides[dayKey];
                 closeBackpackModal();
                 renderTomorrowBackpack();
-                showToastMessage('Zaino ripristinato dall\'orario!');
-            }).catch((err) => {
-                console.error('Errore ripristino zaino:', err);
-                alert('Errore durante il ripristino su Firebase.');
             });
         }
 
@@ -1549,15 +1580,12 @@
                 hidden: nextHidden,
                 updatedAt: Date.now()
             };
+            if (!dbData.backpackOverrides) dbData.backpackOverrides = {};
+            dbData.backpackOverrides[dayKey] = payload;
 
             const { db, ref, set } = window.fbDB;
             set(ref(db, `classe3e/backpackOverrides/${dayKey}`), payload).then(() => {
-                if (!dbData.backpackOverrides) dbData.backpackOverrides = {};
-                dbData.backpackOverrides[dayKey] = payload;
                 renderTomorrowBackpack();
-            }).catch((err) => {
-                console.error('Errore visibilità zaino:', err);
-                alert('Errore durante l\'aggiornamento su Firebase.');
             });
         }
 
@@ -1678,9 +1706,10 @@
             `;
         }
 
-        const MAX_COMPRESSED_DATAURL_CHARS = 950000;
+        function handleCountdownBgFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
 
-        function compressImageFileToDataUrl(file, onReady) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
@@ -1697,29 +1726,13 @@
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
-
-                    let compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-                    if (compressedDataUrl.length > MAX_COMPRESSED_DATAURL_CHARS) {
-                        compressedDataUrl = canvas.toDataURL('image/jpeg', 0.5);
-                    }
-                    if (compressedDataUrl.length > MAX_COMPRESSED_DATAURL_CHARS) {
-                        alert('La foto selezionata è troppo pesante anche dopo la compressione. Scegli un\'immagine più leggera oppure usa un link esterno (Drive/foto).');
-                        return;
-                    }
-                    onReady(compressedDataUrl);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('inputBgUrl').value = compressedDataUrl;
+                    updateCountdownBgPreview(compressedDataUrl);
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
-        }
-
-        function handleCountdownBgFile(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFileToDataUrl(file, (compressedDataUrl) => {
-                document.getElementById('inputBgUrl').value = compressedDataUrl;
-                updateCountdownBgPreview(compressedDataUrl);
-            });
         }
 
         function updateCountdownBgPreview(val) {
@@ -1747,10 +1760,30 @@
         function handleDirectPhotoFile(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-            compressImageFileToDataUrl(file, (compressedDataUrl) => {
-                document.getElementById('inputPhotoData').value = compressedDataUrl;
-                updateDirectPhotoPreview(compressedDataUrl);
-            });
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxWidth = 960;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('inputPhotoData').value = compressedDataUrl;
+                    updateDirectPhotoPreview(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function updateDirectPhotoPreview(val) {
@@ -1810,7 +1843,7 @@
             const t = cdItem.date ? getTimeRemaining(cdItem.date) : { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
             const isUrgent = t.days <= 2 && t.total > 0;
             const hasBg = Boolean(cdItem.bgImage && cdItem.bgImage.trim());
-            const sharePayload = {
+            const waUrl = buildWhatsAppShareUrl({
                 emoji: '⏳',
                 category: 'Countdown',
                 title: cdItem.title,
@@ -1821,7 +1854,7 @@
                 ],
                 hash: 'countdown',
                 footerLabel: 'Segui il conto alla rovescia'
-            };
+            });
 
             const cardBgClass = hasBg
                 ? 'bg-slate-950 border-white/20'
@@ -1856,9 +1889,7 @@
                         </div>
                     </div>
                     <div class="flex flex-col items-end space-y-2.5 z-10">
-                        <div class="flex items-center space-x-1.5">
-                            ${renderShareActionButtons(sharePayload, { dark: true })}
-                        </div>
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-2xl transition shadow-lg flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${isAdmin ? `<div class="bg-black/40 backdrop-blur-md p-1.5 rounded-2xl border border-white/20">${getAdminButtons('countdown', cdItem.id)}</div>` : ''}
                     </div>
                 </div>
@@ -1891,7 +1922,9 @@
             }
         }
 
-        function showToastMessage(message, iconClass = 'fa-check') {
+        function playNotificationVisualAndAudio(message) {
+            playParentNotificationSound();
+
             const container = document.getElementById('adminNotificationContainer');
             if (!container) return;
 
@@ -1900,7 +1933,7 @@
             notif.innerHTML = `
                 <div class="flex items-center space-x-2.5">
                     <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm shrink-0">
-                        <i class="fa-solid ${iconClass}"></i>
+                        <i class="fa-solid fa-bell"></i>
                     </span>
                     <span class="text-xs font-bold tracking-wide">${escapeHtml(message)}</span>
                 </div>
@@ -1909,17 +1942,12 @@
 
             setTimeout(() => {
                 notif.classList.remove('translate-y-2', 'opacity-0');
-            }, 40);
+            }, 50);
 
             setTimeout(() => {
                 notif.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => notif.remove(), 300);
-            }, 3500);
-        }
-
-        function playNotificationVisualAndAudio(message) {
-            playParentNotificationSound();
-            showToastMessage(message, 'fa-bell');
+            }, 4500);
         }
 
         let snakeCanvas, snakeCtx;
@@ -2002,7 +2030,7 @@
                 document.getElementById('snakeCurrentPlayerName').innerText = currentPlayer;
                 if (startBtn) {
                     startBtn.disabled = false;
-                    startBtn.className = "w-full max-w-sm bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-lg shadow-emerald-900/40 flex items-center justify-center space-x-2 cursor-pointer";
+                    startBtn.className = "w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-lg shadow-emerald-900/40 flex items-center justify-center space-x-2 cursor-pointer";
                 }
                 document.getElementById('snakeStatusText').innerText = "Pronto a giocare, " + currentPlayer + "!";
             } else {
@@ -2010,7 +2038,7 @@
                 if (activeDisplay) activeDisplay.classList.add('hidden');
                 if (startBtn) {
                     startBtn.disabled = true;
-                    startBtn.className = "w-full max-w-sm bg-slate-700 text-slate-400 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center space-x-2 cursor-not-allowed";
+                    startBtn.className = "w-full bg-slate-700 text-slate-400 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center space-x-2 cursor-not-allowed";
                 }
             }
         }
@@ -2066,16 +2094,20 @@
                 document.getElementById('snakeStatusText').innerText = "Game Over! Punteggio: " + score;
                 saveSnakeScoreToFirebase(currentPlayer, score);
 
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '🎮',
                     category: 'Hall of Fame Snake 3E',
                     title: `${currentPlayer} • ${score} punti`,
                     lines: ['🏆 Nuovo punteggio registrato nella classifica di classe!'],
                     hash: 'snake',
                     footerLabel: 'Prova a battere il record'
-                };
+                });
                 
-                document.getElementById('snakeShareContainer').innerHTML = renderShareActionButtons(sharePayload, { fullWidth: true, dark: true });
+                document.getElementById('snakeShareContainer').innerHTML = `
+                    <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-brands fa-whatsapp text-sm"></i><span>Condividi Punteggio su WhatsApp</span>
+                    </a>
+                `;
                 return;
             }
 
@@ -2243,21 +2275,6 @@
             renderAll();
         }
 
-        function toggleFilterBirthdaysThisMonth() {
-            filterBirthdaysThisMonth = !filterBirthdaysThisMonth;
-            const btn = document.getElementById('filterBirthdaysMonthBtn');
-            if (btn) {
-                if (filterBirthdaysThisMonth) {
-                    btn.className = "bg-pink-600 text-white border border-pink-600 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5 shadow-sm";
-                    btn.innerHTML = `<i class="fa-solid fa-calendar-check"></i><span>Solo questo mese</span>`;
-                } else {
-                    btn.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5";
-                    btn.innerHTML = `<i class="fa-regular fa-calendar"></i><span>Solo questo mese</span>`;
-                }
-            }
-            renderAll();
-        }
-
         function downloadBackupJSON() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dbData, null, 2));
             const downloadAnchorNode = document.createElement('a');
@@ -2352,16 +2369,20 @@
             document.getElementById('wheelStatusCount').innerText = "Abbinamenti completati!";
             confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
 
-            const sharePayload = {
+            const waUrl = buildWhatsAppShareUrl({
                 emoji: '🎡',
                 category: 'Ruota Festa & Assegnazioni',
                 title: 'Ecco gli abbinamenti estratti:',
                 lines: assignmentLines,
                 hash: 'ruota',
                 footerLabel: 'Apri la Ruota Festa'
-            };
+            });
 
-            document.getElementById('wheelWhatsAppContainer').innerHTML = renderShareActionButtons(sharePayload, { fullWidth: true, dark: true });
+            document.getElementById('wheelWhatsAppContainer').innerHTML = `
+                <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-base"></i><span>Condividi Assegnazioni su WhatsApp</span>
+                </a>
+            `;
         }
 
         function extractAmount(text) {
@@ -2376,13 +2397,10 @@
             if (res !== null) {
                 const parsed = parseFloat(res);
                 if (!isNaN(parsed)) {
+                    dbData.fondoIniziale = parsed;
                     const { db, ref, set } = window.fbDB;
                     set(ref(db, 'classe3e/fondoIniziale'), parsed).then(() => {
-                        dbData.fondoIniziale = parsed;
                         renderFondoChart();
-                        showToastMessage('Totale raccolto aggiornato!');
-                    }).catch(() => {
-                        alert('Errore durante il salvataggio su Firebase.');
                     });
                 } else {
                     alert("Inserisci un numero valido!");
@@ -2396,14 +2414,12 @@
             const res = prompt("Inserisci i nomi dei bambini della classe separati da virgola (per vedere chi manca ai sondaggi e riconoscere gli omonimi):", currentRoster);
             if (res !== null) {
                 const parsedList = res.split(',').map(s => s.trim()).filter(Boolean);
+                dbData.classRoster = parsedList;
+                syncClassRosterDatalist();
                 const { db, ref, set } = window.fbDB;
                 set(ref(db, 'classe3e/classRoster'), parsedList).then(() => {
-                    dbData.classRoster = parsedList;
-                    syncClassRosterDatalist();
                     alert("Elenco alunni salvato!");
                     renderAll();
-                }).catch(() => {
-                    alert("Errore durante il salvataggio dell'elenco alunni su Firebase.");
                 });
             }
         }
@@ -2568,19 +2584,14 @@
                 itemData.votes = votesObj;
             }
 
+            dbData[section][idToUse] = itemData;
+
             set(ref(db, `classe3e/${section}/${idToUse}`), itemData).then(() => {
-                dbData[section][idToUse] = itemData;
                 closeAddModal();
-                renderAll();
+                saveBtn.innerText = "Pubblica";
+                saveBtn.disabled = false;
                 renderFondoChart();
                 renderTomorrowBackpack();
-                showToastMessage(itemId ? 'Modifiche salvate!' : 'Pubblicato con successo!');
-            }).catch((err) => {
-                console.error('Errore salvataggio Firebase:', err);
-                alert('Errore durante il salvataggio su Firebase. Verifica la connessione o riduci il peso dell\'immagine allegata.');
-            }).finally(() => {
-                saveBtn.innerText = itemId ? "Salva Modifiche" : "Pubblica";
-                saveBtn.disabled = false;
             });
         }
 
@@ -2632,24 +2643,15 @@
                 if (!Array.isArray(votes[optionIndex])) votes[optionIndex] = [];
                 votes[optionIndex].push(childName);
                 return votes;
-            }).then(() => {
-                renderAll();
-                showToastMessage('Voto registrato!');
-            }).catch(() => {
-                alert('Errore durante la registrazione del voto. Riprova.');
-            });
+            }).then(() => { renderAll(); });
         }
 
         function togglePollClosed(pollId) {
             if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
             const { db, ref, set } = window.fbDB;
             const nextClosed = !dbData.sondaggi[pollId].closed;
-            set(ref(db, `classe3e/sondaggi/${pollId}/closed`), nextClosed).then(() => {
-                dbData.sondaggi[pollId].closed = nextClosed;
-                renderAll();
-            }).catch(() => {
-                alert('Errore durante l\'aggiornamento dello stato del sondaggio.');
-            });
+            dbData.sondaggi[pollId].closed = nextClosed;
+            set(ref(db, `classe3e/sondaggi/${pollId}/closed`), nextClosed).then(() => { renderAll(); });
         }
 
         function adminMoveVote(pollId, fromIndex, targetIndex, voterName) {
@@ -2880,15 +2882,19 @@
                 }
             }
 
-            const sharePayload = {
+            const waUrl = buildWhatsAppShareUrl({
                 emoji: '📊',
                 category: 'Sondaggio 3E',
                 title: poll.title,
                 lines: shareLines,
                 hash: 'sondaggi',
                 footerLabel: 'Partecipa al sondaggio'
-            };
-            whatsappContainer.innerHTML = renderShareActionButtons(sharePayload, { fullWidth: true });
+            });
+            whatsappContainer.innerHTML = `
+                <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-base"></i><span>Condividi su WhatsApp</span>
+                </a>
+            `;
             document.getElementById('votersModal').classList.remove('hidden');
         }
 
@@ -2900,14 +2906,10 @@
         function deleteItem(section, id) {
             if (confirm("Vuoi davvero eliminare questo elemento?")) {
                 const { db, ref, set } = window.fbDB;
+                delete dbData[section][id];
                 set(ref(db, `classe3e/${section}/${id}`), null).then(() => {
-                    delete dbData[section][id];
-                    renderAll();
                     renderFondoChart();
                     renderTomorrowBackpack();
-                    showToastMessage('Elemento eliminato.');
-                }).catch(() => {
-                    alert('Errore durante l\'eliminazione su Firebase.');
                 });
             }
         }
@@ -3031,7 +3033,7 @@
                 const subjStyle = getSubjectStyle(item.materia);
                 const urgencyBadge = !isDoneLocal ? getDeadlineUrgencyBadge(item.date) : '';
 
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '📚',
                     category: `Compiti • ${item.materia || 'Generale'}`,
                     title: item.title,
@@ -3042,7 +3044,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'compiti',
                     footerLabel: 'Apri il Diario dei Compiti'
-                };
+                });
                 const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">Nuovo</span>` : '';
                 
                 return `
@@ -3063,7 +3065,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        ${renderShareActionButtons(sharePayload)}
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('compiti', item.id)}
                     </div>
                 </div>`;
@@ -3085,7 +3087,7 @@
 
             // Menu Mensa (PDF / Pubblicazioni)
             renderCustomSection('mensa', 'list-mensa', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '🍽️',
                     category: 'Menu Mensa',
                     title: item.title,
@@ -3093,7 +3095,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'mensa',
                     footerLabel: 'Apri la sezione Mensa'
-                };
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
@@ -3104,7 +3106,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        ${renderShareActionButtons(sharePayload)}
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('mensa', item.id)}
                     </div>
                 </div>`;
@@ -3112,7 +3114,7 @@
 
             // Libri & Materiale
             renderCustomSection('libri', 'list-libri', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '📖',
                     category: 'Libri & Materiale',
                     title: item.title,
@@ -3120,7 +3122,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'libri',
                     footerLabel: 'Apri Libri & Materiale'
-                };
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
@@ -3132,7 +3134,7 @@
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
                         ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" class="theme-primary-btn text-xs font-bold px-4 py-2.5 rounded-2xl transition shadow-md whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-arrow-right"></i>Apri</a>` : ''}
-                        ${renderShareActionButtons(sharePayload)}
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('libri', item.id)}
                     </div>
                 </div>`;
@@ -3196,14 +3198,14 @@
                 });
                 pollShareLines.push(`🗳️ *Totale voti:* ${totalVotes}`);
 
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '📊',
                     category: 'Sondaggio',
                     title: item.title,
                     lines: pollShareLines,
                     hash: 'sondaggi',
                     footerLabel: 'Esprimi il tuo voto'
-                };
+                });
 
                 let voterSectionHtml = '';
                 if (isClosed) {
@@ -3262,7 +3264,7 @@
                         </div>
                         <div class="flex items-center space-x-2 shrink-0">
                             ${adminLockBtn}
-                            ${renderShareActionButtons(sharePayload)}
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                             ${getAdminButtons('sondaggi', item.id)}
                         </div>
                     </div>
@@ -3277,7 +3279,7 @@
 
             // Fondo Cassa
             renderCustomSection('fondo', 'list-fondo', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '💶',
                     category: 'Fondo Cassa',
                     title: item.title,
@@ -3288,7 +3290,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'fondo',
                     footerLabel: 'Controlla il Fondo Cassa'
-                };
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start transition hover:shadow-md">
                     <div class="space-y-1.5 flex-1 pr-3">
@@ -3299,7 +3301,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        ${renderShareActionButtons(sharePayload, { compact: true })}
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
                         ${getAdminButtons('fondo', item.id)}
                     </div>
                 </div>`;
@@ -3307,7 +3309,7 @@
 
             // Avvisi
             renderCustomSection('avvisi', 'list-avvisi', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '⚠️',
                     category: 'Avviso Importante',
                     title: item.title,
@@ -3318,7 +3320,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'avvisi',
                     footerLabel: 'Leggi l\'avviso completo'
-                };
+                });
                 const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ml-2 animate-pulse">Nuovo</span>` : '';
                 return `
                 <div class="bg-gradient-to-br from-amber-50/90 via-amber-50/50 to-white border-2 border-amber-200/90 p-5 rounded-3xl shadow-sm flex justify-between items-start space-x-3 transition hover:shadow-md">
@@ -3333,7 +3335,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        ${renderShareActionButtons(sharePayload)}
+                        <a href="${waUrl}" target="_blank" class="bg-white hover:bg-amber-100 text-emerald-600 p-3 rounded-2xl transition border border-amber-200 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('avvisi', item.id)}
                     </div>
                 </div>`;
@@ -3341,7 +3343,7 @@
 
             // Galleria
             renderCustomSection('galleria', 'list-galleria', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '📸',
                     category: 'Foto & Video',
                     title: item.title,
@@ -3349,14 +3351,14 @@
                     fileUrl: item.fileUrl,
                     hash: 'galleria',
                     footerLabel: 'Guarda la Galleria 3E'
-                };
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-3 flex flex-col justify-between transition hover:shadow-md">
                     <div class="space-y-1.5">
                         <div class="flex justify-between items-start">
                             <h3 class="font-black text-slate-900 text-base flex items-center gap-2"><span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-image"></i></span>${escapeHtml(item.title)}</h3>
                             <div class="flex items-center space-x-1.5 shrink-0">
-                                ${renderShareActionButtons(sharePayload, { compact: true })}
+                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
                                 ${getAdminButtons('galleria', item.id)}
                             </div>
                         </div>
@@ -3369,7 +3371,7 @@
 
             // Link Utili
             renderCustomSection('linkutili', 'list-linkutili', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '🔗',
                     category: 'Link Utile',
                     title: item.title,
@@ -3377,7 +3379,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'linkutili',
                     footerLabel: 'Apri i Link Utili'
-                };
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex items-start justify-between transition hover:shadow-md">
                     <div class="space-y-1 pr-3 flex-1">
@@ -3387,7 +3389,7 @@
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
                         ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" class="theme-primary-btn text-xs font-bold px-4 py-2.5 rounded-2xl transition shadow-md whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-arrow-right"></i>Visita</a>` : ''}
-                        ${renderShareActionButtons(sharePayload, { compact: true })}
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
                         ${getAdminButtons('linkutili', item.id)}
                     </div>
                 </div>
@@ -3426,9 +3428,7 @@
             renderCustomSection('compleanni', 'list-compleanni', item => {
                 const isToday = isBirthdayToday(item.details);
                 const isThisMonth = isBirthdayInActiveMonth(item.details);
-                if (filterBirthdaysThisMonth && !isThisMonth && !isToday) return '';
-
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '🎂',
                     category: 'Compleanno',
                     title: `Tanti auguri a ${item.title}! 🎈`,
@@ -3439,7 +3439,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'compleanni',
                     footerLabel: 'Apri la Bacheca Compleanni'
-                };
+                });
                 const cardStyle = isToday
                     ? 'bg-gradient-to-br from-amber-50/95 via-pink-50/90 to-white border-2 border-amber-400 shadow-lg'
                     : (isThisMonth
@@ -3461,7 +3461,7 @@
                             </div>
                         </div>
                         <div class="flex items-center space-x-2 shrink-0">
-                            ${renderShareActionButtons(sharePayload, { compact: true })}
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Auguri"><i class="fa-brands fa-whatsapp text-base"></i></a>
                             ${getAdminButtons('compleanni', item.id)}
                         </div>
                     </div>
@@ -3472,7 +3472,7 @@
 
             // Promemoria
             renderCustomSection('promemoria', 'list-promemoria', item => {
-                const sharePayload = {
+                const waUrl = buildWhatsAppShareUrl({
                     emoji: '⏰',
                     category: 'Promemoria',
                     title: item.title,
@@ -3483,7 +3483,7 @@
                     fileUrl: item.fileUrl,
                     hash: 'promemoria',
                     footerLabel: 'Apri i Promemoria'
-                };
+                });
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
                     <div class="space-y-2.5 flex-1">
@@ -3494,7 +3494,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        ${renderShareActionButtons(sharePayload)}
+                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('promemoria', item.id)}
                     </div>
                 </div>`;
