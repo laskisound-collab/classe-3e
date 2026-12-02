@@ -218,7 +218,7 @@
                         <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-calendar-days"></i></span>
                         Orario Scolastico Settimanale
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Quadro delle lezioni gestibile dall'Admin</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Quadro delle lezioni con colori per materia gestibile dall'Admin</p>
                 </div>
                 <button onclick="openAddModal('orario')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5">
                     <i class="fa-solid fa-plus"></i><span>Aggiungi Giorno</span>
@@ -652,6 +652,9 @@
                 <button onclick="downloadBackupJSON()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2">
                     <i class="fa-solid fa-download"></i><span>Scarica Backup Dati (.json)</span>
                 </button>
+                <button onclick="downloadIndexHTML()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-file-code"></i><span>Scarica Codice Pagina (index.html)</span>
+                </button>
                 <button onclick="logoutAdmin()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 py-3 rounded-2xl text-sm font-bold transition">Esci dall'Area Admin</button>
             </div>
         </div>
@@ -683,6 +686,18 @@
                         <option value="Scienze">Scienze</option>
                         <option value="Altro">Altro</option>
                     </select>
+                </div>
+                <div id="orarioQuickSubjectsWrapper" class="hidden space-y-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+                    <span class="block text-[11px] font-black text-slate-700">Inserisci rapidamente una materia (con colore automatico):</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="appendSubjectToDetails('Italiano')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-book-open mr-1"></i>+ Italiano</button>
+                        <button type="button" onclick="appendSubjectToDetails('Matematica')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-calculator mr-1"></i>+ Matematica</button>
+                        <button type="button" onclick="appendSubjectToDetails('Inglese')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-language mr-1"></i>+ Inglese</button>
+                        <button type="button" onclick="appendSubjectToDetails('Storia')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-landmark mr-1"></i>+ Storia</button>
+                        <button type="button" onclick="appendSubjectToDetails('Geografia')" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-earth-europe mr-1"></i>+ Geografia</button>
+                        <button type="button" onclick="appendSubjectToDetails('Scienze')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-flask mr-1"></i>+ Scienze</button>
+                        <button type="button" onclick="appendSubjectToDetails('Altro')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-xl text-[11px] font-black transition"><i class="fa-solid fa-palette mr-1"></i>+ Altro</button>
+                    </div>
                 </div>
                 <div id="dateWrapper">
                     <label class="block text-xs font-black text-slate-700 mb-1.5" id="labelDate">Data e Ora Scadenza (Opzionale)</label>
@@ -739,7 +754,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-black text-slate-700 mb-1.5">Cosa mettere nello zaino (Materie / Libri / Materiale)</label>
-                    <textarea id="backpackCustomItemsInput" rows="4" placeholder="Lascia vuoto per usare le materie dell'orario, oppure scrivi tu l'elenco esatto..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner"></textarea>
+                    <textarea id="backpackCustomItemsInput" rows="4" placeholder="Lascia vuoto per usare le materie dell'orario, oppure scrivi tu l'elenco esatto..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner"></textarea>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
                     <button type="button" onclick="resetBackpackOverride()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-2xl text-xs font-bold transition">Ripristina Orario</button>
@@ -1089,6 +1104,66 @@
                 border: 'border-l-4 border-l-slate-500',
                 icon: 'fa-bookmark text-slate-500'
             };
+        }
+
+        function appendSubjectToDetails(subjectName) {
+            const textarea = document.getElementById('inputDetails');
+            if (!textarea) return;
+            const current = textarea.value;
+            const prefix = current.trim().length > 0 && !current.endsWith('\n') ? '\n' : '';
+            textarea.value = current + prefix + subjectName;
+            textarea.focus();
+        }
+
+        function detectSubjectsInLine(lineText) {
+            const lower = (lineText || '').toLowerCase();
+            const subjectMatchers = [
+                { name: 'Italiano', keywords: ['italiano', 'grammatica', 'lettura', 'antologia', 'scrittura'] },
+                { name: 'Matematica', keywords: ['matematica', 'geometria', 'aritmetica', 'calcolo'] },
+                { name: 'Inglese', keywords: ['inglese', 'english'] },
+                { name: 'Storia', keywords: ['storia'] },
+                { name: 'Geografia', keywords: ['geografia'] },
+                { name: 'Scienze', keywords: ['scienze', 'tecnologia'] },
+                { name: 'Altro', keywords: ['altro', 'arte', 'immagine', 'musica', 'motoria', 'educazione fisica', 'religione', 'alternativa', 'civica'] }
+            ];
+            return subjectMatchers
+                .filter(entry => entry.keywords.some(kw => lower.includes(kw)))
+                .map(entry => entry.name);
+        }
+
+        function renderColoredOrarioDetails(detailsText) {
+            const lines = String(detailsText || '')
+                .split('\n')
+                .map(l => l.trim())
+                .filter(Boolean);
+
+            if (lines.length === 0) {
+                return `<p class="text-xs text-slate-400 italic mt-3">Nessuna materia inserita.</p>`;
+            }
+
+            return `<div class="mt-3 space-y-2">` + lines.map(line => {
+                const matchedSubjects = detectSubjectsInLine(line);
+                if (matchedSubjects.length === 0) {
+                    return `<div class="bg-slate-50 border border-slate-200/80 text-slate-700 px-3 py-2 rounded-2xl text-xs font-bold">${escapeHtml(line)}</div>`;
+                }
+                const primaryStyle = getSubjectStyle(matchedSubjects[0]);
+                const extraBadges = matchedSubjects.length > 1
+                    ? `<div class="flex flex-wrap gap-1 mt-1">${matchedSubjects.map(subj => {
+                        const st = getSubjectStyle(subj);
+                        return `<span class="${st.badge} border px-2 py-0.5 rounded-lg text-[10px] font-black inline-flex items-center gap-1"><i class="fa-solid ${st.icon}"></i>${escapeHtml(subj)}</span>`;
+                    }).join('')}</div>`
+                    : '';
+
+                return `
+                    <div class="${primaryStyle.badge} border px-3 py-2 rounded-2xl text-xs font-black shadow-2xs">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid ${primaryStyle.icon} shrink-0"></i>
+                            <span class="leading-snug">${escapeHtml(line)}</span>
+                        </div>
+                        ${extraBadges}
+                    </div>
+                `;
+            }).join('') + `</div>`;
         }
 
         function matchesSubjectFilter(itemMateria, selectedMateria) {
@@ -2286,6 +2361,20 @@
             downloadAnchorNode.remove();
         }
 
+        function downloadIndexHTML() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const today = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `index_classe3e_${today}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
         function updateAdminUI() {
             const adminOnlyElements = document.querySelectorAll('.admin-only');
             const adminIcon = document.getElementById('adminIcon');
@@ -2497,6 +2586,7 @@
             clearDirectPhoto();
             
             const materiaWrapper = document.getElementById('materiaWrapper');
+            const orarioQuickWrapper = document.getElementById('orarioQuickSubjectsWrapper');
             const dateWrapper = document.getElementById('dateWrapper');
             const countdownBgWrapper = document.getElementById('countdownBgWrapper');
             const directPhotoWrapper = document.getElementById('directPhotoWrapper');
@@ -2531,6 +2621,7 @@
             }
 
             materiaWrapper.classList.toggle('hidden', section !== 'compiti');
+            if (orarioQuickWrapper) orarioQuickWrapper.classList.toggle('hidden', section !== 'orario');
             dateWrapper.classList.toggle('hidden', section === 'orario' || section === 'mensa' || section === 'libri' || section === 'sondaggi' || section === 'compleanni');
             if (countdownBgWrapper) countdownBgWrapper.classList.toggle('hidden', section !== 'countdown');
             if (directPhotoWrapper) directPhotoWrapper.classList.toggle('hidden', !supportsDirectPhoto);
@@ -3071,7 +3162,7 @@
                 </div>`;
             });
 
-            // Orario
+            // Orario (con materie colorate per disciplina)
             renderCustomSection('orario', 'list-orario', item => `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-3 flex flex-col justify-between transition hover:shadow-md">
                     <div>
@@ -3079,7 +3170,7 @@
                             <h4 class="font-black text-xs uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">${escapeHtml(item.title)}</h4>
                             ${getAdminButtons('orario', item.id)}
                         </div>
-                        <p class="text-xs text-slate-700 font-medium mt-3 whitespace-pre-line leading-relaxed">${escapeHtml(item.details)}</p>
+                        ${renderColoredOrarioDetails(item.details)}
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                 </div>
@@ -3455,7 +3546,7 @@
                                 <div class="flex items-center flex-wrap gap-1.5">
                                     <h4 class="font-black text-slate-900 text-sm truncate">${escapeHtml(item.title)}</h4>
                                     ${isToday ? `<span class="bg-amber-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">🎂 Oggi!</span>` : ''}
-                                    ${isThisMonth ? `<span class="bg-pink-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">🎉 Questo mese!</span>` : ''}
+                                    ${isThisMonth ? `<span class="bg-pink-600 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">🎉 Questo mese!</span>` : ''}
                                 </div>
                                 ${item.details ? `<p class="text-xs text-pink-600 font-bold mt-0.5 flex items-center gap-1"><i class="fa-regular fa-star"></i>${escapeHtml(item.details)}</p>` : ''}
                             </div>
