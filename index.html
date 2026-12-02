@@ -128,6 +128,9 @@
         </div>
     </nav>
 
+    <!-- Datalist suggerimento nomi alunni per i sondaggi -->
+    <datalist id="classRosterDatalist"></datalist>
+
     <!-- Main Container -->
     <main class="max-w-4xl mx-auto px-4 py-6 flex-1 w-full pb-20 space-y-6">
         
@@ -150,7 +153,7 @@
                 </div>
             </div>
 
-            <!-- Riquadro Zaino e Cartella per il giorno successivo (gestibile da Admin) -->
+            <!-- Riquadro Zaino e Cartella (aggiornamento automatico alle ore 12:00, gestibile da Admin) -->
             <div id="tomorrowBackpackBox"></div>
 
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
@@ -280,7 +283,7 @@
                         <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm"><i class="fa-solid fa-square-poll-vertical"></i></span>
                         Sondaggi e Votazioni
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Inserisci il nome del bambino, confermalo e vota l'opzione desiderata</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Inserisci il nome del bambino (in caso di omonimi aggiungi sempre anche il cognome o l'iniziale), confermalo e vota</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="promptClassRoster()" class="admin-only hidden bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5">
@@ -913,6 +916,83 @@
             renderAll();
         }
 
+        // Gestione nomi e omonimi nei sondaggi:
+        // Se ci sono omonimi (stesso nome nei primi 5 caratteri con cognomi diversi nell'elenco classe o nei voti),
+        // chiede sempre anche cognome o iniziale e usa il cognome per non sovrascrivere.
+        function parseNameParts(name) {
+            const cleaned = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (!cleaned) return { first5: '', surname: '', surnameInitial: '', raw: '' };
+            const parts = cleaned.split(' ');
+            const first5 = parts[0].slice(0, 5);
+            const surname = parts.slice(1).join('').replace(/[^a-zà-öø-ÿ]/g, '');
+            const surnameInitial = surname ? surname[0] : '';
+            return { first5, surname, surnameInitial, raw: cleaned };
+        }
+
+        function collectKnownNamesForPoll(pollId = null, roster = []) {
+            const names = [];
+            if (Array.isArray(roster)) {
+                roster.forEach(n => {
+                    if (n && String(n).trim()) names.push(String(n).trim());
+                });
+            }
+            const poll = pollId && dbData.sondaggi ? dbData.sondaggi[pollId] : null;
+            if (poll && poll.votes) {
+                Object.values(poll.votes).forEach(arr => {
+                    if (Array.isArray(arr)) {
+                        arr.forEach(n => {
+                            if (n && String(n).trim()) names.push(String(n).trim());
+                        });
+                    }
+                });
+            }
+            return names;
+        }
+
+        function isHomonymFirst5(first5, knownNames = []) {
+            if (!first5) return false;
+            const surnamesByFirst5 = new Set();
+            let countWithFirst5 = 0;
+
+            knownNames.forEach(entry => {
+                const p = parseNameParts(entry);
+                if (p.first5 === first5) {
+                    countWithFirst5 += 1;
+                    if (p.surname) surnamesByFirst5.add(p.surname);
+                }
+            });
+
+            return countWithFirst5 > 1 || surnamesByFirst5.size > 1;
+        }
+
+        function validateVoterNameInput(name, roster = [], pollId = null) {
+            const { first5, surname } = parseNameParts(name);
+            if (!first5) {
+                return { ok: false, reason: 'Inserisci prima il nome!' };
+            }
+            const knownNames = collectKnownNamesForPoll(pollId, roster);
+            if (isHomonymFirst5(first5, knownNames) && !surname) {
+                return {
+                    ok: false,
+                    reason: 'Ci sono omonimi con questo nome: scrivi sempre anche il cognome o l\'iniziale (es. Giulia R. o Giulia Rossi).'
+                };
+            }
+            return { ok: true };
+        }
+
+        function getVoterMatchKey(name) {
+            const { first5, surname } = parseNameParts(name);
+            if (!first5) return '';
+            return surname ? `${first5}__${surname}` : `${first5}__default`;
+        }
+
+        function syncClassRosterDatalist() {
+            const dl = document.getElementById('classRosterDatalist');
+            if (!dl) return;
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+            dl.innerHTML = roster.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+
         // Stili cromatici dedicati alle materie (Storia e Geografia separati)
         const SUBJECT_STYLES = {
             'Italiano': {
@@ -1003,7 +1083,6 @@
             return { icon: 'fa-arrow-up-right-from-square text-indigo-600', label: `Link ${index + 1}` };
         }
 
-        // Parsing & ordinamento automatico compleanni (Nome + Data GG/MM o GG/MM/AAAA o mese testuale)
         function parseBirthdayMonthDay(text) {
             if (!text) return '99-99';
             const lower = text.toLowerCase();
@@ -1112,6 +1191,8 @@
             });
         }
 
+        let lastBackpackRefreshHour = new Date().getHours();
+
         function updateClock() {
             const now = new Date();
             const weekdayShort = now.toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '');
@@ -1119,6 +1200,12 @@
             const timePart = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const clockEl = document.getElementById('liveClockDisplay');
             if (clockEl) clockEl.innerText = `${weekdayShort} ${datePart} • ${timePart}`;
+
+            const currentHour = now.getHours();
+            if (currentHour !== lastBackpackRefreshHour) {
+                lastBackpackRefreshHour = currentHour;
+                renderTomorrowBackpack();
+            }
         }
         setInterval(updateClock, 1000);
         updateClock();
@@ -1294,24 +1381,29 @@
             `;
         }
 
-        // Logica Zaino e Cartella per il giorno scolastico successivo + Controlli Admin
+        // Logica Zaino e Cartella con soglia alle ore 12:00
         function getNextSchoolDayInfo() {
             const now = new Date();
             const day = now.getDay();
+            const isAfterNoon = now.getHours() >= 12;
             const dayNames = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
             const dayKeys = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'];
 
             let targetDayIndex;
             let prefixLabel;
-            if (day === 5) {
-                targetDayIndex = 1;
-                prefixLabel = "Prossimo giorno di scuola (Lunedì)";
-            } else if (day === 6) {
+
+            if (day === 6) {
                 targetDayIndex = 1;
                 prefixLabel = "Prossimo giorno di scuola (Lunedì)";
             } else if (day === 0) {
                 targetDayIndex = 1;
                 prefixLabel = "Domani (Lunedì)";
+            } else if (!isAfterNoon) {
+                targetDayIndex = day;
+                prefixLabel = `Oggi (${dayNames[targetDayIndex]})`;
+            } else if (day === 5) {
+                targetDayIndex = 1;
+                prefixLabel = "Prossimo giorno di scuola (Lunedì)";
             } else {
                 targetDayIndex = day + 1;
                 prefixLabel = `Domani (${dayNames[targetDayIndex]})`;
@@ -1497,7 +1589,7 @@
                                 <i class="fa-solid fa-briefcase text-base"></i>
                             </div>
                             <div>
-                                <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">Preparazione Cartella & Zaino</span>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">Preparazione Cartella & Zaino • Cambio ore 12:00</span>
                                 <h3 class="font-black text-slate-900 text-sm mt-1">Cosa mettere nello zaino per ${escapeHtml(prefixLabel)}</h3>
                             </div>
                         </div>
@@ -1511,7 +1603,6 @@
             `;
         }
 
-        // Gestione immagine di sfondo a pieno riquadro + anteprima per il Conto alla Rovescia
         function handleCountdownBgFile(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -1563,7 +1654,6 @@
             updateCountdownBgPreview('');
         }
 
-        // Gestione foto diretta tramite Canvas per tutte le sezioni con allegati + compleanni e sondaggi
         function handleDirectPhotoFile(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -1692,7 +1782,6 @@
             `;
         }
 
-        // Funzione Sintesi Audio (Web Audio API nativa) per Genitori
         function playParentNotificationSound() {
             try {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1813,6 +1902,7 @@
             renderMenuDelGiorno();
             renderFondoChart();
             renderTomorrowBackpack();
+            syncClassRosterDatalist();
         });
 
         function checkPlayerSessionUI() {
@@ -2195,13 +2285,15 @@
         function promptClassRoster() {
             if (!isAdmin) return;
             const currentRoster = Array.isArray(dbData.classRoster) ? dbData.classRoster.join(', ') : '';
-            const res = prompt("Inserisci i nomi dei bambini della classe separati da virgola (per vedere chi manca ai sondaggi):", currentRoster);
+            const res = prompt("Inserisci i nomi dei bambini della classe separati da virgola (per vedere chi manca ai sondaggi e riconoscere gli omonimi):", currentRoster);
             if (res !== null) {
                 const parsedList = res.split(',').map(s => s.trim()).filter(Boolean);
                 dbData.classRoster = parsedList;
+                syncClassRosterDatalist();
                 const { db, ref, set } = window.fbDB;
                 set(ref(db, 'classe3e/classRoster'), parsedList).then(() => {
                     alert("Elenco alunni salvato!");
+                    renderAll();
                 });
             }
         }
@@ -2380,7 +2472,13 @@
         function validateVoter(pollId) {
             const inputEl = document.getElementById(`voterInput_${pollId}`);
             const nameValue = inputEl ? inputEl.value.trim() : '';
-            if (!nameValue) { alert('Inserisci prima il nome!'); if(inputEl) inputEl.focus(); return; }
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+            const check = validateVoterNameInput(nameValue, roster, pollId);
+            if (!check.ok) {
+                alert(check.reason);
+                if (inputEl) inputEl.focus();
+                return;
+            }
             activeVoterSession[pollId] = nameValue;
             renderAll();
         }
@@ -2392,9 +2490,17 @@
             if (pollCheck && pollCheck.closed) { alert('Questo sondaggio è stato chiuso dall\'amministratore.'); return; }
             const childName = activeVoterSession[pollId];
             if (!childName) { alert('Prima di votare devi inserire il nome!'); return; }
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+            const check = validateVoterNameInput(childName, roster, pollId);
+            if (!check.ok) {
+                alert(check.reason);
+                return;
+            }
+
             const { db, ref, runTransaction } = window.fbDB;
             if (!dbData.sondaggi || !dbData.sondaggi[pollId]) return;
 
+            const voterKey = getVoterMatchKey(childName);
             const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
             runTransaction(votesRef, (currentVotes) => {
                 const poll = dbData.sondaggi[pollId];
@@ -2406,7 +2512,7 @@
                 }
                 for (const idx in votes) {
                     if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    votes[idx] = votes[idx].filter(name => name.toLowerCase() !== childName.toLowerCase());
+                    votes[idx] = votes[idx].filter(name => getVoterMatchKey(name) !== voterKey);
                 }
                 if (!Array.isArray(votes[optionIndex])) votes[optionIndex] = [];
                 votes[optionIndex].push(childName);
@@ -2427,6 +2533,7 @@
             const newIdx = parseInt(targetIndex, 10);
             if (isNaN(newIdx) || fromIndex === newIdx) return;
 
+            const voterKey = getVoterMatchKey(voterName);
             const { db, ref, runTransaction } = window.fbDB;
             const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
             runTransaction(votesRef, (currentVotes) => {
@@ -2439,7 +2546,7 @@
                 }
                 for (const idx in votes) {
                     if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    votes[idx] = votes[idx].filter(name => name.toLowerCase() !== voterName.toLowerCase());
+                    votes[idx] = votes[idx].filter(name => getVoterMatchKey(name) !== voterKey);
                 }
                 if (!Array.isArray(votes[newIdx])) votes[newIdx] = [];
                 votes[newIdx].push(voterName);
@@ -2451,12 +2558,13 @@
             if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
             if (!confirm(`Vuoi rimuovere il voto di "${voterName}"?`)) return;
 
+            const voterKey = getVoterMatchKey(voterName);
             const { db, ref, runTransaction } = window.fbDB;
             const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
             runTransaction(votesRef, (currentVotes) => {
                 const votes = currentVotes || {};
                 if (Array.isArray(votes[optionIndex])) {
-                    votes[optionIndex] = votes[optionIndex].filter(name => name.toLowerCase() !== voterName.toLowerCase());
+                    votes[optionIndex] = votes[optionIndex].filter(name => getVoterMatchKey(name) !== voterKey);
                 }
                 return votes;
             });
@@ -2472,6 +2580,14 @@
             const targetIdx = parseInt(optionSelect.value, 10);
             if (!voterName) { alert('Inserisci il nome del bambino o genitore.'); return; }
 
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+            const check = validateVoterNameInput(voterName, roster, pollId);
+            if (!check.ok) {
+                alert(check.reason);
+                return;
+            }
+
+            const voterKey = getVoterMatchKey(voterName);
             const { db, ref, runTransaction } = window.fbDB;
             const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
             runTransaction(votesRef, (currentVotes) => {
@@ -2484,7 +2600,7 @@
                 }
                 for (const idx in votes) {
                     if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    votes[idx] = votes[idx].filter(name => name.toLowerCase() !== voterName.toLowerCase());
+                    votes[idx] = votes[idx].filter(name => getVoterMatchKey(name) !== voterKey);
                 }
                 if (!Array.isArray(votes[targetIdx])) votes[targetIdx] = [];
                 votes[targetIdx].push(voterName);
@@ -2519,6 +2635,7 @@
             const whatsappContainer = document.getElementById('modalWhatsAppContainer');
             const adminAddBox = document.getElementById('adminPollAddBox');
             const appUrl = window.location.href.split('#')[0] + '#sondaggi';
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
 
             if (adminAddBox) {
                 if (isAdmin) {
@@ -2531,7 +2648,7 @@
                         <div class="bg-indigo-50/90 border border-indigo-200 p-3 rounded-2xl space-y-2">
                             <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 block"><i class="fa-solid fa-user-plus mr-1"></i> Aggiungi o correggi voto (Admin)</span>
                             <div class="flex flex-col sm:flex-row gap-2">
-                                <input type="text" id="adminManualVoterName" placeholder="Nome bambino/genitore..." class="flex-1 bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="adminManualVoterName" list="classRosterDatalist" placeholder="Nome bambino/genitore..." class="flex-1 bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <select id="adminManualVoterOption" class="bg-white border border-indigo-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">${optSelectHtml}</select>
                                 <button onclick="adminAddManualVote('${pollId}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap"><i class="fa-solid fa-plus"></i></button>
                             </div>
@@ -2544,9 +2661,12 @@
             }
 
             let summaryTextForWA = `📊 *Sondaggio 3E: ${poll.title}*\n\n`;
-            const allVotedNamesLower = new Set();
+            const allVotedKeys = new Set();
             Object.values(poll.votes || {}).forEach(arr => {
-                if (Array.isArray(arr)) arr.forEach(n => allVotedNamesLower.add(String(n).toLowerCase()));
+                if (Array.isArray(arr)) arr.forEach(n => {
+                    const k = getVoterMatchKey(n);
+                    if (k) allVotedKeys.add(k);
+                });
             });
 
             if (optionIndex !== null) {
@@ -2613,10 +2733,9 @@
                 contentEl.innerHTML = summaryHtml || `<p class="text-slate-400 text-xs text-center py-4 font-medium">Nessun voto registrato.</p>`;
             }
 
-            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
             if (missingBox) {
                 if (roster.length > 0) {
-                    const missingList = roster.filter(student => !allVotedNamesLower.has(student.toLowerCase()));
+                    const missingList = roster.filter(student => !allVotedKeys.has(getVoterMatchKey(student)));
                     missingBox.classList.remove('hidden');
                     if (missingList.length === 0) {
                         missingBox.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-2xl text-xs font-bold">🎉 Tutti i bambini in elenco (${roster.length}) hanno già votato!</div>`;
@@ -2733,6 +2852,7 @@
         }, 1000);
 
         function renderAll() {
+            syncClassRosterDatalist();
             const selectedMateria = document.getElementById('filterMateria') ? document.getElementById('filterMateria').value : 'tutte';
             const cleanBaseUrl = window.location.href.split('#')[0];
 
@@ -2896,17 +3016,20 @@
                 const optionsArr = item.options || [];
                 const votesMap = item.votes || {};
                 const isClosed = Boolean(item.closed);
+                const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
                 let totalVotes = 0;
-                const votedNamesLower = new Set();
+                const votedKeys = new Set();
                 optionsArr.forEach((_, idx) => {
                     if (Array.isArray(votesMap[idx])) {
                         totalVotes += votesMap[idx].length;
-                        votesMap[idx].forEach(n => votedNamesLower.add(String(n).toLowerCase()));
+                        votesMap[idx].forEach(n => {
+                            const k = getVoterMatchKey(n);
+                            if (k) votedKeys.add(k);
+                        });
                     }
                 });
                 const currentVoter = activeVoterSession[item.id] || '';
-                const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
-                const missingCount = roster.length > 0 ? roster.filter(s => !votedNamesLower.has(s.toLowerCase())).length : null;
+                const missingCount = roster.length > 0 ? roster.filter(s => !votedKeys.has(getVoterMatchKey(s))).length : null;
                 
                 let optionsHtml = '';
                 optionsArr.forEach((optionName, idx) => {
@@ -2952,7 +3075,7 @@
                         <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-4 rounded-2xl border border-indigo-100 flex flex-col sm:flex-row items-center gap-3">
                             <div class="flex items-center space-x-3 w-full">
                                 <div class="bg-indigo-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-md"><i class="fa-solid fa-child"></i></div>
-                                <input type="text" id="voterInput_${item.id}" placeholder="Nome e cognome del bambino/a..." class="w-full bg-white border border-indigo-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                                <input type="text" id="voterInput_${item.id}" list="classRosterDatalist" placeholder="Nome (o Nome e Cognome se omonimo)..." class="w-full bg-white border border-indigo-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
                             </div>
                             <button onclick="validateVoter('${item.id}')" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center"><i class="fa-solid fa-check-to-slot mr-1.5"></i> Conferma Nome</button>
                         </div>
@@ -3119,7 +3242,7 @@
             `;
             });
 
-            // Compleanni (ordinati automaticamente per data mese-giorno)
+            // Compleanni
             renderCustomSection('compleanni', 'list-compleanni', item => {
                 const isThisMonth = isBirthdayInActiveMonth(item.details);
                 const appUrl = cleanBaseUrl + '#compleanni';
