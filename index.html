@@ -720,13 +720,13 @@
                     </div>
                 </div>
                 <div id="directPhotoWrapper" class="hidden space-y-2 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200/80">
-                    <label class="block text-xs font-black text-indigo-950"><i class="fa-solid fa-camera mr-1 text-indigo-600"></i> Carica Foto Diretta dal Dispositivo (Opzionale)</label>
-                    <input type="file" id="inputDirectPhotoFile" accept="image/*" onchange="handleDirectPhotoFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+                    <label class="block text-xs font-black text-indigo-950"><i class="fa-solid fa-camera mr-1 text-indigo-600"></i> Carica Foto Dirette dal Dispositivo (Opzionale, anche più foto)</label>
+                    <input type="file" id="inputDirectPhotoFile" accept="image/*" multiple onchange="handleDirectPhotoFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
                     <div id="directPhotoPreviewBox" class="hidden pt-1 space-y-2">
-                        <img id="directPhotoPreviewImg" src="" alt="Anteprima foto" class="w-full max-h-40 object-contain bg-white rounded-xl border border-indigo-200 shadow-2xs">
+                        <div id="directPhotoPreviewGallery" class="grid grid-cols-2 gap-2"></div>
                         <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-indigo-200">
-                            <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Foto pronta e compressa</span>
-                            <button type="button" onclick="clearDirectPhoto()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-rose-50">Rimuovi</button>
+                            <span id="directPhotoStatusLabel" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Foto pronte e compresse</span>
+                            <button type="button" onclick="clearDirectPhoto()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-rose-50">Rimuovi tutte</button>
                         </div>
                     </div>
                 </div>
@@ -1832,55 +1832,141 @@
             updateCountdownBgPreview('');
         }
 
-        function handleDirectPhotoFile(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxWidth = 960;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > maxWidth) {
-                        height = Math.round((height * maxWidth) / width);
-                        width = maxWidth;
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-                    document.getElementById('inputPhotoData').value = compressedDataUrl;
-                    updateDirectPhotoPreview(compressedDataUrl);
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+        // --- MODIFICA 1 & 2: FOTO MULTIPLE + PESO IN KB ---
+        function calcDataUrlKb(dataUrl) {
+            if (!dataUrl || typeof dataUrl !== 'string') return 0;
+            const base64Part = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+            const padding = (base64Part.match(/=+$/) || [''])[0].length;
+            const bytes = Math.max(0, Math.floor((base64Part.length * 3) / 4) - padding);
+            return Math.max(1, Math.round(bytes / 1024));
         }
 
-        function updateDirectPhotoPreview(val) {
+        function normalizePhotosList(rawPhotoData) {
+            if (!rawPhotoData) return [];
+            const rawList = Array.isArray(rawPhotoData) ? rawPhotoData : [rawPhotoData];
+            return rawList
+                .map(entry => {
+                    if (!entry) return null;
+                    if (typeof entry === 'string') {
+                        const trimmed = entry.trim();
+                        if (!trimmed) return null;
+                        return { src: trimmed, kb: calcDataUrlKb(trimmed) };
+                    }
+                    if (typeof entry === 'object' && entry.src) {
+                        const trimmed = String(entry.src).trim();
+                        if (!trimmed) return null;
+                        const kbVal = typeof entry.kb === 'number' && entry.kb > 0 ? entry.kb : calcDataUrlKb(trimmed);
+                        return { src: trimmed, kb: kbVal };
+                    }
+                    return null;
+                })
+                .filter(Boolean);
+        }
+
+        function parsePhotoFieldState(rawFieldVal) {
+            if (!rawFieldVal) return [];
+            try {
+                const parsed = JSON.parse(rawFieldVal);
+                return normalizePhotosList(parsed);
+            } catch (_) {
+                return normalizePhotosList(rawFieldVal);
+            }
+        }
+
+        function setPhotoFieldState(photosList) {
+            const hiddenEl = document.getElementById('inputPhotoData');
+            const cleanList = normalizePhotosList(photosList);
+            if (hiddenEl) {
+                hiddenEl.value = cleanList.length > 0 ? JSON.stringify(cleanList) : '';
+            }
+            updateDirectPhotoPreview(cleanList);
+        }
+
+        function compressImageFileToEntry(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const maxWidth = 960;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                        resolve({ src: compressedDataUrl, kb: calcDataUrlKb(compressedDataUrl) });
+                    };
+                    img.onerror = function() {
+                        const fallbackSrc = String(e.target.result || '');
+                        resolve(fallbackSrc ? { src: fallbackSrc, kb: calcDataUrlKb(fallbackSrc) } : null);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleDirectPhotoFile(event) {
+            const files = Array.from((event.target && event.target.files) || []);
+            if (files.length === 0) return;
+
+            const existingPhotos = parsePhotoFieldState(document.getElementById('inputPhotoData').value);
+            const newEntries = [];
+            for (const file of files) {
+                const entry = await compressImageFileToEntry(file);
+                if (entry) newEntries.push(entry);
+            }
+            setPhotoFieldState([...existingPhotos, ...newEntries]);
+            event.target.value = '';
+        }
+
+        function removeSingleDirectPhoto(indexToRemove) {
+            const currentList = parsePhotoFieldState(document.getElementById('inputPhotoData').value);
+            const updated = currentList.filter((_, idx) => idx !== indexToRemove);
+            setPhotoFieldState(updated);
+        }
+
+        function updateDirectPhotoPreview(photosList) {
             const previewBox = document.getElementById('directPhotoPreviewBox');
-            const previewImg = document.getElementById('directPhotoPreviewImg');
-            if (!previewBox) return;
-            const trimmed = (val || '').trim();
-            if (trimmed.length > 0) {
-                if (previewImg) previewImg.src = trimmed;
+            const galleryEl = document.getElementById('directPhotoPreviewGallery');
+            const statusLabel = document.getElementById('directPhotoStatusLabel');
+            if (!previewBox || !galleryEl) return;
+
+            const list = normalizePhotosList(photosList);
+            if (list.length > 0) {
+                const totalKb = list.reduce((sum, p) => sum + (p.kb || 0), 0);
+                galleryEl.innerHTML = list.map((p, idx) => `
+                    <div class="relative bg-white rounded-xl border border-indigo-200 p-1.5 shadow-2xs flex flex-col justify-between gap-1">
+                        <img src="${p.src}" alt="Anteprima foto ${idx + 1}" class="w-full h-24 object-contain rounded-lg bg-slate-50">
+                        <div class="flex items-center justify-between px-1 pt-0.5">
+                            <span class="text-[10px] font-black text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md">${p.kb} KB</span>
+                            <button type="button" onclick="removeSingleDirectPhoto(${idx})" class="text-[10px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 px-1.5 py-0.5 rounded-md">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                if (statusLabel) {
+                    statusLabel.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${list.length} ${list.length === 1 ? 'foto pronta' : 'foto pronte'} • Totale: ${totalKb} KB`;
+                }
                 previewBox.classList.remove('hidden');
             } else {
-                if (previewImg) previewImg.src = '';
+                galleryEl.innerHTML = '';
                 previewBox.classList.add('hidden');
             }
         }
 
         function clearDirectPhoto() {
             const fileEl = document.getElementById('inputDirectPhotoFile');
-            const dataEl = document.getElementById('inputPhotoData');
             if (fileEl) fileEl.value = '';
-            if (dataEl) dataEl.value = '';
-            updateDirectPhotoPreview('');
+            setPhotoFieldState([]);
         }
 
         function openPhotoLightbox(photoSrc) {
@@ -1899,19 +1985,32 @@
         }
 
         function renderDirectPhotoCardHtml(photoData, compact = false) {
-            if (!photoData || !photoData.trim()) return '';
-            const safeSrc = photoData.replace(/'/g, "\\'");
-            const heightClass = compact ? 'max-h-40' : 'max-h-64';
-            return `
-                <div class="pt-2">
+            const photosList = normalizePhotosList(photoData);
+            if (photosList.length === 0) return '';
+            const heightClass = compact ? 'max-h-36' : 'max-h-56';
+            const totalKb = photosList.reduce((sum, p) => sum + (p.kb || 0), 0);
+            const gridClass = photosList.length > 1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'inline-block';
+
+            const cardsHtml = photosList.map((p, idx) => {
+                const safeSrc = p.src.replace(/'/g, "\\'");
+                return `
                     <div onclick="openPhotoLightbox('${safeSrc}')" class="group relative inline-block cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-2xs">
-                        <img src="${photoData}" alt="Foto allegata" class="${heightClass} w-auto object-contain rounded-2xl transition group-hover:scale-[1.01]">
+                        <img src="${p.src}" alt="Foto allegata ${idx + 1}" class="${heightClass} w-auto object-contain rounded-2xl transition group-hover:scale-[1.01]">
+                        <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-[10px] font-black px-2 py-0.5 rounded-lg backdrop-blur-xs">
+                            ${p.kb} KB
+                        </span>
                         <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg backdrop-blur-xs flex items-center gap-1">
                             <i class="fa-solid fa-magnifying-glass-plus"></i> Ingrandisci
                         </span>
                     </div>
-                </div>
-            `;
+                `;
+            }).join('');
+
+            const totalBadge = photosList.length > 1
+                ? `<div class="text-[10px] font-bold text-slate-500 mt-1"><i class="fa-solid fa-weight-scale mr-1"></i>${photosList.length} foto • Peso totale: <strong>${totalKb} KB</strong></div>`
+                : '';
+
+            return `<div class="pt-2"><div class="${gridClass}">${cardsHtml}</div>${totalBadge}</div>`;
         }
 
         function buildCountdownCardMarkup(cdItem, showDetails = false) {
@@ -2612,8 +2711,7 @@
                     updateCountdownBgPreview(item.bgImage);
                 }
                 if (supportsDirectPhoto && item.photoData) {
-                    document.getElementById('inputPhotoData').value = item.photoData;
-                    updateDirectPhotoPreview(item.photoData);
+                    setPhotoFieldState(item.photoData);
                 }
             } else {
                 modalTitle.innerText = "Aggiungi a " + section.toUpperCase();
@@ -2641,7 +2739,8 @@
             const fileUrl = document.getElementById('inputFileUrl').value;
             const bgImage = section === 'countdown' ? (document.getElementById('inputBgUrl').value.trim()) : '';
             const supportsDirectPhoto = section !== 'orario' && section !== 'countdown';
-            const photoData = supportsDirectPhoto ? (document.getElementById('inputPhotoData').value.trim()) : '';
+            const photosList = supportsDirectPhoto ? parsePhotoFieldState(document.getElementById('inputPhotoData').value) : [];
+            const photoData = supportsDirectPhoto ? photosList : '';
 
             const saveBtn = document.getElementById('saveBtn');
             saveBtn.innerText = "Salvataggio...";
