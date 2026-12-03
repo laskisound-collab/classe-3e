@@ -134,6 +134,7 @@
         <div class="max-w-4xl mx-auto flex space-x-1.5 px-3 py-2.5">
             <button onclick="switchTab('home')" class="tab-btn active-tab py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl shadow-xs whitespace-nowrap transition flex items-center space-x-2" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span><span id="badge-home" class="hidden bg-rose-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full"></span></button>
             <button onclick="switchTab('compiti')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="compiti"><i class="fa-solid fa-book-open"></i><span>Compiti</span><span id="badge-compiti" class="hidden bg-indigo-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full"></span></button>
+            <button onclick="switchTab('scaduti')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="scaduti"><i class="fa-solid fa-hourglass-end"></i><span>Scaduti</span><span id="badge-scaduti" class="hidden bg-rose-700 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full"></span></button>
             <button onclick="switchTab('orario')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="orario"><i class="fa-solid fa-calendar-days"></i><span>Orario</span></button>
             <button onclick="switchTab('mensa')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="mensa"><i class="fa-solid fa-utensils"></i><span>Menu Mensa</span></button>
             <button onclick="switchTab('libri')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="libri"><i class="fa-solid fa-book"></i><span>Libri & Materiale</span></button>
@@ -177,7 +178,7 @@
                     </div>
                 </div>
                 <div class="hidden sm:block">
-                    <span class="bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-3.5 py-1.5 rounded-xl">Foto 7 giorni • Compiti -12h</span>
+                    <span class="bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-3.5 py-1.5 rounded-xl">Foto 7 giorni • Scadono +7g da data</span>
                 </div>
             </div>
 
@@ -187,10 +188,10 @@
                         <span style="background-color: var(--month-accent-soft); color: var(--month-accent-text);" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors duration-300"><i class="fa-solid fa-book-open"></i></span>
                         Diario dei Compiti
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Attività e consegne con foto (conservate 7 giorni) o link multi-allegato</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Attività da fare (scadono 7 giorni dopo la data assegnata) con foto o link multi-allegato</p>
                 </div>
                 <div class="flex items-center flex-wrap gap-2 w-full sm:w-auto">
-                    <button id="filterOnlyTodoBtn" onclick="toggleFilterOnlyTodo()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5" title="Mostra solo i compiti non ancora svolti">
+                    <button id="filterOnlyTodoBtn" onclick="toggleFilterOnlyTodo()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition flex items-center gap-1.5" title="Mostra solo i compiti ancora da fare">
                         <i class="fa-regular fa-square"></i><span>Solo da fare</span>
                     </button>
                     <select id="filterMateria" onchange="renderAll()" class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
@@ -215,6 +216,22 @@
 
             <!-- Archivio Compiti (ultimi 7 giorni) -->
             <div id="homeworkArchiveBox"></div>
+        </section>
+
+        <!-- SEZIONE DEDICATA COMPITI SCADUTI -->
+        <section id="scaduti" class="tab-content space-y-4">
+            <div class="flex justify-between items-center bg-white p-5 rounded-3xl shadow-sm border border-rose-200/90">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-sm"><i class="fa-solid fa-hourglass-end"></i></span>
+                        Compiti Scaduti
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Compiti scaduti dopo 7 giorni dalla data assegnata (conservati 7 giorni dalla scadenza)</p>
+                </div>
+            </div>
+            <div id="list-scaduti" class="space-y-3.5">
+                <p class="text-slate-400 text-center py-8 text-sm font-medium">Nessun compito scaduto.</p>
+            </div>
         </section>
 
         <!-- SEZIONE ORARIO -->
@@ -340,7 +357,7 @@
                         <span class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm"><i class="fa-solid fa-dharmachakra"></i></span>
                         Ruota delle Assegnazioni e Feste
                     </h2>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Associa automaticamente genitori e compiti (es. torte, bibite, decorazioni)</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Associa automaticamente genitori e cose da fare (es. torte, bibite, decorazioni)</p>
                 </div>
             </div>
 
@@ -897,7 +914,29 @@
     <!-- Script Logica App -->
     <script>
         const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-        const PHOTO_SECTIONS = ['compiti', 'compitiArchivio', 'mensa', 'libri', 'sondaggi', 'fondo', 'avvisi', 'galleria', 'linkutili', 'compleanni', 'promemoria'];
+        const PHOTO_SECTIONS = ['compiti', 'compitiScaduti', 'compitiArchivio', 'mensa', 'libri', 'sondaggi', 'fondo', 'avvisi', 'galleria', 'linkutili', 'compleanni', 'promemoria'];
+
+        function getCompitoAssignedBaseMs(compito) {
+            if (!compito) return Date.now();
+            if (compito.date) {
+                const parsed = new Date(compito.date).getTime();
+                if (!isNaN(parsed)) return parsed;
+            }
+            if (typeof compito.createdAt === 'number' && compito.createdAt > 0) {
+                return compito.createdAt;
+            }
+            return Date.now();
+        }
+
+        function getCompitoExpirationMs(compito) {
+            return getCompitoAssignedBaseMs(compito) + SEVEN_DAYS_MS;
+        }
+
+        function formatCompitoExpirationLabel(compito) {
+            const expDate = new Date(getCompitoExpirationMs(compito));
+            if (isNaN(expDate.getTime())) return '';
+            return expDate.toLocaleString('it-IT');
+        }
 
         const MONTHLY_THEMES = {
             0: {
@@ -1360,9 +1399,11 @@
             return false;
         }
 
-        function getDeadlineUrgencyBadge(dateStr) {
-            if (!dateStr) return '';
-            const target = new Date(dateStr);
+        function getDeadlineUrgencyBadge(compitoOrDate) {
+            if (!compitoOrDate) return '';
+            const target = typeof compitoOrDate === 'object'
+                ? new Date(getCompitoExpirationMs(compitoOrDate))
+                : new Date(compitoOrDate);
             if (isNaN(target.getTime())) return '';
 
             const now = new Date();
@@ -1586,6 +1627,7 @@
 
         let dbData = { 
             compiti: {}, 
+            compitiScaduti: {},
             compitiArchivio: {},
             orario: {}, 
             backpackOverrides: {},
@@ -1922,7 +1964,7 @@
                             </span>
                             <div>
                                 <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full">${escapeHtml(targetWindowLabel)}</span>
-                                <p class="text-xs font-bold text-slate-600 mt-1">Nessun compito con scadenza impostata per questa fascia.</p>
+                                <p class="text-xs font-bold text-slate-600 mt-1">Nessun compito con data assegnata per questa fascia.</p>
                             </div>
                         </div>
                         <button onclick="switchTab('compiti')" class="text-xs font-black text-indigo-600 hover:text-indigo-800 whitespace-nowrap">Tutti i compiti →</button>
@@ -1941,13 +1983,14 @@
                                 <span class="${st.badge} border text-[10px] font-black px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
                                     <i class="fa-solid ${st.icon}"></i>${escapeHtml(task.materia || 'Compito')}
                                 </span>
-                                ${isDone ? '<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">✓ Svolto</span>' : ''}
+                                ${isDone ? '<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">✓ Svolto</span>' : '<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full">Da fare</span>'}
                             </div>
                             <div class="text-xs sm:text-sm font-black text-slate-900 ${isDone ? 'line-through text-slate-500' : ''}">${escapeHtml(task.title)}</div>
                             ${task.details ? `<p class="text-xs text-slate-600 font-medium whitespace-pre-line">${escapeHtml(task.details)}</p>` : ''}
                         </div>
-                        <button type="button" onclick="toggleCompitoDoneLocal('${task.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border ${isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-700 border-slate-200'} shrink-0 transition" title="Segna svolto">
-                            <i class="fa-regular ${isDone ? 'fa-square-check' : 'fa-square'}"></i>
+                        <button type="button" onclick="toggleCompitoDoneLocal('${task.id}')" class="text-xs font-bold px-3 py-1.5 rounded-xl border ${isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-emerald-700'} shrink-0 transition flex items-center gap-1.5" title="${isDone ? 'Segna come da fare' : 'Segna come svolto'}">
+                            <i class="fa-regular ${isDone ? 'fa-square-check text-emerald-600' : 'fa-square'}"></i>
+                            <span>${isDone ? 'Svolto' : 'Da fare'}</span>
                         </button>
                     </div>
                 `;
@@ -2148,7 +2191,10 @@
             const relatedCompitiHtml = relatedCompiti.length > 0
                 ? `<div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
                     <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 block"><i class="fa-solid fa-bag-shopping mr-1"></i> Compiti collegati alle materie di ${escapeHtml(targetDayName)}</span>
-                    ${relatedCompiti.map(c => `<div class="text-xs text-slate-700 font-bold bg-indigo-50/60 px-3 py-1.5 rounded-xl border border-indigo-100/80">• <strong>${escapeHtml(c.materia)}:</strong> ${escapeHtml(c.title)}</div>`).join('')}
+                    ${relatedCompiti.map(c => {
+                        const isDone = !!completedCompitiLocal[c.id];
+                        return `<div class="text-xs text-slate-700 font-bold ${isDone ? 'bg-emerald-50/70 border-emerald-200/80 line-through opacity-75' : 'bg-indigo-50/60 border-indigo-100/80'} px-3 py-1.5 rounded-xl border flex items-center justify-between gap-2"><span>• <strong>${escapeHtml(c.materia)}:</strong> ${escapeHtml(c.title)}</span><span class="text-[10px] font-black shrink-0">${isDone ? '✓ Svolto' : 'Da fare'}</span></div>`;
+                    }).join('')}
                    </div>`
                 : '';
 
@@ -2345,7 +2391,7 @@
                     if (!item || !item.photoData) return;
 
                     const rawArr = Array.isArray(item.photoData) ? item.photoData : [item.photoData];
-                    const fallbackTs = item.createdAt || item.archivedAt || Date.now();
+                    const fallbackTs = item.createdAt || item.expiredAt || item.archivedAt || Date.now();
                     const validPhotos = normalizePhotosList(rawArr, fallbackTs, true);
 
                     if (validPhotos.length !== rawArr.length) {
@@ -2525,7 +2571,7 @@
                 if (!obj || typeof obj !== 'object') return;
                 Object.values(obj).forEach(item => {
                     if (item && item.photoData) {
-                        const list = normalizePhotosList(item.photoData, item.createdAt || item.archivedAt || 0, true);
+                        const list = normalizePhotosList(item.photoData, item.createdAt || item.expiredAt || item.archivedAt || 0, true);
                         totalKb += list.reduce((s, p) => s + (p.kb || 0), 0);
                     }
                 });
@@ -2533,7 +2579,6 @@
             el.innerText = totalKb >= 1024 ? `${(totalKb / 1024).toFixed(2)} MB (${totalKb} KB)` : `${totalKb} KB`;
         }
 
-        // Restituisce il countdown che scadrà prima (o il più prossimo tra quelli impostati)
         function getSoonestCountdown(items) {
             if (!Array.isArray(items) || items.length === 0) return null;
             const nowMs = Date.now();
@@ -2689,7 +2734,7 @@
                 const val = snapshot.val();
                 if (val) {
                     if (previousDataSnapshot) {
-                        const ignoredSections = ['stats', 'fondoIniziale', 'classRoster', 'backpackOverrides', 'compitiArchivio', 'mensaCustom', 'quoteAlunni'];
+                        const ignoredSections = ['stats', 'fondoIniziale', 'classRoster', 'backpackOverrides', 'compitiScaduti', 'compitiArchivio', 'mensaCustom', 'quoteAlunni', 'snakeScores'];
                         Object.keys(val).forEach(section => {
                             if (!ignoredSections.includes(section) && typeof val[section] === 'object' && val[section] !== null) {
                                 const prevCount = previousDataSnapshot[section] ? Object.keys(previousDataSnapshot[section]).length : 0;
@@ -2735,15 +2780,18 @@
             renderDailyQuickDashboard();
             renderHomeHomeworkAlerts();
             renderFondoQuotas();
+            renderExpiredCompitiSection();
             renderHomeworkArchive();
             syncClassRosterDatalist();
         });
 
         setInterval(() => {
-            if (pruneExpiredPhotosInDbData()) {
+            const expiredMoved = checkAndCleanExpiredCompiti();
+            const photosPruned = pruneExpiredPhotosInDbData();
+            if (expiredMoved || photosPruned) {
                 renderAll();
             }
-        }, 60 * 60 * 1000);
+        }, 60 * 1000);
 
         function checkPlayerSessionUI() {
             const playerBox = document.getElementById('snakePlayerBox');
@@ -2965,7 +3013,104 @@
             if (e.key === 'ArrowRight') changeSnakeDir('RIGHT');
         });
 
-        function archiveCompitoCopy(compito, reason = 'scaduto') {
+        function moveCompitoToExpiredSection(compito) {
+            if (!compito || !compito.id) return;
+            if (!dbData.compitiScaduti) dbData.compitiScaduti = {};
+            const expirationMs = getCompitoExpirationMs(compito);
+            const expiredEntry = {
+                ...compito,
+                expiredAt: expirationMs,
+                movedToExpiredAt: Date.now()
+            };
+            dbData.compitiScaduti[compito.id] = expiredEntry;
+            if (window.fbDB) {
+                const { db, ref, set } = window.fbDB;
+                set(ref(db, `classe3e/compitiScaduti/${compito.id}`), expiredEntry);
+            }
+        }
+
+        function pruneOldExpiredCompiti() {
+            if (!dbData.compitiScaduti) return;
+            const now = Date.now();
+            Object.keys(dbData.compitiScaduti).forEach(id => {
+                const entry = dbData.compitiScaduti[id];
+                const refTs = entry && (entry.expiredAt || entry.movedToExpiredAt || 0);
+                if (!entry || !refTs || (now - refTs) > SEVEN_DAYS_MS) {
+                    delete dbData.compitiScaduti[id];
+                    if (window.fbDB) {
+                        const { db, ref, set } = window.fbDB;
+                        set(ref(db, `classe3e/compitiScaduti/${id}`), null);
+                    }
+                }
+            });
+        }
+
+        function renderExpiredCompitiSection() {
+            const container = document.getElementById('list-scaduti');
+            if (!container) return;
+            pruneOldExpiredCompiti();
+            const expArr = Object.values(dbData.compitiScaduti || {}).sort((a, b) => (b.expiredAt || 0) - (a.expiredAt || 0));
+
+            if (expArr.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun compito scaduto.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = expArr.map(item => {
+                const st = getSubjectStyle(item.materia);
+                const assignedLabel = item.date ? new Date(item.date).toLocaleString('it-IT') : new Date(item.createdAt || Date.now()).toLocaleString('it-IT');
+                const expiredLabel = formatCompitoExpirationLabel(item);
+                const waOpts = {
+                    emoji: '⌛',
+                    category: `Compito Scaduto • ${item.materia || 'Generale'}`,
+                    title: item.title,
+                    lines: [
+                        `📅 *Data assegnata:* ${assignedLabel}`,
+                        expiredLabel ? `⌛ *Scaduto il (+7g):* ${expiredLabel}` : '',
+                        item.details ? `📝 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'scaduti',
+                    footerLabel: 'Apri sezione Compiti Scaduti'
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+
+                return `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-rose-200/90 ${st.border} flex justify-between items-start gap-4 transition">
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="${st.badge} border text-[11px] font-black px-3 py-0.5 rounded-full inline-flex items-center gap-1.5"><i class="fa-solid ${st.icon}"></i>${escapeHtml(item.materia || 'Compito')}</span>
+                                <span class="bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Scaduto (+7g)</span>
+                                <span class="text-xs text-slate-500 font-semibold"><i class="fa-regular fa-calendar mr-1"></i>Assegnato: ${escapeHtml(assignedLabel)}</span>
+                                ${expiredLabel ? `<span class="text-xs text-rose-700 font-bold"><i class="fa-solid fa-hourglass-end mr-1"></i>Scaduto: ${escapeHtml(expiredLabel)}</span>` : ''}
+                            </div>
+                            <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                            ${item.details ? `<p class="text-xs text-slate-600 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
+                            ${renderDirectPhotoCardHtml(item.photoData, false, item.createdAt)}
+                            ${renderLinkBadges(item.fileUrl)}
+                        </div>
+                        <div class="flex flex-col items-end space-y-2 shrink-0">
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                            ${renderCopyWhatsAppButton(waOpts)}
+                            ${isAdmin ? `<button onclick="deleteExpiredCompito('${item.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 p-2.5 rounded-xl text-xs transition" title="Elimina compito scaduto"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteExpiredCompito(id) {
+            if (!isAdmin || !dbData.compitiScaduti || !dbData.compitiScaduti[id]) return;
+            if (!confirm('Vuoi eliminare questo compito scaduto?')) return;
+            delete dbData.compitiScaduti[id];
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/compitiScaduti/${id}`), null).then(() => {
+                renderExpiredCompitiSection();
+                updateSectionBadges();
+            });
+        }
+
+        function archiveCompitoCopy(compito, reason = 'eliminato') {
             if (!compito || !compito.id) return;
             if (!dbData.compitiArchivio) dbData.compitiArchivio = {};
             const archivedEntry = {
@@ -3034,19 +3179,29 @@
         }
 
         function checkAndCleanExpiredCompiti() {
-            if (!dbData.compiti || !window.fbDB) return;
+            if (!dbData.compiti) return false;
             const now = Date.now();
-            const { db, ref, set } = window.fbDB;
-            for (const id in dbData.compiti) {
+            let movedAny = false;
+            const fb = window.fbDB;
+
+            for (const id of Object.keys(dbData.compiti)) {
                 const compito = dbData.compiti[id];
-                if (compito && compito.date) {
-                    if (now >= new Date(compito.date).getTime() + (12 * 60 * 60 * 1000)) {
-                        archiveCompitoCopy(compito, 'scaduto');
+                if (!compito) continue;
+                const hasAssignedDate = Boolean(compito.date && !isNaN(new Date(compito.date).getTime()));
+                const hasCreatedAt = typeof compito.createdAt === 'number' && compito.createdAt > 0;
+                if (hasAssignedDate || hasCreatedAt) {
+                    const expirationMs = getCompitoExpirationMs(compito);
+                    if (now >= expirationMs) {
+                        moveCompitoToExpiredSection(compito);
                         delete dbData.compiti[id];
-                        set(ref(db, `classe3e/compiti/${id}`), null);
+                        movedAny = true;
+                        if (fb && fb.db && fb.ref && fb.set) {
+                            fb.set(fb.ref(fb.db, `classe3e/compiti/${id}`), null);
+                        }
                     }
                 }
             }
+            return movedAny;
         }
 
         function toggleCompitoDoneLocal(compitoId) {
@@ -3152,10 +3307,11 @@
             }
             history.replaceState(null, '', '#' + tabId);
             if (tabId === 'fondo') { renderFondoChart(); renderFondoQuotas(); }
-            if (tabId === 'home' || tabId === 'compiti') {
+            if (tabId === 'home' || tabId === 'compiti' || tabId === 'scaduti') {
                 renderTomorrowBackpack();
                 renderDailyQuickDashboard();
                 renderHomeHomeworkAlerts();
+                renderExpiredCompitiSection();
                 renderHomeworkArchive();
             }
         }
@@ -3403,10 +3559,17 @@
             const materiaWrapper = document.getElementById('materiaWrapper');
             const orarioQuickWrapper = document.getElementById('orarioQuickSubjectsWrapper');
             const dateWrapper = document.getElementById('dateWrapper');
+            const labelDate = document.getElementById('labelDate');
             const countdownBgWrapper = document.getElementById('countdownBgWrapper');
             const directPhotoWrapper = document.getElementById('directPhotoWrapper');
             const modalTitle = document.getElementById('modalTitle');
             const saveBtn = document.getElementById('saveBtn');
+
+            if (labelDate) {
+                labelDate.innerText = section === 'compiti'
+                    ? 'Data Assegnata / Scelta (Scade dopo 7 giorni da questa data)'
+                    : 'Data e Ora Scadenza (Opzionale)';
+            }
 
             const supportsDirectPhoto = section !== 'orario' && section !== 'countdown';
 
@@ -3496,6 +3659,7 @@
             }
 
             dbData[section][idToUse] = itemData;
+            checkAndCleanExpiredCompiti();
 
             set(ref(db, `classe3e/${section}/${idToUse}`), itemData).then(() => {
                 closeAddModal();
@@ -3714,284 +3878,174 @@
                 return;
             }
 
-            const { db, ref, runTransaction } = window.fbDB;
-            if (!dbData.sondaggi || !dbData.sondaggi[pollId]) return;
+            const { db, ref, set } = window.fbDB;
+            let poll = dbData.sondaggi[pollId];
+            if (!poll.votes) poll.votes = {};
+            const targetKey = getVoterMatchKey(childName);
 
-            const voterKey = getVoterMatchKey(childName);
-            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
-            runTransaction(votesRef, (currentVotes) => {
-                const poll = dbData.sondaggi[pollId];
-                const votes = currentVotes || {};
-                if (poll && Array.isArray(poll.options)) {
-                    poll.options.forEach((_, idx) => {
-                        if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    });
+            for (let idx in poll.votes) {
+                if (Array.isArray(poll.votes[idx])) {
+                    poll.votes[idx] = poll.votes[idx].filter(v => getVoterMatchKey(v) !== targetKey);
                 }
-                for (const idx in votes) {
-                    if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    votes[idx] = votes[idx].filter(name => getVoterMatchKey(name) !== voterKey);
-                }
-                if (!Array.isArray(votes[optionIndex])) votes[optionIndex] = [];
-                votes[optionIndex].push(childName);
-                return votes;
-            }).then(() => { renderAll(); });
+            }
+            if (!Array.isArray(poll.votes[optionIndex])) poll.votes[optionIndex] = [];
+            poll.votes[optionIndex].push(childName);
+            
+            set(ref(db, `classe3e/sondaggi/${pollId}/votes`), poll.votes).then(() => { renderAll(); });
         }
 
         function togglePollClosed(pollId) {
             if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
-            const { db, ref, set } = window.fbDB;
             const nextClosed = !dbData.sondaggi[pollId].closed;
             dbData.sondaggi[pollId].closed = nextClosed;
-            set(ref(db, `classe3e/sondaggi/${pollId}/closed`), nextClosed).then(() => { renderAll(); });
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/sondaggi/${pollId}/closed`), nextClosed).then(() => renderAll());
         }
 
-        function adminMoveVote(pollId, fromIndex, targetIndex, voterName) {
-            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
-            const newIdx = parseInt(targetIndex, 10);
-            if (isNaN(newIdx) || fromIndex === newIdx) return;
+        function adminAddVoterToPoll(pollId) {
+            if (!isAdmin) return;
+            const nameEl = document.getElementById('adminNewVoterName');
+            const optEl = document.getElementById('adminNewVoterOption');
+            const childName = nameEl ? nameEl.value.trim() : '';
+            const optionIndex = optEl ? parseInt(optEl.value, 10) : 0;
+            if (!childName) { alert('Inserisci il nome del bambino.'); return; }
 
-            const voterKey = getVoterMatchKey(voterName);
-            const { db, ref, runTransaction } = window.fbDB;
-            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
-            runTransaction(votesRef, (currentVotes) => {
-                const poll = dbData.sondaggi[pollId];
-                const votes = currentVotes || {};
-                if (poll && Array.isArray(poll.options)) {
-                    poll.options.forEach((_, idx) => {
-                        if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    });
+            const poll = dbData.sondaggi && dbData.sondaggi[pollId];
+            if (!poll) return;
+            if (!poll.votes) poll.votes = {};
+            const targetKey = getVoterMatchKey(childName);
+            for (let idx in poll.votes) {
+                if (Array.isArray(poll.votes[idx])) {
+                    poll.votes[idx] = poll.votes[idx].filter(v => getVoterMatchKey(v) !== targetKey);
                 }
-                for (const idx in votes) {
-                    if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    votes[idx] = votes[idx].filter(name => getVoterMatchKey(name) !== voterKey);
-                }
-                if (!Array.isArray(votes[newIdx])) votes[newIdx] = [];
-                votes[newIdx].push(voterName);
-                return votes;
-            });
-        }
-
-        function adminDeleteVote(pollId, optionIndex, voterName) {
-            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
-            if (!confirm(`Vuoi rimuovere il voto di "${voterName}"?`)) return;
-
-            const voterKey = getVoterMatchKey(voterName);
-            const { db, ref, runTransaction } = window.fbDB;
-            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
-            runTransaction(votesRef, (currentVotes) => {
-                const votes = currentVotes || {};
-                if (Array.isArray(votes[optionIndex])) {
-                    votes[optionIndex] = votes[optionIndex].filter(name => getVoterMatchKey(name) !== voterKey);
-                }
-                return votes;
-            });
-        }
-
-        function adminAddManualVote(pollId) {
-            if (!isAdmin || !dbData.sondaggi || !dbData.sondaggi[pollId]) return;
-            const nameInput = document.getElementById('adminManualVoterName');
-            const optionSelect = document.getElementById('adminManualVoterOption');
-            if (!nameInput || !optionSelect) return;
-
-            const voterName = nameInput.value.trim();
-            const targetIdx = parseInt(optionSelect.value, 10);
-            if (!voterName) { alert('Inserisci il nome del bambino o genitore.'); return; }
-
-            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
-            const check = validateVoterNameInput(voterName, roster, pollId);
-            if (!check.ok) {
-                alert(check.reason);
-                return;
             }
+            if (!Array.isArray(poll.votes[optionIndex])) poll.votes[optionIndex] = [];
+            poll.votes[optionIndex].push(childName);
 
-            const voterKey = getVoterMatchKey(voterName);
-            const { db, ref, runTransaction } = window.fbDB;
-            const votesRef = ref(db, `classe3e/sondaggi/${pollId}/votes`);
-            runTransaction(votesRef, (currentVotes) => {
-                const poll = dbData.sondaggi[pollId];
-                const votes = currentVotes || {};
-                if (poll && Array.isArray(poll.options)) {
-                    poll.options.forEach((_, idx) => {
-                        if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    });
-                }
-                for (const idx in votes) {
-                    if (!Array.isArray(votes[idx])) votes[idx] = [];
-                    votes[idx] = votes[idx].filter(name => getVoterMatchKey(name) !== voterKey);
-                }
-                if (!Array.isArray(votes[targetIdx])) votes[targetIdx] = [];
-                votes[targetIdx].push(voterName);
-                return votes;
-            }).then(() => {
-                nameInput.value = '';
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/sondaggi/${pollId}/votes`), poll.votes).then(() => {
+                if (nameEl) nameEl.value = '';
+                renderAll();
+                showVotersModal(pollId, currentVotersModalState.optionIndex);
             });
         }
 
-        function buildAdminOptionSelect(poll, pollId, currentIdx, voterName) {
-            if (!isAdmin || !poll.options || poll.options.length <= 1) return '';
-            const safeName = voterName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            const optionsMarkup = poll.options.map((opt, idx) =>
-                `<option value="${idx}" ${idx === currentIdx ? 'selected' : ''}>${escapeHtml(opt)}</option>`
-            ).join('');
-            return `
-                <select onchange="adminMoveVote('${pollId}', ${currentIdx}, this.value, '${safeName}')" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 max-w-[130px]" title="Sposta su un'altra risposta">
-                    ${optionsMarkup}
-                </select>
-            `;
+        function removeVoterFromPoll(pollId, optionIndex, voterName) {
+            if (!isAdmin) return;
+            const poll = dbData.sondaggi && dbData.sondaggi[pollId];
+            if (!poll || !poll.votes || !Array.isArray(poll.votes[optionIndex])) return;
+            const targetKey = getVoterMatchKey(voterName);
+            poll.votes[optionIndex] = poll.votes[optionIndex].filter(v => getVoterMatchKey(v) !== targetKey && v !== voterName);
+
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/sondaggi/${pollId}/votes`), poll.votes).then(() => {
+                renderAll();
+                showVotersModal(pollId, currentVotersModalState.optionIndex);
+            });
         }
 
         function showVotersModal(pollId, optionIndex = null) {
-            const poll = dbData.sondaggi && dbData.sondaggi[pollId];
-            if (!poll || !poll.options) return;
-
             currentVotersModalState = { pollId, optionIndex };
+            const poll = dbData.sondaggi[pollId];
+            if (!poll) return;
 
             const titleEl = document.getElementById('votersModalTitle');
-            const contentEl = document.getElementById('votersListContent');
-            const missingBox = document.getElementById('missingVotersBox');
-            const whatsappContainer = document.getElementById('modalWhatsAppContainer');
+            const listContent = document.getElementById('votersListContent');
+            const waContainer = document.getElementById('modalWhatsAppContainer');
             const adminAddBox = document.getElementById('adminPollAddBox');
-            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+            const missingBox = document.getElementById('missingVotersBox');
+
+            let voters = [];
+            let optionLabel = "Tutte le opzioni";
+            let summaryLines = [];
+
+            if (optionIndex !== null && poll.votes && Array.isArray(poll.votes[optionIndex])) {
+                voters = poll.votes[optionIndex].map(v => ({ name: v, optIdx: optionIndex }));
+                optionLabel = poll.options[optionIndex] || `Opzione ${optionIndex + 1}`;
+                titleEl.innerText = `Votanti: ${optionLabel}`;
+                summaryLines = voters.length > 0
+                    ? voters.map((v, i) => `  ${i + 1}. ${v.name}`)
+                    : ['  Nessun voto per questa opzione'];
+            } else {
+                titleEl.innerText = `Riepilogo Voti - ${poll.title}`;
+                (poll.options || []).forEach((optText, idx) => {
+                    const optVoters = (poll.votes && Array.isArray(poll.votes[idx])) ? poll.votes[idx] : [];
+                    optVoters.forEach(v => voters.push({ name: v, optIdx: idx }));
+                    summaryLines.push(`• *${optText}* (${optVoters.length}): ${optVoters.length > 0 ? optVoters.join(', ') : 'nessuno'}`);
+                });
+            }
 
             if (adminAddBox) {
                 if (isAdmin) {
-                    const defaultIdx = optionIndex !== null ? optionIndex : 0;
-                    const optSelectHtml = poll.options.map((opt, idx) =>
-                        `<option value="${idx}" ${idx === defaultIdx ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+                    const optSelectHtml = (poll.options || []).map((optText, idx) =>
+                        `<option value="${idx}" ${optionIndex === idx ? 'selected' : ''}>${escapeHtml(optText)}</option>`
                     ).join('');
-                    adminAddBox.classList.remove('hidden');
                     adminAddBox.innerHTML = `
-                        <div class="bg-indigo-50/90 border border-indigo-200 p-3 rounded-2xl space-y-2">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 block"><i class="fa-solid fa-user-plus mr-1"></i> Aggiungi o correggi voto (Admin)</span>
+                        <div class="bg-violet-50/80 border border-violet-200 p-3 rounded-2xl space-y-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-violet-800 block"><i class="fa-solid fa-user-plus mr-1"></i> Aggiungi / Sposta voto (Admin)</span>
                             <div class="flex flex-col sm:flex-row gap-2">
-                                <input type="text" id="adminManualVoterName" list="classRosterDatalist" placeholder="Nome bambino/genitore..." class="flex-1 bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <select id="adminManualVoterOption" class="bg-white border border-indigo-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">${optSelectHtml}</select>
-                                <button onclick="adminAddManualVote('${pollId}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap"><i class="fa-solid fa-plus"></i></button>
+                                <input type="text" id="adminNewVoterName" list="classRosterDatalist" placeholder="Nome alunno..." class="flex-1 bg-white border border-violet-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <select id="adminNewVoterOption" class="bg-white border border-violet-200 rounded-xl px-2.5 py-2 text-xs font-bold">${optSelectHtml}</select>
+                                <button type="button" onclick="adminAddVoterToPoll('${pollId}')" class="bg-violet-600 hover:bg-violet-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition">Salva</button>
                             </div>
                         </div>
                     `;
+                    adminAddBox.classList.remove('hidden');
                 } else {
-                    adminAddBox.classList.add('hidden');
                     adminAddBox.innerHTML = '';
+                    adminAddBox.classList.add('hidden');
                 }
             }
 
-            const shareLines = [];
-            const allVotedKeys = new Set();
-            Object.values(poll.votes || {}).forEach(arr => {
-                if (Array.isArray(arr)) arr.forEach(n => {
-                    const k = getVoterMatchKey(n);
-                    if (k) allVotedKeys.add(k);
-                });
-            });
-
-            if (optionIndex !== null) {
-                const optName = poll.options[optionIndex];
-                titleEl.innerText = "Votanti per: " + optName;
-                const namesList = poll.votes && poll.votes[optionIndex] ? poll.votes[optionIndex] : [];
-                shareLines.push(`🔹 *Opzione:* ${optName} (${namesList.length})`);
-                if (namesList.length > 0) {
-                    shareLines.push(namesList.map(n => `  • ${n}`).join('\n'));
-                }
-                if (namesList.length === 0) {
-                    contentEl.innerHTML = `<p class="text-slate-400 text-xs text-center py-4 font-medium">Nessuna adesione.</p>`;
-                } else {
-                    contentEl.innerHTML = namesList.map(name => {
-                        const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                        const adminControls = isAdmin ? `
-                            <div class="flex items-center space-x-1.5 shrink-0">
-                                ${buildAdminOptionSelect(poll, pollId, optionIndex, name)}
-                                <button onclick="adminDeleteVote('${pollId}', ${optionIndex}, '${safeName}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-1.5 rounded-lg text-xs transition" title="Rimuovi voto">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
-                        ` : '';
-                        return `
-                            <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-2xl text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
-                                <span class="truncate">${escapeHtml(name)}</span>
-                                ${adminControls}
-                            </div>
-                        `;
-                    }).join('');
-                }
+            if (voters.length === 0) {
+                listContent.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">Nessun voto registrato finora.</p>`;
             } else {
-                titleEl.innerText = "Elenco Completo Votanti";
-                let html = '';
-                poll.options.forEach((optName, idx) => {
-                    const namesList = poll.votes && poll.votes[idx] ? poll.votes[idx] : [];
-                    shareLines.push(`🔹 *${optName}* (${namesList.length}):`);
-                    if (namesList.length > 0) {
-                        shareLines.push(namesList.map(n => `  • ${n}`).join('\n'));
-                    }
-                    const itemsMarkup = namesList.length > 0
-                        ? `<div class="space-y-1.5 mt-1">` + namesList.map(name => {
-                            const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                            const adminControls = isAdmin ? `
-                                <div class="flex items-center space-x-1.5 shrink-0">
-                                    ${buildAdminOptionSelect(poll, pollId, idx, name)}
-                                    <button onclick="adminDeleteVote('${pollId}', ${idx}, '${safeName}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-1.5 rounded-lg text-xs transition" title="Rimuovi voto">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                </div>
-                            ` : '';
-                            return `
-                                <div class="bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
-                                    <span class="truncate">${escapeHtml(name)}</span>
-                                    ${adminControls}
-                                </div>
-                            `;
-                        }).join('') + `</div>`
-                        : `<p class="text-xs text-slate-400 italic pl-2 mt-1">Nessun voto</p>`;
-
-                    html += `
-                        <div class="border-b border-slate-100 pb-3 mb-2">
-                            <h4 class="font-black text-xs text-indigo-900 uppercase tracking-wide flex justify-between items-center">
-                                <span>${escapeHtml(optName)}</span>
-                                <span class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full text-[10px]">${namesList.length}</span>
-                            </h4>
-                            ${itemsMarkup}
+                listContent.innerHTML = voters.map((v, i) => {
+                    const optName = (poll.options && poll.options[v.optIdx]) ? poll.options[v.optIdx] : '';
+                    const safeName = String(v.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `
+                        <div class="bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
+                            <span class="truncate"><strong>${i + 1}.</strong> ${escapeHtml(v.name)} ${optionIndex === null && optName ? `<span class="text-[10px] text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-lg ml-1">${escapeHtml(optName)}</span>` : ''}</span>
+                            ${isAdmin ? `<button type="button" onclick="removeVoterFromPoll('${pollId}', ${v.optIdx}, '${safeName}')" class="text-rose-500 hover:text-rose-700 bg-rose-50 p-1.5 rounded-lg shrink-0" title="Rimuovi voto"><i class="fa-solid fa-trash"></i></button>` : ''}
                         </div>
                     `;
-                });
-                contentEl.innerHTML = html;
+                }).join('');
             }
 
             if (missingBox) {
+                const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
                 if (roster.length > 0) {
-                    const missingList = roster.filter(student => {
-                        const studentKey = getVoterMatchKey(student);
-                        const first5 = parseNameParts(student).first5;
-                        return !allVotedKeys.has(studentKey) && !Array.from(allVotedKeys).some(k => k.startsWith(`${first5}__`));
+                    const votedKeys = new Set();
+                    Object.values(poll.votes || {}).forEach(arr => {
+                        if (Array.isArray(arr)) arr.forEach(n => votedKeys.add(getVoterMatchKey(n)));
                     });
-                    missingBox.classList.remove('hidden');
+                    const missingList = roster.filter(student => !votedKeys.has(getVoterMatchKey(student)));
                     missingBox.innerHTML = `
-                        <div class="bg-amber-50/90 border border-amber-200 p-3 rounded-2xl space-y-1">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 block"><i class="fa-solid fa-user-clock mr-1"></i> Non hanno ancora votato (${missingList.length}/${roster.length})</span>
-                            <p class="text-xs font-bold text-amber-950">${missingList.length > 0 ? escapeHtml(missingList.join(', ')) : 'Tutti hanno votato!'}</p>
+                        <div class="bg-amber-50/80 border border-amber-200/90 p-3 rounded-2xl space-y-1.5">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-900 block"><i class="fa-solid fa-user-clock mr-1"></i> Non hanno ancora votato (${missingList.length}/${roster.length})</span>
+                            <p class="text-xs font-semibold text-amber-950">${missingList.length > 0 ? escapeHtml(missingList.join(', ')) : 'Tutti gli alunni dell\'elenco hanno votato!'}</p>
                         </div>
                     `;
+                    missingBox.classList.remove('hidden');
                 } else {
-                    missingBox.classList.add('hidden');
                     missingBox.innerHTML = '';
+                    missingBox.classList.add('hidden');
                 }
             }
 
-            const waOpts = {
+            const waUrl = buildWhatsAppShareUrl({
                 emoji: '📊',
-                category: 'Risultati Sondaggio',
-                title: poll.title,
-                lines: shareLines,
+                category: 'Riepilogo Sondaggio',
+                title: `${poll.title} (${optionLabel})`,
+                lines: summaryLines,
                 hash: 'sondaggi',
-                footerLabel: 'Apri la pagina dei Sondaggi'
-            };
-            const waUrl = buildWhatsAppShareUrl(waOpts);
-            whatsappContainer.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <a href="${waUrl}" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
-                        <i class="fa-brands fa-whatsapp text-base"></i><span>Invia Risultati su WhatsApp</span>
-                    </a>
-                    ${renderCopyWhatsAppButton(waOpts, true)}
-                </div>
+                footerLabel: 'Vota sul sondaggio 3E'
+            });
+
+            waContainer.innerHTML = `
+                <a href="${waUrl}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-base"></i><span>Condividi Elenco su WhatsApp</span>
+                </a>
             `;
 
             document.getElementById('votersModal').classList.remove('hidden');
@@ -4002,14 +4056,14 @@
             document.getElementById('votersModal').classList.add('hidden');
         }
 
-        function deleteItem(section, itemId) {
+        function deleteItem(section, id) {
             if (!confirm('Vuoi davvero eliminare questo elemento?')) return;
-            const { db, ref, set } = window.fbDB;
-            if (section === 'compiti' && dbData.compiti && dbData.compiti[itemId]) {
-                archiveCompitoCopy(dbData.compiti[itemId], 'eliminato');
+            if (section === 'compiti' && dbData.compiti && dbData.compiti[id]) {
+                archiveCompitoCopy(dbData.compiti[id], 'eliminato');
             }
-            if (dbData[section]) delete dbData[section][itemId];
-            set(ref(db, `classe3e/${section}/${itemId}`), null).then(() => {
+            delete dbData[section][id];
+            const { db, ref, set } = window.fbDB;
+            set(ref(db, `classe3e/${section}/${id}`), null).then(() => {
                 renderFondoChart();
                 renderTomorrowBackpack();
                 renderDailyQuickDashboard();
@@ -4017,549 +4071,526 @@
             });
         }
 
-        function getTimeRemaining(targetDate) {
-            const total = new Date(targetDate).getTime() - new Date().getTime();
+        function getTimeRemaining(endtime) {
+            const total = Date.parse(endtime) - Date.parse(new Date());
             const seconds = Math.floor((total / 1000) % 60);
             const minutes = Math.floor((total / 1000 / 60) % 60);
             const hours = Math.floor((total / (1000 * 60 * 60)) % 24);
             const days = Math.floor(total / (1000 * 60 * 60 * 24));
-            return { total: Math.max(0, total), days: Math.max(0, days), hours: Math.max(0, hours), minutes: Math.max(0, minutes), seconds: Math.max(0, seconds) };
+            return { total, days: Math.max(0, days), hours: Math.max(0, hours), minutes: Math.max(0, minutes), seconds: Math.max(0, seconds) };
         }
 
         setInterval(() => {
-            const countdownItems = dbData.countdown ? Object.values(dbData.countdown) : [];
-            const soonest = getSoonestCountdown(countdownItems);
-            if (soonest && soonest.date) {
-                const t = getTimeRemaining(soonest.date);
+            const countdownSection = dbData.countdown ? Object.values(dbData.countdown) : [];
+            if (countdownSection.length > 0) {
+                const soonest = getSoonestCountdown(countdownSection);
                 const homeEl = document.getElementById('homeCountdownContent');
-                if (homeEl) homeEl.innerText = `${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s`;
+                if (homeEl && soonest && soonest.date) {
+                    const t = getTimeRemaining(soonest.date);
+                    homeEl.innerText = `${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s`;
+                }
             }
         }, 1000);
 
-        function renderAll() {
-            const selectedMateriaEl = document.getElementById('filterMateria');
-            const selectedMateria = selectedMateriaEl ? selectedMateriaEl.value : 'tutte';
-
-            const compitiList = document.getElementById('list-compiti');
-            const compitiArr = Object.values(dbData.compiti || {})
-                .filter(c => matchesSubjectFilter(c.materia, selectedMateria))
-                .sort((a, b) => {
-                    const aDone = !!completedCompitiLocal[a.id];
-                    const bDone = !!completedCompitiLocal[b.id];
-                    if (aDone !== bDone) return aDone ? 1 : -1;
-                    return b.createdAt - a.createdAt;
-                });
-
-            const allCompitiArr = Object.values(dbData.compiti || {});
-            const completedCountAll = allCompitiArr.filter(c => !!completedCompitiLocal[c.id]).length;
-            const todoCountAll = allCompitiArr.length - completedCountAll;
-
-            const summaryTextEl = document.getElementById('homeworkSummaryText');
-            if (summaryTextEl) {
-                summaryTextEl.innerHTML = allCompitiArr.length > 0
-                    ? `Totale compiti attivi: <strong>${allCompitiArr.length}</strong> • Da svolgere: <strong class="text-amber-300">${todoCountAll}</strong> • Svolti: <strong class="text-emerald-300">${completedCountAll}</strong>`
-                    : `Nessun compito attivo al momento. Tutto tranquillo!`;
-            }
-
-            const completedBannerEl = document.getElementById('compitiCompletedBanner');
-            if (completedBannerEl) {
-                if (allCompitiArr.length > 0 && todoCountAll === 0) {
-                    completedBannerEl.className = "bg-emerald-50 border border-emerald-200 text-emerald-900 p-4 rounded-3xl flex items-center justify-between gap-3 shadow-2xs";
-                    completedBannerEl.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <span class="w-9 h-9 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-trophy"></i></span>
-                            <div class="text-xs font-bold">Ottimo lavoro! Tutti i compiti attivi risultano completati.</div>
-                        </div>
-                        <button type="button" onclick="confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } })" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">Festeggia</button>
-                    `;
-                } else {
-                    completedBannerEl.className = "hidden";
-                    completedBannerEl.innerHTML = '';
-                }
-            }
-
-            const visibleCompitiArr = filterOnlyTodo
-                ? compitiArr.filter(c => !completedCompitiLocal[c.id])
-                : compitiArr;
-
-            if (visibleCompitiArr.length === 0) {
-                compitiList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium">${filterOnlyTodo ? 'Nessun compito da svolgere con questo filtro.' : 'Nessun compito inserito per questa materia.'}</p>`;
-            } else {
-                compitiList.innerHTML = visibleCompitiArr.map(c => renderCardHtml('compiti', c, '📚', 'Compiti')).join('');
-            }
-
-            renderHomeworkArchive();
-
-            const orarioList = document.getElementById('list-orario');
-            const orarioArr = Object.values(dbData.orario || {});
-            const dayOrderMap = { 'luned': 1, 'marted': 2, 'mercoled': 3, 'gioved': 4, 'venerd': 5, 'sabat': 6, 'domenic': 7 };
-            const getDayOrder = (titleStr) => {
-                const low = (titleStr || '').toLowerCase();
-                for (const [k, v] of Object.entries(dayOrderMap)) {
-                    if (low.includes(k)) return v;
-                }
-                return 99;
-            };
-            orarioArr.sort((a, b) => {
-                const od = getDayOrder(a.title) - getDayOrder(b.title);
-                return od !== 0 ? od : (a.createdAt || 0) - (b.createdAt || 0);
-            });
-
-            if (orarioArr.length === 0) {
-                orarioList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium col-span-full">Nessun giorno inserito.</p>`;
-            } else {
-                orarioList.innerHTML = orarioArr.map(o => {
-                    const waOpts = {
-                        emoji: '🗓️',
-                        category: 'Orario Scolastico',
-                        title: o.title,
-                        lines: o.details ? [o.details] : [],
-                        hash: 'orario',
-                        footerLabel: 'Apri l\'Orario di Classe'
-                    };
-                    const waUrl = buildWhatsAppShareUrl(waOpts);
-                    return `
-                        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between hover:shadow-md transition">
-                            <div>
-                                <div class="flex justify-between items-center pb-2.5 border-b border-slate-100">
-                                    <h3 class="font-black text-slate-900 text-base">${escapeHtml(o.title)}</h3>
-                                    <div class="flex items-center space-x-1.5">
-                                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-xl border border-emerald-100"><i class="fa-brands fa-whatsapp text-sm"></i></a>
-                                        ${renderCopyWhatsAppButton(waOpts, true)}
-                                        ${isAdmin ? getAdminButtons('orario', o.id) : ''}
-                                    </div>
-                                </div>
-                                ${renderColoredOrarioDetails(o.details)}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            renderMenuDelGiorno();
-            renderSimpleSection('mensa', 'list-mensa', '🍽️', 'Menu Mensa');
-            renderSimpleSection('libri', 'list-libri', '📘', 'Libri & Materiale');
-            renderSimpleSection('avvisi', 'list-avvisi', '📢', 'Avvisi');
-            renderSimpleSection('linkutili', 'list-linkutili', '🔗', 'Link Utili');
-            renderSimpleSection('promemoria', 'list-promemoria', '⏰', 'Promemoria');
-
-            const galleriaList = document.getElementById('list-galleria');
-            const galleriaArr = Object.values(dbData.galleria || {}).sort((a, b) => b.createdAt - a.createdAt);
-            if (galleriaArr.length === 0) {
-                galleriaList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium col-span-full">Nessuna foto o video presente.</p>`;
-            } else {
-                galleriaList.innerHTML = galleriaArr.map(g => renderCardHtml('galleria', g, '🖼️', 'Galleria', true)).join('');
-            }
-
-            const compleanniList = document.getElementById('list-compleanni');
-            const compleanniArr = Object.values(dbData.compleanni || {})
-                .sort((a, b) => {
-                    const orderA = a.sortOrder || parseBirthdayMonthDay(a.details);
-                    const orderB = b.sortOrder || parseBirthdayMonthDay(b.details);
-                    if (orderA !== orderB) return orderA.localeCompare(orderB);
-                    return (a.title || '').localeCompare(b.title || '');
-                });
-
-            const now = new Date();
-            const currentMonthPrefix = String(now.getMonth() + 1).padStart(2, '0') + '-';
-            const todayBirthdays = compleanniArr.filter(b => isBirthdayToday(b.details));
-            const todayBannerEl = document.getElementById('todayBirthdayBanner');
-            if (todayBannerEl) {
-                if (todayBirthdays.length > 0) {
-                    const namesStr = todayBirthdays.map(b => b.title).join(' & ');
-                    todayBannerEl.className = "bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white p-5 rounded-3xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border border-white/20";
-                    todayBannerEl.innerHTML = `
-                        <div class="flex items-center space-x-3.5">
-                            <span class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl shrink-0">🎂</span>
-                            <div>
-                                <span class="bg-white/20 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">Oggi è il compleanno di</span>
-                                <h3 class="font-black text-lg text-white mt-0.5">${escapeHtml(namesStr)}!</h3>
-                            </div>
-                        </div>
-                        <button onclick="confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } })" class="bg-white text-rose-600 hover:bg-rose-50 px-4 py-2.5 rounded-2xl text-xs font-black shadow-md transition whitespace-nowrap">
-                            🎉 Festeggia in Classe!
-                        </button>
-                    `;
-                    maybeShowBirthdaySplashOnOpen(todayBirthdays);
-                } else {
-                    todayBannerEl.className = "hidden";
-                    todayBannerEl.innerHTML = '';
-                }
-            }
-
-            if (compleanniArr.length === 0) {
-                compleanniList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium col-span-full">Nessun compleanno registrato.</p>`;
-            } else {
-                compleanniList.innerHTML = compleanniArr.map(c => {
-                    const mmdd = c.sortOrder || parseBirthdayMonthDay(c.details);
-                    const isThisMonth = mmdd.startsWith(currentMonthPrefix);
-                    const isToday = isBirthdayToday(c.details);
-                    const waOpts = {
-                        emoji: '🎂',
-                        category: 'Compleanni Classe 3E',
-                        title: `Buon Compleanno ${c.title}!`,
-                        lines: c.details ? [`📅 *Data:* ${c.details}`, '🎉 Tanti auguri da tutta la Classe 3E!'] : ['🎉 Tanti auguri da tutta la Classe 3E!'],
-                        hash: 'compleanni',
-                        footerLabel: 'Apri Compleanni 3E'
-                    };
-                    const waUrl = buildWhatsAppShareUrl(waOpts);
-                    const highlightClass = isToday
-                        ? 'bg-gradient-to-br from-pink-50 to-amber-50 border-pink-400 ring-2 ring-pink-300/70'
-                        : (isThisMonth
-                            ? 'bg-pink-50/60 border-pink-200'
-                            : 'bg-white border-slate-200/80');
-
-                    return `
-                        <div class="${highlightClass} p-4 rounded-3xl shadow-sm flex justify-between items-start gap-2 border hover:shadow-md transition">
-                            <div class="space-y-1 flex-1 min-w-0">
-                                <div class="flex items-center flex-wrap gap-1.5">
-                                    ${isToday ? `<span class="bg-pink-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">🎂 Oggi!</span>` : ''}
-                                    ${(!isToday && isThisMonth) ? `<span class="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">🎈 Questo mese</span>` : ''}
-                                </div>
-                                <h3 class="font-black text-slate-900 text-base">${escapeHtml(c.title)}</h3>
-                                <p class="text-xs text-slate-600 font-semibold">${escapeHtml(c.details || '')}</p>
-                                ${renderDirectPhotoCardHtml(c.photoData, true, c.createdAt)}
-                            </div>
-                            <div class="flex items-center space-x-1.5 shrink-0">
-                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl border border-emerald-100" title="Invia auguri su WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></a>
-                                ${renderCopyWhatsAppButton(waOpts, true)}
-                                ${isAdmin ? getAdminButtons('compleanni', c.id) : ''}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const fondoList = document.getElementById('list-fondo');
-            const fondoArr = Object.values(dbData.fondo || {}).sort((a, b) => b.createdAt - a.createdAt);
-            if (fondoArr.length === 0) {
-                fondoList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium">Nessun movimento registrato.</p>`;
-            } else {
-                fondoList.innerHTML = fondoArr.map(f => renderCardHtml('fondo', f, '💰', 'Fondo Cassa')).join('');
-            }
-            renderFondoQuotas();
-
-            const countdownList = document.getElementById('list-countdown');
-            const homeCountdownBox = document.getElementById('homeCountdownBox');
-            const countdownArr = Object.values(dbData.countdown || {});
-            const soonestCountdown = getSoonestCountdown(countdownArr);
-
-            if (countdownArr.length === 0) {
-                countdownList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium col-span-full">Nessun countdown attivo.</p>`;
-                if (homeCountdownBox) homeCountdownBox.innerHTML = '';
-            } else {
-                countdownList.innerHTML = countdownArr.map(cd => buildCountdownCardMarkup(cd, false)).join('');
-
-                if (homeCountdownBox && soonestCountdown) {
-                    homeCountdownBox.innerHTML = buildCountdownCardMarkup(soonestCountdown, true);
-                }
-            }
-
-            const sondaggiList = document.getElementById('list-sondaggi');
-            const sondaggiArr = Object.values(dbData.sondaggi || {}).sort((a, b) => b.createdAt - a.createdAt);
-            if (sondaggiArr.length === 0) {
-                sondaggiList.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium">Nessun sondaggio attivo.</p>`;
-            } else {
-                sondaggiList.innerHTML = sondaggiArr.map(poll => {
-                    let totalVotes = 0;
-                    const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
-                    const isClosed = Boolean(poll.closed);
-
-                    if (poll.votes) {
-                        for (let idx in poll.votes) {
-                            totalVotes += (poll.votes[idx] ? poll.votes[idx].length : 0);
-                        }
-                    }
-
-                    const activeName = activeVoterSession[poll.id];
-                    let userStatusHtml = '';
-
-                    if (isClosed) {
-                        userStatusHtml = `
-                            <div class="bg-slate-100 border border-slate-300 p-3.5 rounded-2xl flex items-center space-x-2 text-xs text-slate-700 mb-4 font-bold">
-                                <i class="fa-solid fa-lock text-slate-600"></i>
-                                <span>Sondaggio chiuso dall'amministratore. Risultati definitivi visibili.</span>
-                            </div>
-                        `;
-                    } else if (!activeName) {
-                        userStatusHtml = `
-                            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 mb-4 space-y-2">
-                                <label class="block text-xs font-bold text-slate-700">Inserisci il nome del bambino (in caso di omonimi aggiungi sempre anche il cognome o l'iniziale):</label>
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <input type="text" id="voterInput_${poll.id}" list="classRosterDatalist" placeholder="Es. Giulia o Giulia R." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
-                                    <button onclick="validateVoter('${poll.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm">Conferma</button>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        const voterKey = getVoterMatchKey(activeName);
-                        let userVotedIndex = -1;
-                        if (poll.votes) {
-                            for (const [idxStr, vList] of Object.entries(poll.votes)) {
-                                if (Array.isArray(vList) && vList.some(n => getVoterMatchKey(n) === voterKey)) {
-                                    userVotedIndex = parseInt(idxStr, 10);
-                                    break;
-                                }
-                            }
-                        }
-                        const votedOptionLabel = userVotedIndex >= 0 && poll.options && poll.options[userVotedIndex]
-                            ? ` (Voto attuale: <strong>${escapeHtml(poll.options[userVotedIndex])}</strong>)`
-                            : '';
-
-                        userStatusHtml = `
-                            <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-xs text-emerald-800 mb-4">
-                                <span><i class="fa-solid fa-user-check mr-1.5 font-bold"></i> Stai votando come: <strong>${escapeHtml(activeName)}</strong>${votedOptionLabel}</span>
-                                <button onclick="resetVoter('${poll.id}')" class="text-indigo-600 hover:text-indigo-800 font-bold underline text-[11px]">Cambia nome</button>
-                            </div>
-                        `;
-                    }
-
-                    const optionsHtml = poll.options ? poll.options.map((opt, idx) => {
-                        const votersList = (poll.votes && poll.votes[idx]) ? poll.votes[idx] : [];
-                        const count = votersList.length;
-                        const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-
-                        const isUserChoice = activeName && votersList.some(n => getVoterMatchKey(n) === getVoterMatchKey(activeName));
-                        const buttonClass = isUserChoice
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-100'
-                            : (isClosed || !activeName
-                                ? 'bg-slate-50 text-slate-600 border-slate-200/80'
-                                : 'bg-slate-50 hover:bg-indigo-50/70 text-slate-800 border-slate-200/80 hover:border-indigo-200');
-
-                        const actionAttr = (!isClosed && activeName)
-                            ? `onclick="votePoll('${poll.id}', ${idx})"`
-                            : '';
-                        const cursorClass = (!isClosed && activeName) ? 'cursor-pointer' : 'cursor-default';
-
-                        return `
-                            <div class="mb-2.5">
-                                <div class="flex items-center space-x-2">
-                                    <button type="button" ${actionAttr} class="flex-1 p-3.5 rounded-2xl border ${buttonClass} ${cursorClass} transition flex flex-col space-y-2 text-left">
-                                        <div class="flex justify-between items-center w-full text-xs font-bold">
-                                            <span class="flex items-center space-x-2">
-                                                ${isUserChoice ? '<i class="fa-solid fa-circle-check text-white"></i>' : ''}
-                                                <span>${escapeHtml(opt)}</span>
-                                            </span>
-                                            <span class="font-black text-sm ${isUserChoice ? 'text-white' : 'text-indigo-600'}">${count} voti (${percentage}%)</span>
-                                        </div>
-                                        <div class="w-full ${isUserChoice ? 'bg-white/25' : 'bg-slate-200'} h-2 rounded-full overflow-hidden">
-                                            <div class="${isUserChoice ? 'bg-white' : 'bg-indigo-600'} h-2 rounded-full transition-all duration-300" style="width: ${percentage}%"></div>
-                                        </div>
-                                    </button>
-                                    <button type="button" onclick="showVotersModal('${poll.id}', ${idx})" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 p-3.5 rounded-2xl transition shadow-2xs shrink-0 border border-indigo-100" title="Vedi chi ha votato questa opzione">
-                                        <i class="fa-solid fa-users text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('') : '';
-
-                    const waOpts = {
-                        emoji: '📊',
-                        category: 'Sondaggio Attivo',
-                        title: poll.title,
-                        lines: [
-                            isClosed ? '🔒 *Stato:* Chiuso' : '🟢 *Stato:* Aperto al voto',
-                            `🗳️ *Voti totali:* ${totalVotes}`,
-                            ...(poll.options || []).map((opt, idx) => {
-                                const c = (poll.votes && poll.votes[idx]) ? poll.votes[idx].length : 0;
-                                const pct = totalVotes > 0 ? Math.round((c / totalVotes) * 100) : 0;
-                                return `• ${opt}: *${c}* (${pct}%)`;
-                            })
-                        ],
-                        hash: 'sondaggi',
-                        footerLabel: 'Partecipa al sondaggio'
-                    };
-                    const waUrl = buildWhatsAppShareUrl(waOpts);
-                    const rosterBadge = roster.length > 0 ? `<span class="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-xl text-[10px] font-black">${totalVotes}/${roster.length} alunni</span>` : '';
-
-                    return `
-                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
-                            <div class="flex justify-between items-start gap-2">
-                                <div class="space-y-1">
-                                    <div class="flex items-center flex-wrap gap-1.5">
-                                        ${isClosed
-                                            ? '<span class="bg-slate-200 text-slate-800 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-lock mr-1"></i> Chiuso</span>'
-                                            : '<span style="background-color: var(--month-accent-soft); color: var(--month-accent-text);" class="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">Sondaggio</span>'}
-                                        ${rosterBadge}
-                                    </div>
-                                    <h3 class="font-black text-slate-900 text-base mt-1">${escapeHtml(poll.title)}</h3>
-                                </div>
-                                <div class="flex items-center space-x-1.5 shrink-0">
-                                    <button type="button" onclick="showVotersModal('${poll.id}', null)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-2 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 border border-indigo-100" title="Vedi elenco completo votanti">
-                                        <i class="fa-solid fa-list-check text-xs"></i><span class="hidden sm:inline">Votanti</span>
-                                    </button>
-                                    ${isAdmin ? `<button type="button" onclick="togglePollClosed('${poll.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-2xl text-xs transition border border-slate-200" title="${isClosed ? 'Riapri sondaggio' : 'Chiudi sondaggio'}"><i class="fa-solid ${isClosed ? 'fa-lock' : 'fa-lock-open'} text-sm"></i></button>` : ''}
-                                    <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl border border-emerald-100" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
-                                    ${renderCopyWhatsAppButton(waOpts, true)}
-                                    ${isAdmin ? getAdminButtons('sondaggi', poll.id) : ''}
-                                </div>
-                            </div>
-
-                            ${userStatusHtml}
-                            <div class="space-y-1">${optionsHtml}</div>
-                            ${renderDirectPhotoCardHtml(poll.photoData, true, poll.createdAt)}
-                            <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-[11px] font-bold text-slate-500">
-                                <span>Totale voti espressi: <strong>${totalVotes}</strong></span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            renderRsvpPollsSection();
-            renderTomorrowBackpack();
-            renderDailyQuickDashboard();
-            renderHomeHomeworkAlerts();
-            updateSectionBadges();
-            updateAdminPhotosQuotaIndicator();
-        }
-
         function updateSectionBadges() {
-            const compitiArr = Object.values(dbData.compiti || {});
-            const todoCompiti = compitiArr.filter(c => !completedCompitiLocal[c.id]).length;
+            const compitiTodoCount = Object.values(dbData.compiti || {}).filter(c => !completedCompitiLocal[c.id]).length;
+            const scadutiCount = Object.keys(dbData.compitiScaduti || {}).length;
+            const sondaggiCount = Object.keys(dbData.sondaggi || {}).length + Object.keys(dbData.sondaggiAdesioni || {}).length;
             const avvisiCount = Object.keys(dbData.avvisi || {}).length;
-            const sondaggiCount = Object.values(dbData.sondaggi || {}).filter(p => !p.closed).length + Object.values(dbData.sondaggiAdesioni || {}).filter(p => !p.closed).length;
             const promemoriaCount = Object.keys(dbData.promemoria || {}).length;
 
             const setBadge = (id, count) => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 if (count > 0) {
-                    el.textContent = count;
+                    el.innerText = count;
                     el.classList.remove('hidden');
                 } else {
-                    el.textContent = '';
+                    el.innerText = '';
                     el.classList.add('hidden');
                 }
             };
 
-            setBadge('badge-compiti', todoCompiti);
-            setBadge('badge-avvisi', avvisiCount);
+            setBadge('badge-compiti', compitiTodoCount);
+            setBadge('badge-scaduti', scadutiCount);
             setBadge('badge-sondaggi', sondaggiCount);
+            setBadge('badge-avvisi', avvisiCount);
             setBadge('badge-promemoria', promemoriaCount);
-            setBadge('badge-home', todoCompiti + avvisiCount);
+            setBadge('badge-home', compitiTodoCount + avvisiCount);
         }
 
-        function renderSimpleSection(section, elementId, emoji, categoryLabel) {
-            const list = document.getElementById(elementId);
-            const arr = Object.values(dbData[section] || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            if (arr.length === 0) {
-                list.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium">Nessun elemento presente.</p>`;
-            } else {
-                list.innerHTML = arr.map(item => renderCardHtml(section, item, emoji, categoryLabel)).join('');
+        function renderAll() {
+            checkAndCleanExpiredCompiti();
+            pruneExpiredPhotosInDbData();
+            syncClassRosterDatalist();
+            updateSectionBadges();
+            renderHomeCountdown();
+            renderTomorrowBackpack();
+            renderDailyQuickDashboard();
+            renderHomeHomeworkAlerts();
+            renderCompiti();
+            renderExpiredCompitiSection();
+            renderHomeworkArchive();
+            renderOrario();
+            renderMenuDelGiorno();
+            renderSection('mensa', 'list-mensa', '🍽️', 'Menu Mensa');
+            renderSection('libri', 'list-libri', '📚', 'Libri & Materiale');
+            renderCountdown();
+            renderSondaggi();
+            renderRsvpPollsSection();
+            renderFondoQuotas();
+            renderSection('fondo', 'list-fondo', '💰', 'Fondo Cassa');
+            renderSection('avvisi', 'list-avvisi', '📢', 'Avviso Importante');
+            renderGalleria();
+            renderSection('linkutili', 'list-linkutili', '🔗', 'Link Utile');
+            renderCompleanni();
+            renderSection('promemoria', 'list-promemoria', '⏰', 'Promemoria');
+            if (isAdmin) updateAdminPhotosQuotaIndicator();
+        }
+
+        function renderHomeCountdown() {
+            const box = document.getElementById('homeCountdownBox');
+            if (!box) return;
+            const countdownArr = dbData.countdown ? Object.values(dbData.countdown) : [];
+            if (countdownArr.length > 0) {
+                const soonest = getSoonestCountdown(countdownArr);
+                box.innerHTML = buildCountdownCardMarkup(soonest, true);
+            } else { box.innerHTML = ''; }
+        }
+
+        function renderCompiti() {
+            const container = document.getElementById('list-compiti');
+            const filterMat = document.getElementById('filterMateria').value;
+            const summaryEl = document.getElementById('homeworkSummaryText');
+            const bannerEl = document.getElementById('compitiCompletedBanner');
+            let allItems = dbData.compiti ? Object.values(dbData.compiti) : [];
+
+            const totalActive = allItems.length;
+            const completedCount = allItems.filter(i => completedCompitiLocal[i.id]).length;
+            const remainingCount = totalActive - completedCount;
+
+            if (summaryEl) {
+                summaryEl.innerText = totalActive > 0
+                    ? `${completedCount} completati su ${totalActive} attivi • ${remainingCount} ancora da fare`
+                    : "Nessun compito attivo al momento!";
             }
-        }
 
-        function renderCardHtml(section, item, emoji, categoryLabel, isGallery = false) {
-            const waLines = [];
-            if (item.materia) waLines.push(`📖 *Materia:* ${item.materia}`);
-            if (item.date) waLines.push(`🗓️ *Scadenza:* ${new Date(item.date).toLocaleString('it-IT')}`);
-            if (item.details) waLines.push(item.details);
-
-            const waOpts = {
-                emoji,
-                category: categoryLabel,
-                title: item.title,
-                lines: waLines,
-                fileUrl: item.fileUrl || '',
-                hash: section,
-                footerLabel: `Apri ${categoryLabel}`
-            };
-            const waUrl = buildWhatsAppShareUrl(waOpts);
-
-            const parsedUrls = item.fileUrl
-                ? String(item.fileUrl).split(/[\s,]+/).map(u => u.trim()).filter(u => u.startsWith('http'))
-                : [];
-
-            const fileLinkHtml = parsedUrls.length > 0
-                ? `<div class="flex flex-wrap gap-2 pt-1.5">` + parsedUrls.map((url, idx) => {
-                    const meta = classifyLinkMeta(url, idx);
-                    return `
-                        <a href="${escapeHtml(url)}" target="_blank" class="inline-flex items-center space-x-1.5 bg-indigo-50/90 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold px-3.5 py-2 rounded-2xl transition shadow-2xs">
-                            <i class="fa-solid ${meta.icon}"></i><span>${meta.label}</span>
-                        </a>
-                    `;
-                }).join('') + `</div>`
-                : '';
-
-            const photoHtml = renderDirectPhotoCardHtml(item.photoData, false, item.createdAt);
-
-            let dateBadge = item.date
-                ? `<span class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full font-bold flex items-center space-x-1.5"><i class="fa-regular fa-clock"></i><span>${new Date(item.date).toLocaleString('it-IT')}</span></span>`
-                : '';
-            const urgencyBadge = section === 'compiti' ? getDeadlineUrgencyBadge(item.date) : '';
-
-            const subjStyle = section === 'compiti' ? getSubjectStyle(item.materia) : null;
-            const materiaBadge = item.materia
-                ? `<span class="${subjStyle.badge} border text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5"><i class="fa-solid ${subjStyle.icon}"></i>${escapeHtml(item.materia)}</span>`
-                : '';
-
-            let doneButtonHtml = '';
-            let doneBadgeHtml = '';
-            let completedCardClass = 'bg-white border-slate-200/80';
-            let completedTitleClass = 'text-slate-900';
-
-            if (section === 'compiti') {
-                const isDone = !!completedCompitiLocal[item.id];
-                if (isDone) {
-                    completedCardClass = 'bg-emerald-50/60 border-emerald-200/90 opacity-85';
-                    completedTitleClass = 'line-through text-slate-500';
-                    doneBadgeHtml = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">✓ Svolto</span>`;
+            if (bannerEl) {
+                if (totalActive > 0 && remainingCount === 0) {
+                    bannerEl.className = "bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 py-3.5 rounded-3xl shadow-md flex items-center justify-between gap-3";
+                    bannerEl.innerHTML = `<div class="flex items-center gap-2.5 text-xs sm:text-sm font-black"><i class="fa-solid fa-party-horn text-lg"></i><span>Tutti i compiti attivi sono stati completati! Ottimo lavoro!</span></div><span class="bg-white/20 px-3 py-1 rounded-full text-[11px] font-black">${completedCount}/${totalActive}</span>`;
+                } else {
+                    bannerEl.className = "hidden";
+                    bannerEl.innerHTML = '';
                 }
-                doneButtonHtml = `
-                    <button type="button" onclick="toggleCompitoDoneLocal('${item.id}')" class="${isDone ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300' : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border-slate-200'} px-3 py-2 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 border shadow-2xs" title="${isDone ? 'Segna come da fare' : 'Segna come svolto'}">
-                        <i class="fa-regular ${isDone ? 'fa-square-check text-emerald-600' : 'fa-square'} text-sm"></i>
-                        <span>${isDone ? 'Svolto' : 'Da fare'}</span>
-                    </button>
-                `;
             }
 
-            const leftBorderClass = subjStyle ? subjStyle.border : '';
-            const calendarBtnHtml = (section === 'compiti' || section === 'promemoria' || section === 'countdown') && item.date
-                ? renderCalendarButton(item.title, item.details, item.date, true)
-                : '';
+            if (filterMat !== 'tutte') {
+                allItems = allItems.filter(i => matchesSubjectFilter(i.materia, filterMat));
+            }
+            if (filterOnlyTodo) {
+                allItems = allItems.filter(i => !completedCompitiLocal[i.id]);
+            }
 
-            return `
-                <div class="${completedCardClass} ${leftBorderClass} p-5 rounded-3xl shadow-sm border space-y-3 hover:shadow-md transition">
-                    <div class="flex justify-between items-start gap-2">
+            allItems.sort((a, b) => {
+                const aDone = completedCompitiLocal[a.id] ? 1 : 0;
+                const bDone = completedCompitiLocal[b.id] ? 1 : 0;
+                if (aDone !== bDone) return aDone - bDone;
+                return getCompitoExpirationMs(a) - getCompitoExpirationMs(b);
+            });
+
+            if (allItems.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun compito trovato con questo filtro.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = allItems.map(item => {
+                const st = getSubjectStyle(item.materia);
+                const isDone = !!completedCompitiLocal[item.id];
+                const urgencyBadge = isDone ? '' : getDeadlineUrgencyBadge(item);
+                const assignedLabel = item.date
+                    ? new Date(item.date).toLocaleString('it-IT')
+                    : new Date(item.createdAt || Date.now()).toLocaleString('it-IT');
+                const expLabel = formatCompitoExpirationLabel(item);
+                const waOpts = {
+                    emoji: '📚',
+                    category: `Compito • ${item.materia || 'Generale'}`,
+                    title: item.title,
+                    lines: [
+                        `📅 *Assegnato il:* ${assignedLabel}`,
+                        expLabel ? `⌛ *Scade (+7g):* ${expLabel}` : '',
+                        item.details ? `📝 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: 'compiti',
+                    footerLabel: 'Apri il Diario Compiti'
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+
+                return `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border ${isDone ? 'border-emerald-200/90 opacity-85' : 'border-slate-200/80 hover:border-indigo-200'} ${st.border} flex justify-between items-start gap-4 transition">
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="${st.badge} border text-[11px] font-black px-3 py-0.5 rounded-full inline-flex items-center gap-1.5"><i class="fa-solid ${st.icon}"></i>${escapeHtml(item.materia || 'Compito')}</span>
+                                ${urgencyBadge}
+                                ${isDone ? '<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2.5 py-0.5 rounded-full">✓ Svolto</span>' : ''}
+                                <span class="text-xs text-slate-400 font-semibold"><i class="fa-regular fa-calendar mr-1"></i>Assegnato: ${escapeHtml(assignedLabel)}</span>
+                                ${expLabel ? `<span class="text-xs text-indigo-700 font-bold"><i class="fa-solid fa-hourglass-half mr-1"></i>Scade: ${escapeHtml(expLabel)}</span>` : ''}
+                            </div>
+                            <h3 class="font-black text-slate-900 text-base ${isDone ? 'line-through text-slate-500' : ''}">${escapeHtml(item.title)}</h3>
+                            ${item.details ? `<p class="text-xs text-slate-600 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
+                            ${renderDirectPhotoCardHtml(item.photoData, false, item.createdAt)}
+                            ${renderLinkBadges(item.fileUrl)}
+                        </div>
+                        <div class="flex flex-col items-end space-y-2 shrink-0">
+                            <button type="button" onclick="toggleCompitoDoneLocal('${item.id}')" class="px-3 py-2 rounded-2xl text-xs font-bold border transition flex items-center gap-1.5 ${isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border-slate-200'}" title="${isDone ? 'Segna come da fare' : 'Segna come svolto'}">
+                                <i class="fa-regular ${isDone ? 'fa-square-check text-emerald-600' : 'fa-square'}"></i>
+                                <span>${isDone ? 'Svolto' : 'Da fare'}</span>
+                            </button>
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                            ${renderCopyWhatsAppButton(waOpts)}
+                            ${renderCalendarButton(item.title, item.details, item.date)}
+                            ${isAdmin ? getAdminButtons('compiti', item.id) : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOrario() {
+            const container = document.getElementById('list-orario');
+            const items = dbData.orario ? Object.values(dbData.orario) : [];
+            const dayOrder = { 'lunedì': 1, 'lunedi': 1, 'martedì': 2, 'martedi': 2, 'mercoledì': 3, 'mercoledi': 3, 'giovedì': 4, 'giovedi': 4, 'venerdì': 5, 'venerdi': 5, 'sabato': 6 };
+            items.sort((a, b) => {
+                const ka = Object.keys(dayOrder).find(k => (a.title || '').toLowerCase().includes(k));
+                const kb = Object.keys(dayOrder).find(k => (b.title || '').toLowerCase().includes(k));
+                return (ka ? dayOrder[ka] : 99) - (kb ? dayOrder[kb] : 99);
+            });
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun orario inserito.</p></div>`;
+                return;
+            }
+            container.innerHTML = items.map(item => {
+                const waOpts = {
+                    emoji: '🗓️',
+                    category: 'Orario Scolastico',
+                    title: item.title,
+                    lines: item.details ? item.details.split('\n').map(l => `• ${l}`) : [],
+                    hash: 'orario',
+                    footerLabel: 'Apri l\'Orario 3E'
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+                return `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 hover:border-blue-200 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-xl transition border border-emerald-100" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                                    ${renderCopyWhatsAppButton(waOpts, true)}
+                                </div>
+                            </div>
+                            ${renderColoredOrarioDetails(item.details)}
+                        </div>
+                        ${isAdmin ? `<div class="pt-4 mt-4 border-t border-slate-100 flex justify-end space-x-2">${getAdminButtons('orario', item.id)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCountdown() {
+            const container = document.getElementById('list-countdown');
+            const items = dbData.countdown ? Object.values(dbData.countdown) : [];
+            if (items.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun evento in conto alla rovescia.</p></div>`;
+                return;
+            }
+            container.innerHTML = items.map(item => buildCountdownCardMarkup(item, false)).join('');
+        }
+
+        function renderSondaggi() {
+            const container = document.getElementById('list-sondaggi');
+            const polls = dbData.sondaggi ? Object.values(dbData.sondaggi) : [];
+            if (polls.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun sondaggio attivo al momento.</p></div>`;
+                return;
+            }
+            const roster = Array.isArray(dbData.classRoster) ? dbData.classRoster : [];
+
+            container.innerHTML = polls.map(poll => {
+                const isClosed = Boolean(poll.closed);
+                const voterName = activeVoterSession[poll.id];
+                const isVoterValid = Boolean(voterName && validateVoterNameInput(voterName, roster, poll.id).ok);
+                let totalVotes = 0;
+                const votesObj = poll.votes || {};
+                for (let idx in votesObj) { if (Array.isArray(votesObj[idx])) totalVotes += votesObj[idx].length; }
+
+                const waOpts = {
+                    emoji: '📊',
+                    category: 'Sondaggio 3E',
+                    title: poll.title,
+                    lines: [
+                        `🗳️ *Voti totali:* ${totalVotes}`,
+                        ...(poll.options || []).map((optText, idx) => {
+                            const count = (votesObj[idx] && Array.isArray(votesObj[idx])) ? votesObj[idx].length : 0;
+                            return `• ${optText}: *${count}* voti`;
+                        })
+                    ],
+                    hash: 'sondaggi',
+                    footerLabel: 'Partecipa al sondaggio'
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+
+                const optionsHtml = (poll.options || []).map((optText, idx) => {
+                    const vList = (votesObj[idx] && Array.isArray(votesObj[idx])) ? votesObj[idx] : [];
+                    const count = vList.length;
+                    const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                    const hasVotedThis = isVoterValid && vList.some(v => getVoterMatchKey(v) === getVoterMatchKey(voterName));
+
+                    return `
+                        <div class="relative overflow-hidden bg-slate-50 border ${hasVotedThis ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200'} rounded-2xl p-3.5 transition">
+                            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center space-x-2.5 flex-1">
+                                    <button onclick="votePoll('${poll.id}', ${idx})" ${(!isVoterValid || isClosed) ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${isClosed ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : (isVoterValid ? (hasVotedThis ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white hover:bg-indigo-600 hover:text-white text-slate-800 border border-slate-200 shadow-2xs cursor-pointer') : 'bg-slate-100 text-slate-400 cursor-not-allowed')}">
+                                        ${hasVotedThis ? '✓ Votato' : 'Vota'}
+                                    </button>
+                                    <span class="text-xs sm:text-sm font-black text-slate-800">${escapeHtml(optText)}</span>
+                                </div>
+                                <div class="flex items-center space-x-2 text-xs font-bold self-end sm:self-center">
+                                    <span class="text-slate-600 font-black">${count} voti (${pct}%)</span>
+                                    <button onclick="showVotersModal('${poll.id}', ${idx})" class="bg-white hover:bg-slate-100 text-indigo-600 px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold transition flex items-center space-x-1 shadow-2xs" title="Vedi chi ha votato">
+                                        <i class="fa-solid fa-users text-[10px]"></i><span>Votanti</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="absolute inset-y-0 left-0 bg-indigo-500/10 pointer-events-none transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-wider ${isClosed ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-violet-700 bg-violet-50 border-violet-100'} border px-3 py-1 rounded-full">${isClosed ? 'Sondaggio Chiuso' : 'Sondaggio'}</span>
+                                <h3 class="font-black text-slate-900 text-base mt-1.5">${escapeHtml(poll.title)}</h3>
+                            </div>
+                            <div class="flex items-center space-x-1.5 shrink-0">
+                                <button onclick="showVotersModal('${poll.id}', null)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1" title="Vedi riepilogo votanti">
+                                    <i class="fa-solid fa-list-ul"></i><span class="hidden sm:inline">Riepilogo</span>
+                                </button>
+                                ${isAdmin ? `<button onclick="togglePollClosed('${poll.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs transition" title="${isClosed ? 'Riapri sondaggio' : 'Chiudi sondaggio'}"><i class="fa-solid ${isClosed ? 'fa-lock' : 'fa-lock-open'}"></i></button>` : ''}
+                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                                ${renderCopyWhatsAppButton(waOpts, true)}
+                                ${isAdmin ? getAdminButtons('sondaggi', poll.id) : ''}
+                            </div>
+                        </div>
+
+                        ${renderDirectPhotoCardHtml(poll.photoData, true, poll.createdAt)}
+
+                        ${isClosed ? `<div class="bg-rose-50 text-rose-800 border border-rose-200 p-3 rounded-2xl text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-lock"></i><span>Sondaggio chiuso dall'amministratore.</span></div>` : (isVoterValid ? `
+                            <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl flex items-center justify-between text-xs font-bold text-emerald-800">
+                                <span><i class="fa-solid fa-user-check mr-1.5"></i> Voto attivo per: <strong class="text-slate-900">${escapeHtml(voterName)}</strong></span>
+                                <button onclick="resetVoter('${poll.id}')" class="text-[11px] bg-white hover:bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-xl border border-emerald-200 font-bold">Cambia nome</button>
+                            </div>
+                        ` : `
+                            <div class="bg-amber-50/90 border border-amber-200 p-3.5 rounded-2xl space-y-2">
+                                <label class="block text-xs font-black text-amber-950">Inserisci il nome del bambino per sbloccare il voto (in caso di omonimi aggiungi anche il cognome o l'iniziale):</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="voterInput_${poll.id}" list="classRosterDatalist" value="${voterName ? escapeHtml(voterName) : ''}" placeholder="Es. Giulia o Giulia R." class="flex-1 bg-white border border-amber-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <button onclick="validateVoter('${poll.id}')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs">Conferma</button>
+                                </div>
+                            </div>
+                        `)}
+
+                        <div class="space-y-2.5">${optionsHtml}</div>
+                        <div class="text-right text-[11px] font-bold text-slate-400">Voti totali registrati: <strong class="text-slate-600">${totalVotes}</strong></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderGalleria() {
+            const container = document.getElementById('list-galleria');
+            const items = dbData.galleria ? Object.values(dbData.galleria) : [];
+            if (items.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessuna foto o video presente in galleria.</p></div>`;
+                return;
+            }
+            container.innerHTML = items.map(item => {
+                const waOpts = {
+                    emoji: '📸',
+                    category: 'Galleria Foto & Video',
+                    title: item.title,
+                    lines: item.details ? [item.details] : [],
+                    fileUrl: item.fileUrl,
+                    hash: 'galleria',
+                    footerLabel: 'Guarda nella Galleria'
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+                return `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 hover:border-rose-200 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-xl transition border border-emerald-100" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                                    ${renderCopyWhatsAppButton(waOpts, true)}
+                                </div>
+                            </div>
+                            ${item.details ? `<p class="text-xs text-slate-600 mt-1.5 font-medium">${escapeHtml(item.details)}</p>` : ''}
+                            ${renderDirectPhotoCardHtml(item.photoData, false, item.createdAt)}
+                            ${renderLinkBadges(item.fileUrl)}
+                        </div>
+                        ${isAdmin ? `<div class="pt-4 mt-4 border-t border-slate-100 flex justify-end space-x-2">${getAdminButtons('galleria', item.id)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCompleanni() {
+            const container = document.getElementById('list-compleanni');
+            const banner = document.getElementById('todayBirthdayBanner');
+            const items = dbData.compleanni ? Object.values(dbData.compleanni) : [];
+            const currentMonth = new Date().getMonth();
+
+            const todayItems = items.filter(b => isBirthdayToday(b.details));
+            maybeShowBirthdaySplashOnOpen(todayItems);
+
+            if (banner) {
+                if (todayItems.length > 0) {
+                    banner.className = "bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 text-white p-4 rounded-3xl shadow-lg flex items-center justify-between gap-3";
+                    const names = todayItems.map(b => b.title).join(', ');
+                    banner.innerHTML = `<div class="flex items-center gap-2.5 text-xs sm:text-sm font-black"><i class="fa-solid fa-cake-candles text-lg"></i><span>🎂 Oggi compie gli anni: ${escapeHtml(names)}! Tanti auguri!</span></div><span class="bg-white/20 px-3 py-1 rounded-full text-[11px] font-black">OGGI</span>`;
+                } else {
+                    banner.className = "hidden";
+                    banner.innerHTML = '';
+                }
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun compleanno registrato.</p></div>`;
+                return;
+            }
+
+            items.sort((a, b) => {
+                const aOrder = a.sortOrder || parseBirthdayMonthDay(a.details);
+                const bOrder = b.sortOrder || parseBirthdayMonthDay(b.details);
+                if (aOrder !== bOrder) return aOrder.localeCompare(bOrder);
+                return (a.title || '').localeCompare(b.title || '', 'it');
+            });
+
+            container.innerHTML = items.map(item => {
+                const mmdd = item.sortOrder || parseBirthdayMonthDay(item.details);
+                const isToday = isBirthdayToday(item.details);
+                const bMonth = mmdd !== '99-99' ? (parseInt(mmdd.split('-')[0], 10) - 1) : -1;
+                const isThisMonth = !isToday && bMonth === currentMonth;
+
+                const waOpts = {
+                    emoji: '🎂',
+                    category: 'Compleanno Classe 3E',
+                    title: `Tanti auguri a ${item.title}!`,
+                    lines: item.details ? [`🎈 *Data:* ${item.details}`] : [],
+                    hash: 'compleanni',
+                    footerLabel: 'Apri la Bacheca Compleanni'
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+
+                const cardClass = isToday
+                    ? 'bg-gradient-to-br from-pink-50 to-amber-50 border-pink-400 ring-2 ring-pink-300/60'
+                    : (isThisMonth
+                        ? 'bg-pink-50/50 border-pink-200'
+                        : 'bg-white border-slate-200/80 hover:border-pink-200');
+
+                return `
+                    <div class="${cardClass} p-5 rounded-3xl shadow-sm border flex justify-between items-start gap-3 transition">
                         <div class="space-y-1 flex-1 min-w-0">
                             <div class="flex items-center flex-wrap gap-1.5">
-                                ${materiaBadge}
-                                ${doneBadgeHtml}
-                                ${urgencyBadge}
-                                ${dateBadge}
+                                <span class="text-sm">🎂</span>
+                                <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                                ${isToday ? '<span class="bg-pink-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">🎉 Oggi!</span>' : ''}
+                                ${isThisMonth ? '<span class="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-black px-2.5 py-0.5 rounded-full">Questo mese</span>' : ''}
                             </div>
-                            <h3 class="font-black ${completedTitleClass} text-base pt-0.5">${escapeHtml(item.title)}</h3>
+                            ${item.details ? `<p class="text-xs text-slate-700 font-bold"><i class="fa-solid fa-calendar-day mr-1 text-pink-500"></i>${escapeHtml(item.details)}</p>` : ''}
+                            ${renderDirectPhotoCardHtml(item.photoData, true, item.createdAt)}
+                            ${renderLinkBadges(item.fileUrl)}
                         </div>
                         <div class="flex items-center space-x-1.5 shrink-0">
-                            ${doneButtonHtml}
-                            ${calendarBtnHtml}
-                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl border border-emerald-100" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100" title="Invia auguri su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
                             ${renderCopyWhatsAppButton(waOpts, true)}
+                            ${isAdmin ? getAdminButtons('compleanni', item.id) : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSection(section, listId, emoji, defaultLabel) {
+            const container = document.getElementById(listId);
+            const items = dbData[section] ? Object.values(dbData[section]) : [];
+            items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 text-center"><p class="text-slate-400 text-sm font-medium">Nessun elemento presente in questa sezione.</p></div>`;
+                return;
+            }
+            container.innerHTML = items.map(item => {
+                const waOpts = {
+                    emoji: emoji,
+                    category: defaultLabel,
+                    title: item.title,
+                    lines: [
+                        item.date ? `🗓️ *Data:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
+                        item.details ? `📝 ${item.details}` : ''
+                    ],
+                    fileUrl: item.fileUrl,
+                    hash: section,
+                    footerLabel: `Apri ${defaultLabel}`
+                };
+                const waUrl = buildWhatsAppShareUrl(waOpts);
+                return `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 hover:border-indigo-200 flex justify-between items-start gap-4 transition">
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                            ${item.date ? `<p class="text-xs text-slate-400 font-semibold"><i class="fa-regular fa-calendar mr-1"></i>${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
+                            ${item.details ? `<p class="text-xs text-slate-600 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
+                            ${renderDirectPhotoCardHtml(item.photoData, false, item.createdAt)}
+                            ${renderLinkBadges(item.fileUrl)}
+                        </div>
+                        <div class="flex flex-col items-end space-y-2 shrink-0">
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                            ${renderCopyWhatsAppButton(waOpts)}
+                            ${renderCalendarButton(item.title, item.details, item.date)}
                             ${isAdmin ? getAdminButtons(section, item.id) : ''}
                         </div>
                     </div>
-                    ${item.details ? `<p class="text-xs text-slate-600 font-medium whitespace-pre-line leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
-                    ${photoHtml}
-                    ${fileLinkHtml}
-                </div>
-            `;
+                `;
+            }).join('');
         }
 
-        function getAdminButtons(section, itemId) {
+        function renderLinkBadges(fileUrl) {
+            if (!fileUrl) return '';
+            const urls = String(fileUrl).split(/[\s,]+/).map(u => u.trim()).filter(u => u.startsWith('http'));
+            if (urls.length === 0) return '';
+            return `<div class="flex flex-wrap gap-2 pt-2">` + urls.map((url, idx) => {
+                const meta = classifyLinkMeta(url, idx);
+                return `<a href="${escapeHtml(url)}" target="_blank" class="inline-flex items-center space-x-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-2xs border border-indigo-100"><i class="fa-solid ${meta.icon}"></i><span>${meta.label}</span></a>`;
+            }).join('') + `</div>`;
+        }
+
+        function getAdminButtons(section, id) {
             return `
-                <div class="flex items-center space-x-1">
-                    <button type="button" onclick="openAddModal('${section}', '${itemId}')" class="text-indigo-600 hover:text-indigo-800 p-2 rounded-xl hover:bg-indigo-50 transition" title="Modifica"><i class="fa-solid fa-pen text-xs"></i></button>
-                    <button type="button" onclick="deleteItem('${section}', '${itemId}')" class="text-red-500 hover:text-red-700 p-2 rounded-xl hover:bg-red-50 transition" title="Elimina"><i class="fa-solid fa-trash text-xs"></i></button>
-                </div>
+                <button onclick="openAddModal('${section}', '${id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 p-2.5 rounded-xl text-xs transition" title="Modifica"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="deleteItem('${section}', '${id}')" class="bg-red-50 hover:bg-red-100 text-red-600 p-2.5 rounded-xl text-xs transition" title="Elimina"><i class="fa-solid fa-trash"></i></button>
             `;
         }
 
         function escapeHtml(text) {
             if (!text) return '';
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
         updateAdminUI();
