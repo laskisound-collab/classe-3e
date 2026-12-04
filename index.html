@@ -115,6 +115,7 @@
                     <h1 class="text-sm sm:text-lg font-black tracking-tight leading-tight text-white flex items-center gap-2 flex-wrap">
                         <span>Classe 3E</span>
                         <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white/95 border border-white/20 hidden sm:inline-block">Mariele Ventre</span>
+                        <span id="monthBadgeTag" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-black/25 text-white border border-white/20">🎄 Dicembre</span>
                     </h1>
                     <div class="flex items-center space-x-1.5 sm:space-x-2 text-[11px] sm:text-sm text-white font-semibold mt-0.5 sm:mt-1">
                         <span class="live-clock inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400 shrink-0"></span>
@@ -132,7 +133,8 @@
     <!-- Navigation Tabs -->
     <nav class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 sticky top-[68px] sm:top-[78px] z-40 overflow-x-auto">
         <div class="max-w-4xl mx-auto flex space-x-1.5 px-3 py-2.5">
-            <button onclick="switchTab('compiti')" class="tab-btn active-tab py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl shadow-xs whitespace-nowrap transition flex items-center space-x-2" data-tab="compiti"><i class="fa-solid fa-book-open"></i><span>Compiti</span></button>
+            <button onclick="switchTab('home')" class="tab-btn active-tab py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl shadow-xs whitespace-nowrap transition flex items-center space-x-2" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+            <button onclick="switchTab('compiti')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="compiti"><i class="fa-solid fa-book-open"></i><span>Compiti</span></button>
             <button onclick="switchTab('orario')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="orario"><i class="fa-solid fa-calendar-days"></i><span>Orario</span></button>
             <button onclick="switchTab('mensa')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="mensa"><i class="fa-solid fa-utensils"></i><span>Menu Mensa</span></button>
             <button onclick="switchTab('libri')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="libri"><i class="fa-solid fa-book"></i><span>Libri & Materiale</span></button>
@@ -155,28 +157,36 @@
     <!-- Main Container -->
     <main class="max-w-4xl mx-auto px-4 py-6 flex-1 w-full pb-20 space-y-6">
         
-        <!-- SEZIONE COMPITI (HOME) -->
-        <section id="compiti" class="tab-content active space-y-4">
-            <div id="homeCountdownBox"></div>
-
-            <div id="homeworkSummaryWidget" class="bg-gradient-to-r from-indigo-900 to-blue-900 text-white p-5 rounded-3xl shadow-md flex items-center justify-between border border-indigo-700/50">
-                <div class="flex items-center space-x-3.5">
-                    <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl text-indigo-200 border border-white/20">
-                        <i class="fa-solid fa-clipboard-list text-xl"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-black text-sm tracking-tight text-white">Riepilogo Compiti Attivi</h4>
-                        <p class="text-xs text-indigo-200 font-medium mt-0.5" id="homeworkSummaryText">Caricamento stato...</p>
-                    </div>
+        <!-- SEZIONE HOME -->
+        <section id="home" class="tab-content active space-y-4">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span style="background-color: var(--month-accent-soft); color: var(--month-accent-text);" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors duration-300"><i class="fa-solid fa-house"></i></span>
+                        Bacheca Rapida 3E
+                    </h2>
+                    <p id="homeMonthSubtitle" class="text-xs text-slate-500 font-medium mt-0.5">Scadenza imminente, zaino del giorno, compiti da fare e compleanni</p>
                 </div>
-                <div class="hidden sm:block">
-                    <span class="bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-3.5 py-1.5 rounded-xl">Auto-eliminazione dopo 12h dalla scadenza</span>
-                </div>
+                <span id="homeSeasonalPill" style="background-color: var(--month-accent-soft); color: var(--month-accent-text); border-color: var(--month-accent-border);" class="text-xs font-black px-3.5 py-1.5 rounded-2xl border">
+                    🎄 Dicembre • Atmosfera delle Feste
+                </span>
             </div>
 
-            <!-- Riquadro Zaino e Cartella (aggiornamento automatico alle ore 12:00, gestibile da Admin) -->
+            <!-- 1. Scadenza imminente -->
+            <div id="homeCountdownBox"></div>
+
+            <!-- 2. Preparazione zaino interattiva -->
             <div id="tomorrowBackpackBox"></div>
 
+            <!-- 3. Riepilogo compiti da fare -->
+            <div id="homeTodoSummaryBox"></div>
+
+            <!-- 4. Prossimi Compleanni (aggiunta utile nella Home) -->
+            <div id="homeUpcomingBirthdaysBox"></div>
+        </section>
+
+        <!-- SEZIONE COMPITI -->
+        <section id="compiti" class="tab-content space-y-4">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 gap-3">
                 <div>
                     <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -199,6 +209,9 @@
                         <option value="Scienze">Scienze</option>
                         <option value="Altro">Altro</option>
                     </select>
+                    <select id="compitiDropdownSelect" onchange="focusCompitoFromDropdown(this.value)" class="bg-indigo-50/80 border border-indigo-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-full sm:max-w-[220px]">
+                        <option value="">Elenco compiti...</option>
+                    </select>
                     <button onclick="openAddModal('compiti')" class="admin-only hidden theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition whitespace-nowrap flex items-center space-x-1.5">
                         <i class="fa-solid fa-plus"></i><span>Nuovo Compito</span>
                     </button>
@@ -207,6 +220,21 @@
             <div id="compitiCompletedBanner" class="hidden"></div>
             <div id="list-compiti" class="space-y-3.5">
                 <p class="text-slate-400 text-center py-8 text-sm font-medium">Caricamento in corso...</p>
+            </div>
+
+            <!-- Archivio 7 giorni (compiti oltre la data impostata alla creazione, eliminati dopo 7 giorni) -->
+            <div id="compitiArchiveSection" class="bg-white/95 p-5 rounded-3xl shadow-sm border border-amber-200/80 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-xs"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                            Archivio 7 Giorni
+                        </h3>
+                        <p class="text-[11px] text-slate-500 font-medium mt-0.5">Compiti oltre la data impostata alla creazione: restano visibili per 7 giorni e poi vengono cancellati in automatico.</p>
+                    </div>
+                    <span id="compitiArchiveCountBadge" class="text-[11px] font-black bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-auto">0 elementi</span>
+                </div>
+                <div id="list-compiti-archivio" class="space-y-3"></div>
             </div>
         </section>
 
@@ -795,6 +823,8 @@
         const MONTHLY_THEMES = {
             0: {
                 label: "❄️ Gennaio • Ghiaccio & Azzurro",
+                pill: "❄️ Gennaio • Nuovo Anno & Ghiaccio",
+                subtitle: "Inizio del nuovo anno con scadenze, zaino, compiti e compleanni",
                 bg: "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%)",
                 headerBg: "linear-gradient(90deg, #0c4a6e 0%, #1d4ed8 55%, #0f172a 100%)",
                 primary: "#0284c7",
@@ -805,6 +835,8 @@
             },
             1: {
                 label: "🎭 Febbraio • Carnevale & Colori",
+                pill: "🎭 Febbraio • Carnevale & Coriandoli",
+                subtitle: "Colori e allegria in classe tra compiti, zaino e avvisi",
                 bg: "linear-gradient(135deg, #fdf4ff 0%, #fce7f3 50%, #eef2ff 100%)",
                 headerBg: "linear-gradient(90deg, #701a75 0%, #9d174d 55%, #3730a3 100%)",
                 primary: "#c026d3",
@@ -815,6 +847,8 @@
             },
             2: {
                 label: "🌱 Marzo • Primavera in Bocciolo",
+                pill: "🌱 Marzo • Primi Germogli di Primavera",
+                subtitle: "Aria di primavera sui banchi: scadenze, zaino e attività",
                 bg: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #f7fee7 100%)",
                 headerBg: "linear-gradient(90deg, #14532d 0%, #166534 55%, #3f6212 100%)",
                 primary: "#16a34a",
@@ -825,6 +859,8 @@
             },
             3: {
                 label: "🌷 Aprile • Rinascita & Fioritura",
+                pill: "🌷 Aprile • Fiori & Giornate Luminose",
+                subtitle: "Rinascita di primavera con promemoria, zaino e compiti",
                 bg: "linear-gradient(135deg, #fdf2f8 0%, #f0fdf4 50%, #eff6ff 100%)",
                 headerBg: "linear-gradient(90deg, #831843 0%, #065f46 55%, #1e40af 100%)",
                 primary: "#db2777",
@@ -835,6 +871,8 @@
             },
             4: {
                 label: "🌻 Maggio • Sole & Prati Fioriti",
+                pill: "🌻 Maggio • Sole & Finale d'Anno",
+                subtitle: "Giornate lunghe e soleggiate: scadenze, zaino e compleanni",
                 bg: "linear-gradient(135deg, #fefce8 0%, #fef9c3 45%, #ecfdf5 100%)",
                 headerBg: "linear-gradient(90deg, #713f12 0%, #166534 55%, #9a3412 100%)",
                 primary: "#ca8a04",
@@ -845,6 +883,8 @@
             },
             5: {
                 label: "☀️ Giugno • Fine Scuola & Estate",
+                pill: "☀️ Giugno • Chiusura Anno & Estate",
+                subtitle: "Ultimi passi della scuola e primi giorni d'estate",
                 bg: "linear-gradient(135deg, #ecfeff 0%, #fefce8 50%, #f0f9ff 100%)",
                 headerBg: "linear-gradient(90deg, #155e75 0%, #0369a1 55%, #854d0e 100%)",
                 primary: "#0891b2",
@@ -855,6 +895,8 @@
             },
             6: {
                 label: "🌊 Luglio • Estate & Mare",
+                pill: "🌊 Luglio • Piena Estate & Relax",
+                subtitle: "Bacheca estiva della Classe 3E tra avvisi e ricordi",
                 bg: "linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 50%, #fff7ed 100%)",
                 headerBg: "linear-gradient(90deg, #075985 0%, #0f766e 55%, #1e3a8a 100%)",
                 primary: "#0d9488",
@@ -865,6 +907,8 @@
             },
             7: {
                 label: "🌅 Agosto • Tramonto & Vacanze",
+                pill: "🌅 Agosto • Vacanze & Preparativi",
+                subtitle: "Verso il nuovo anno scolastico con avvisi e promemoria",
                 bg: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fefce8 100%)",
                 headerBg: "linear-gradient(90deg, #7c2d12 0%, #9a3412 55%, #312e81 100%)",
                 primary: "#ea580c",
@@ -875,6 +919,8 @@
             },
             8: {
                 label: "🎒 Settembre • Ritorno sui Banchi",
+                pill: "🎒 Settembre • Bentornati in Classe",
+                subtitle: "Si riparte con zaino pronto, orario, compiti e compleanni",
                 bg: "linear-gradient(135deg, #eef2ff 0%, #fefce8 50%, #f8fafc 100%)",
                 headerBg: "linear-gradient(90deg, #1e1b4b 0%, #312e81 55%, #78350f 100%)",
                 primary: "#4f46e5",
@@ -885,6 +931,8 @@
             },
             9: {
                 label: "🍂 Ottobre • Colori d'Autunno",
+                pill: "🍂 Ottobre • Foglie d'Autunno",
+                subtitle: "Colori caldi d'autunno con compiti, zaino e scadenze",
                 bg: "linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #fafaf9 100%)",
                 headerBg: "linear-gradient(90deg, #7c2d12 0%, #92400e 55%, #292524 100%)",
                 primary: "#d97706",
@@ -895,6 +943,8 @@
             },
             10: {
                 label: "🌰 Novembre • Castagne & Bosco",
+                pill: "🌰 Novembre • Bosco & Castagne",
+                subtitle: "Atmosfera autunnale con scadenze, zaino e attività",
                 bg: "linear-gradient(135deg, #faf5ff 0%, #fef2f2 50%, #f5f5f4 100%)",
                 headerBg: "linear-gradient(90deg, #4c1d95 0%, #7f1d1d 55%, #27272a 100%)",
                 primary: "#7c3aed",
@@ -905,6 +955,8 @@
             },
             11: {
                 label: "🎄 Dicembre • Natale & Feste",
+                pill: "🎄 Dicembre • Atmosfera delle Feste",
+                subtitle: "Scadenza imminente, zaino del giorno, compiti da fare e compleanni",
                 bg: "linear-gradient(135deg, #fff1f2 0%, #fef2f2 45%, #ecfdf5 100%)",
                 headerBg: "linear-gradient(90deg, #881337 0%, #14532d 55%, #7f1d1d 100%)",
                 primary: "#be123c",
@@ -932,6 +984,9 @@
             const body = document.getElementById('appBody');
             const header = document.getElementById('appHeader');
             const adminSelectEl = document.getElementById('adminMonthThemeSelect');
+            const monthBadgeTag = document.getElementById('monthBadgeTag');
+            const homeSeasonalPill = document.getElementById('homeSeasonalPill');
+            const homeMonthSubtitle = document.getElementById('homeMonthSubtitle');
 
             rootStyle.setProperty('--month-bg', theme.bg);
             rootStyle.setProperty('--month-header-bg', theme.headerBg);
@@ -944,6 +999,9 @@
             if (body) body.style.background = theme.bg;
             if (header) header.style.background = theme.headerBg;
             if (adminSelectEl) adminSelectEl.value = selectedMonthOverride;
+            if (monthBadgeTag) monthBadgeTag.innerText = theme.label;
+            if (homeSeasonalPill) homeSeasonalPill.innerText = theme.pill;
+            if (homeMonthSubtitle) homeMonthSubtitle.innerText = theme.subtitle;
         }
 
         function setMonthThemeOverride(val) {
@@ -951,6 +1009,27 @@
             localStorage.setItem('monthThemeOverride_3e', val);
             applyMonthlyTheme();
             renderAll();
+        }
+
+        function formatGoogleCalendarDate(dateObj) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${dateObj.getUTCFullYear()}${pad(dateObj.getUTCMonth() + 1)}${pad(dateObj.getUTCDate())}T${pad(dateObj.getUTCHours())}${pad(dateObj.getUTCMinutes())}${pad(dateObj.getUTCSeconds())}Z`;
+        }
+
+        function buildGoogleCalendarUrl({ title = '', dateStr = '', details = '', sectionLabel = 'Classe 3E' }) {
+            let startDate = dateStr ? new Date(dateStr) : new Date();
+            if (isNaN(startDate.getTime())) startDate = new Date();
+            if (!dateStr) {
+                startDate.setHours(9, 0, 0, 0);
+            }
+            const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: `[3E ${sectionLabel}] ${String(title || 'Avviso Classe 3E').trim()}`,
+                dates: `${formatGoogleCalendarDate(startDate)}/${formatGoogleCalendarDate(endDate)}`,
+                details: String(details || '').trim() || `Comunicazione della Classe 3E - Scuola Mariele Ventre`
+            });
+            return `https://calendar.google.com/calendar/render?${params.toString()}`;
         }
 
         function buildWhatsAppShareUrl({ emoji = '📌', category = 'Classe 3E', title = '', lines = [], fileUrl = '', hash = '', footerLabel = 'Apri sulla Bacheca 3E' }) {
@@ -1393,6 +1472,7 @@
 
         let isAdmin = localStorage.getItem('isAdmin_3e') === 'true';
         let completedCompitiLocal = JSON.parse(localStorage.getItem('completedCompiti_3e') || '{}');
+        let checkedBackpackLocal = JSON.parse(localStorage.getItem('checkedBackpack_3e') || '{}');
         let filterOnlyTodo = false;
         let currentVotersModalState = { pollId: null, optionIndex: null };
 
@@ -1595,6 +1675,13 @@
             };
         }
 
+        function toggleBackpackChecklistItem(dayKey, itemKey) {
+            const storageKey = `${dayKey}__${itemKey}`;
+            checkedBackpackLocal[storageKey] = !checkedBackpackLocal[storageKey];
+            localStorage.setItem('checkedBackpack_3e', JSON.stringify(checkedBackpackLocal));
+            renderTomorrowBackpack();
+        }
+
         function openBackpackModal(dayKey, dayName) {
             if (!isAdmin) return;
             const existing = (dbData.backpackOverrides && dbData.backpackOverrides[dayKey]) || {};
@@ -1694,30 +1781,22 @@
                 return;
             }
 
-            if (!matchedSchedule && !override.note && !override.customItems) {
-                if (!isAdmin) {
-                    box.innerHTML = '';
-                    return;
-                }
-                box.innerHTML = `
-                    <div class="bg-white p-4 rounded-3xl shadow-sm border border-sky-200/80 flex items-center justify-between gap-3">
-                        <div class="text-xs font-bold text-slate-600">
-                            <i class="fa-solid fa-briefcase text-sky-600 mr-1.5"></i> Nessun orario trovato per <strong>${escapeHtml(targetDayName)}</strong>. Puoi comunque inserire una nota zaino:
-                        </div>
-                        <button onclick="openBackpackModal('${targetDayKey}', '${targetDayName}')" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
-                            + Nota / Zaino
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
             const baseText = override.customItems ? override.customItems : (matchedSchedule ? matchedSchedule.details || '' : '');
             const scheduleText = `${matchedSchedule ? matchedSchedule.title || '' : ''} ${baseText}`.toLowerCase();
             const allSubjects = ['Italiano', 'Matematica', 'Inglese', 'Storia', 'Geografia', 'Scienze', 'Altro'];
             const detectedSubjects = allSubjects.filter(subj => scheduleText.includes(subj.toLowerCase()));
 
-            const compitiArr = Object.values(dbData.compiti || {});
+            const customLines = override.customItems
+                ? override.customItems.split('\n').map(l => l.trim()).filter(Boolean)
+                : [];
+
+            const checklistEntries = customLines.length > 0
+                ? customLines.map((line, i) => ({ key: `custom_${i}`, label: line, subject: detectSubjectsInLine(line)[0] || '' }))
+                : (detectedSubjects.length > 0
+                    ? detectedSubjects.map(s => ({ key: `subj_${s.toLowerCase()}`, label: s, subject: s }))
+                    : (baseText.split('\n').map(l => l.trim()).filter(Boolean).map((line, i) => ({ key: `line_${i}`, label: line, subject: '' }))));
+
+            const compitiArr = Object.values(dbData.compiti || {}).filter(c => !isCompitoInSevenDayArchive(c));
             const relatedCompiti = compitiArr.filter(c => {
                 const mat = (c.materia || '').toLowerCase();
                 if (!mat) return false;
@@ -1727,6 +1806,24 @@
                 return scheduleText.includes(mat);
             });
 
+            if (!matchedSchedule && !override.note && checklistEntries.length === 0) {
+                if (!isAdmin) {
+                    box.innerHTML = '';
+                    return;
+                }
+                box.innerHTML = `
+                    <div class="bg-white p-4 rounded-3xl shadow-sm border border-sky-200/80 flex items-center justify-between gap-3">
+                        <div class="text-xs font-bold text-slate-600">
+                            <i class="fa-solid fa-briefcase text-sky-600 mr-1.5"></i> Nessun orario trovato per <strong>${escapeHtml(targetDayName)}</strong>. Puoi inserire una nota o gli elementi dello zaino:
+                        </div>
+                        <button onclick="openBackpackModal('${targetDayKey}', '${targetDayName}')" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            + Nota / Zaino
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
             const noteBannerHtml = override.note
                 ? `<div class="bg-amber-50 border border-amber-300 text-amber-950 px-4 py-3 rounded-2xl text-xs font-black flex items-center gap-2.5 shadow-2xs">
                     <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-bell"></i></span>
@@ -1734,11 +1831,30 @@
                    </div>`
                 : '';
 
-            const subjectsChipsHtml = detectedSubjects.length > 0
-                ? detectedSubjects.map(s => {
-                    const st = getSubjectStyle(s);
-                    return `<span class="${st.badge} border px-2.5 py-1 rounded-xl text-[11px] font-black inline-flex items-center gap-1.5"><i class="fa-solid ${st.icon}"></i>${escapeHtml(s)}</span>`;
-                }).join('')
+            const packedCount = checklistEntries.filter(entry => !!checkedBackpackLocal[`${targetDayKey}__${entry.key}`]).length;
+            const totalPackCount = checklistEntries.length;
+
+            const interactiveChecklistHtml = totalPackCount > 0
+                ? `<div class="space-y-2 pt-1">
+                    <div class="flex items-center justify-between text-[11px] font-black text-slate-600">
+                        <span>Tocca ciò che hai già messo nello zaino:</span>
+                        <span class="bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full">${packedCount}/${totalPackCount} nello zaino</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${checklistEntries.map(entry => {
+                            const isPacked = !!checkedBackpackLocal[`${targetDayKey}__${entry.key}`];
+                            const st = entry.subject ? getSubjectStyle(entry.subject) : null;
+                            const iconHtml = st ? `<i class="fa-solid ${st.icon}"></i>` : '';
+                            return `
+                                <button type="button" onclick="toggleBackpackChecklistItem('${targetDayKey}', '${entry.key}')" class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-black border transition cursor-pointer ${isPacked ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : (st ? `${st.badge} hover:brightness-95` : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200')}">
+                                    <i class="fa-solid ${isPacked ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i>
+                                    ${iconHtml}
+                                    <span class="${isPacked ? 'line-through opacity-90' : ''}">${escapeHtml(entry.label)}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                   </div>`
                 : '';
 
             const relatedCompitiHtml = relatedCompiti.length > 0
@@ -1760,22 +1876,21 @@
                 : `<button onclick="switchTab('orario')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 self-start sm:self-center">Vedi Orario →</button>`;
 
             box.innerHTML = `
-                <div class="bg-white p-5 rounded-3xl shadow-sm border border-sky-200/80 space-y-2.5">
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-sky-200/80 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div class="flex items-center space-x-3">
                             <div class="bg-sky-100 text-sky-700 p-2.5 rounded-2xl shrink-0">
                                 <i class="fa-solid fa-briefcase text-base"></i>
                             </div>
                             <div>
-                                <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">Preparazione Cartella & Zaino • Cambio ore 12:00</span>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">Preparazione Zaino • Cambio ore 12:00</span>
                                 <h3 class="font-black text-slate-900 text-sm mt-1">Cosa mettere nello zaino per ${escapeHtml(prefixLabel)}</h3>
                             </div>
                         </div>
                         ${adminControlsHtml}
                     </div>
                     ${noteBannerHtml}
-                    ${baseText ? `<p class="text-xs text-slate-700 font-medium whitespace-pre-line bg-slate-50 p-3 rounded-2xl border border-slate-100">${escapeHtml(baseText)}</p>` : ''}
-                    ${subjectsChipsHtml ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${subjectsChipsHtml}</div>` : ''}
+                    ${interactiveChecklistHtml}
                     ${relatedCompitiHtml}
                 </div>
             `;
@@ -1832,7 +1947,7 @@
             updateCountdownBgPreview('');
         }
 
-        // --- MODIFICA 1 & 2: FOTO MULTIPLE + PESO IN KB ---
+        // --- FOTO MULTIPLE + PESO IN KB (KB VISIBILI SOLO IN ADMIN) ---
         function calcDataUrlKb(dataUrl) {
             if (!dataUrl || typeof dataUrl !== 'string') return 0;
             const base64Part = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
@@ -1993,12 +2108,13 @@
 
             const cardsHtml = photosList.map((p, idx) => {
                 const safeSrc = p.src.replace(/'/g, "\\'");
+                const adminKbBadge = isAdmin
+                    ? `<span class="absolute top-2 left-2 bg-slate-900/75 text-white text-[10px] font-black px-2 py-0.5 rounded-lg backdrop-blur-xs">${p.kb} KB</span>`
+                    : '';
                 return `
                     <div onclick="openPhotoLightbox('${safeSrc}')" class="group relative inline-block cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-2xs">
                         <img src="${p.src}" alt="Foto allegata ${idx + 1}" class="${heightClass} w-auto object-contain rounded-2xl transition group-hover:scale-[1.01]">
-                        <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-[10px] font-black px-2 py-0.5 rounded-lg backdrop-blur-xs">
-                            ${p.kb} KB
-                        </span>
+                        ${adminKbBadge}
                         <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg backdrop-blur-xs flex items-center gap-1">
                             <i class="fa-solid fa-magnifying-glass-plus"></i> Ingrandisci
                         </span>
@@ -2006,11 +2122,25 @@
                 `;
             }).join('');
 
-            const totalBadge = photosList.length > 1
+            const totalBadge = (isAdmin && photosList.length > 1)
                 ? `<div class="text-[10px] font-bold text-slate-500 mt-1"><i class="fa-solid fa-weight-scale mr-1"></i>${photosList.length} foto • Peso totale: <strong>${totalKb} KB</strong></div>`
                 : '';
 
             return `<div class="pt-2"><div class="${gridClass}">${cardsHtml}</div>${totalBadge}</div>`;
+        }
+
+        function getMostImminentCountdown(countdownList) {
+            if (!Array.isArray(countdownList) || countdownList.length === 0) return null;
+            const nowMs = Date.now();
+            const withDate = countdownList.filter(c => c && c.date && !isNaN(new Date(c.date).getTime()));
+            if (withDate.length === 0) {
+                return [...countdownList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+            }
+            const upcoming = withDate
+                .filter(c => new Date(c.date).getTime() >= nowMs)
+                .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+            if (upcoming.length > 0) return upcoming[0];
+            return withDate.sort((a, b) => Math.abs(new Date(a.date).getTime() - nowMs) - Math.abs(new Date(b.date).getTime() - nowMs))[0];
         }
 
         function buildCountdownCardMarkup(cdItem, showDetails = false) {
@@ -2045,7 +2175,7 @@
                 : `<div class="absolute -right-4 -bottom-4 text-white/5 text-9xl font-black pointer-events-none"><i class="fa-solid fa-hourglass-half"></i></div>`;
 
             const badgeLabel = showDetails
-                ? (isUrgent ? '⚠️ Scadenza imminente' : 'Conto alla Rovescia')
+                ? (isUrgent ? '⚠️ Scadenza imminente' : '⏳ Scadenza imminente')
                 : 'Countdown';
 
             const timerSpanId = showDetails ? 'id="homeCountdownContent"' : '';
@@ -2413,18 +2543,47 @@
             if (e.key === 'ArrowRight') changeSnakeDir('RIGHT');
         });
 
+        // --- COMPITI: DATA DI RIFERIMENTO ALLA CREAZIONE -> ARCHIVIO 7 GIORNI -> CANCELLAZIONE ---
+        const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+        function getCompitoReferenceTimestamp(compito) {
+            if (!compito || !compito.date) return null;
+            const parsed = new Date(compito.date).getTime();
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        function isCompitoInSevenDayArchive(compito, nowMs = Date.now()) {
+            const refMs = getCompitoReferenceTimestamp(compito);
+            if (!refMs) return false;
+            return nowMs >= refMs && nowMs < (refMs + SEVEN_DAYS_MS);
+        }
+
+        function isCompitoPastSevenDayArchive(compito, nowMs = Date.now()) {
+            const refMs = getCompitoReferenceTimestamp(compito);
+            if (!refMs) return false;
+            return nowMs >= (refMs + SEVEN_DAYS_MS);
+        }
+
         function checkAndCleanExpiredCompiti() {
             if (!dbData.compiti || !window.fbDB) return;
             const now = Date.now();
             const { db, ref, set } = window.fbDB;
             for (const id in dbData.compiti) {
                 const compito = dbData.compiti[id];
-                if (compito && compito.date) {
-                    if (now >= new Date(compito.date).getTime() + (12 * 60 * 60 * 1000)) {
-                        delete dbData.compiti[id];
-                        set(ref(db, `classe3e/compiti/${id}`), null);
-                    }
+                if (compito && isCompitoPastSevenDayArchive(compito, now)) {
+                    delete dbData.compiti[id];
+                    set(ref(db, `classe3e/compiti/${id}`), null);
                 }
+            }
+        }
+
+        function focusCompitoFromDropdown(compitoId) {
+            if (!compitoId) return;
+            const el = document.getElementById(`compito_card_${compitoId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('ring-2', 'ring-indigo-500');
+                setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-500'), 1800);
             }
         }
 
@@ -2527,7 +2686,7 @@
             }
             history.replaceState(null, '', '#' + tabId);
             if (tabId === 'fondo') renderFondoChart();
-            if (tabId === 'compiti') renderTomorrowBackpack();
+            if (tabId === 'home' || tabId === 'compiti') renderTomorrowBackpack();
         }
 
         function spinWheel() {
@@ -3167,10 +3326,10 @@
             checkAndCleanExpiredCompiti();
             const countdownData = dbData.countdown ? Object.values(dbData.countdown) : [];
             if (countdownData.length === 0) return;
-            const latestCD = countdownData.sort((a, b) => b.createdAt - a.createdAt)[0];
-            if (!latestCD.date) return;
+            const imminentCD = getMostImminentCountdown(countdownData);
+            if (!imminentCD || !imminentCD.date) return;
 
-            const t = getTimeRemaining(latestCD.date);
+            const t = getTimeRemaining(imminentCD.date);
             const isUrgent = t.days <= 2 && t.total > 0;
             const homeCDHtml = document.getElementById('homeCountdownContent');
             if (homeCDHtml) homeCDHtml.innerHTML = `<span class="text-2xl sm:text-3xl font-black ${isUrgent ? 'text-amber-300 animate-pulse' : 'text-emerald-300'} tracking-tight drop-shadow-md">${t.days}g ${t.hours}h ${t.minutes}m ${t.seconds}s</span>`;
@@ -3179,14 +3338,79 @@
         function renderAll() {
             syncClassRosterDatalist();
             const selectedMateria = document.getElementById('filterMateria') ? document.getElementById('filterMateria').value : 'tutte';
+            const nowMs = Date.now();
 
             renderTomorrowBackpack();
 
-            const compitiArr = Object.values(dbData.compiti || {});
-            const summaryTextEl = document.getElementById('homeworkSummaryText');
-            if (summaryTextEl) summaryTextEl.innerText = compitiArr.length === 0 ? "Nessun compito registrato al momento." : `Ci sono ${compitiArr.length} attività/compiti attivi nel diario di classe.`;
+            const allCompitiArr = Object.values(dbData.compiti || {});
+            const activeCompitiArr = allCompitiArr.filter(c => !isCompitoInSevenDayArchive(c, nowMs) && !isCompitoPastSevenDayArchive(c, nowMs));
+            const archivedCompitiArr = allCompitiArr
+                .filter(c => isCompitoInSevenDayArchive(c, nowMs))
+                .sort((a, b) => getCompitoReferenceTimestamp(b) - getCompitoReferenceTimestamp(a));
 
-            const filteredCompitiForBanner = compitiArr.filter(c => matchesSubjectFilter(c.materia, selectedMateria));
+            const todoCompitiArr = activeCompitiArr.filter(c => !completedCompitiLocal[c.id]);
+
+            // Home: Riepilogo compiti da fare
+            const homeTodoBox = document.getElementById('homeTodoSummaryBox');
+            if (homeTodoBox) {
+                const todoPreviewHtml = todoCompitiArr.length > 0
+                    ? `<div class="mt-3 pt-3 border-t border-white/15 space-y-1.5">
+                        ${todoCompitiArr.slice(0, 4).map(c => {
+                            const urg = getDeadlineUrgencyBadge(c.date);
+                            return `<div class="flex items-center justify-between gap-2 bg-white/10 px-3 py-2 rounded-2xl text-xs">
+                                <span class="font-bold text-white truncate">• <strong>${escapeHtml(c.materia || 'Compito')}:</strong> ${escapeHtml(c.title)}</span>
+                                <span class="shrink-0">${urg || (c.date ? `<span class="text-[10px] text-indigo-200 font-semibold">${new Date(c.date).toLocaleDateString('it-IT')}</span>` : '')}</span>
+                            </div>`;
+                        }).join('')}
+                        ${todoCompitiArr.length > 4 ? `<p class="text-[11px] text-indigo-200 font-semibold pt-0.5">+ altri ${todoCompitiArr.length - 4} compiti da fare</p>` : ''}
+                       </div>`
+                    : `<p class="text-xs text-emerald-200 font-bold mt-2">🎉 Tutti i compiti attivi risultano svolti!</p>`;
+
+                homeTodoBox.innerHTML = `
+                    <div class="bg-gradient-to-r from-indigo-900 to-blue-900 text-white p-5 rounded-3xl shadow-md border border-indigo-700/50">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl text-indigo-200 border border-white/20 shrink-0">
+                                    <i class="fa-solid fa-clipboard-list text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-black text-sm tracking-tight text-white">Riepilogo Compiti da Fare</h4>
+                                    <p class="text-xs text-indigo-200 font-medium mt-0.5">${todoCompitiArr.length === 0 ? 'Nessun compito in sospeso al momento.' : `${todoCompitiArr.length} ${todoCompitiArr.length === 1 ? 'compito da fare' : 'compiti da fare'} su ${activeCompitiArr.length} attivi.`}</p>
+                                </div>
+                            </div>
+                            <button onclick="switchTab('compiti')" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 px-3.5 py-2 rounded-2xl text-xs font-bold transition whitespace-nowrap shrink-0">
+                                Vai ai Compiti →
+                            </button>
+                        </div>
+                        ${todoPreviewHtml}
+                    </div>
+                `;
+            }
+
+            // Home: Scadenza imminente
+            const homeCountdownContainer = document.getElementById('homeCountdownBox');
+            const countdownData = dbData.countdown ? Object.values(dbData.countdown) : [];
+            if (homeCountdownContainer) {
+                if (countdownData.length === 0) {
+                    homeCountdownContainer.innerHTML = '';
+                } else {
+                    const imminentCD = getMostImminentCountdown(countdownData);
+                    homeCountdownContainer.innerHTML = buildCountdownCardMarkup(imminentCD, true);
+                }
+            }
+
+            // Compiti: Menu a tendina elenco compiti attivi
+            const dropdownEl = document.getElementById('compitiDropdownSelect');
+            if (dropdownEl) {
+                const prevSelected = dropdownEl.value;
+                dropdownEl.innerHTML = `<option value="">Elenco compiti (${activeCompitiArr.length})...</option>` +
+                    activeCompitiArr.map(c => `<option value="${c.id}">${escapeHtml((c.materia ? c.materia + ' - ' : '') + c.title)}</option>`).join('');
+                if (prevSelected && activeCompitiArr.some(c => c.id === prevSelected)) {
+                    dropdownEl.value = prevSelected;
+                }
+            }
+
+            const filteredCompitiForBanner = activeCompitiArr.filter(c => matchesSubjectFilter(c.materia, selectedMateria));
             const completedBannerEl = document.getElementById('compitiCompletedBanner');
             if (completedBannerEl) {
                 if (filteredCompitiForBanner.length > 0 && filteredCompitiForBanner.every(c => !!completedCompitiLocal[c.id])) {
@@ -3203,63 +3427,97 @@
                 }
             }
 
-            const homeCountdownContainer = document.getElementById('homeCountdownBox');
-            const countdownData = dbData.countdown ? Object.values(dbData.countdown) : [];
-            if (homeCountdownContainer) {
-                if (countdownData.length === 0) {
-                    homeCountdownContainer.innerHTML = '';
-                } else {
-                    const latestCD = countdownData.sort((a, b) => b.createdAt - a.createdAt)[0];
-                    homeCountdownContainer.innerHTML = buildCountdownCardMarkup(latestCD, true);
-                }
+            // Compiti attivi
+            const listCompitiEl = document.getElementById('list-compiti');
+            if (listCompitiEl) {
+                const renderedActiveCompiti = activeCompitiArr
+                    .sort((a, b) => b.createdAt - a.createdAt)
+                    .map(item => {
+                        if (!matchesSubjectFilter(item.materia, selectedMateria)) return '';
+                        const isDoneLocal = !!completedCompitiLocal[item.id];
+                        if (filterOnlyTodo && isDoneLocal) return '';
+
+                        const subjStyle = getSubjectStyle(item.materia);
+                        const urgencyBadge = !isDoneLocal ? getDeadlineUrgencyBadge(item.date) : '';
+
+                        const waUrl = buildWhatsAppShareUrl({
+                            emoji: '📚',
+                            category: `Compiti • ${item.materia || 'Generale'}`,
+                            title: item.title,
+                            lines: [
+                                item.date ? `⏰ *Data di riferimento:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
+                                item.details ? `📝 ${item.details}` : ''
+                            ],
+                            fileUrl: item.fileUrl,
+                            hash: 'compiti',
+                            footerLabel: 'Apri il Diario dei Compiti'
+                        });
+                        const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">Nuovo</span>` : '';
+                        
+                        return `
+                        <div id="compito_card_${item.id}" class="${isDoneLocal ? 'bg-emerald-50/40 border-emerald-200/80 border-l-4 border-l-emerald-500' : `bg-white border-slate-200/80 ${subjStyle.border}`} p-5 rounded-3xl shadow-sm border flex justify-between items-start space-x-3 transition hover:shadow-md">
+                            <div class="space-y-2.5 flex-1">
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <span class="inline-flex items-center gap-1.5 ${subjStyle.badge} text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border"><i class="fa-solid ${subjStyle.icon}"></i>${escapeHtml(item.materia || 'Compito')}</span>
+                                    ${badgeNew}
+                                    ${urgencyBadge}
+                                    <button onclick="toggleCompitoDoneLocal('${item.id}')" class="inline-flex items-center gap-1.5 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border transition ${isDoneLocal ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200'}">
+                                        <i class="fa-solid ${isDoneLocal ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i>${isDoneLocal ? 'Svolto' : 'Segna svolto'}
+                                    </button>
+                                </div>
+                                <h3 class="font-black text-slate-900 text-base ${isDoneLocal ? 'line-through opacity-70' : ''}">${escapeHtml(item.title)}</h3>
+                                ${item.date ? `<p class="text-xs text-indigo-600 font-bold flex items-center gap-1.5"><i class="fa-regular fa-clock"></i>Data impostata: ${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
+                                ${item.details ? `<p class="text-sm text-slate-600 font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
+                                ${renderDirectPhotoCardHtml(item.photoData)}
+                                ${renderMultipleLinks(item.fileUrl)}
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+                                ${getAdminButtons('compiti', item.id)}
+                            </div>
+                        </div>`;
+                    }).join('');
+
+                listCompitiEl.innerHTML = renderedActiveCompiti.trim()
+                    ? renderedActiveCompiti
+                    : `<p class="text-slate-400 text-center py-10 text-sm font-medium bg-white/50 rounded-3xl border border-dashed border-slate-200">Nessun compito attivo presente.</p>`;
             }
 
-            // Compiti
-            renderCustomSection('compiti', 'list-compiti', item => {
-                if (!matchesSubjectFilter(item.materia, selectedMateria)) return '';
-                const isDoneLocal = !!completedCompitiLocal[item.id];
-                if (filterOnlyTodo && isDoneLocal) return '';
-
-                const subjStyle = getSubjectStyle(item.materia);
-                const urgencyBadge = !isDoneLocal ? getDeadlineUrgencyBadge(item.date) : '';
-
-                const waUrl = buildWhatsAppShareUrl({
-                    emoji: '📚',
-                    category: `Compiti • ${item.materia || 'Generale'}`,
-                    title: item.title,
-                    lines: [
-                        item.date ? `⏰ *Scadenza:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
-                        item.details ? `📝 ${item.details}` : ''
-                    ],
-                    fileUrl: item.fileUrl,
-                    hash: 'compiti',
-                    footerLabel: 'Apri il Diario dei Compiti'
-                });
-                const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">Nuovo</span>` : '';
-                
-                return `
-                <div class="${isDoneLocal ? 'bg-emerald-50/40 border-emerald-200/80 border-l-4 border-l-emerald-500' : `bg-white border-slate-200/80 ${subjStyle.border}`} p-5 rounded-3xl shadow-sm border flex justify-between items-start space-x-3 transition hover:shadow-md">
-                    <div class="space-y-2.5 flex-1">
-                        <div class="flex items-center flex-wrap gap-2">
-                            <span class="inline-flex items-center gap-1.5 ${subjStyle.badge} text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border"><i class="fa-solid ${subjStyle.icon}"></i>${escapeHtml(item.materia || 'Compito')}</span>
-                            ${badgeNew}
-                            ${urgencyBadge}
-                            <button onclick="toggleCompitoDoneLocal('${item.id}')" class="inline-flex items-center gap-1.5 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border transition ${isDoneLocal ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200'}">
-                                <i class="fa-solid ${isDoneLocal ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i>${isDoneLocal ? 'Svolto' : 'Segna svolto'}
-                            </button>
-                        </div>
-                        <h3 class="font-black text-slate-900 text-base ${isDoneLocal ? 'line-through opacity-70' : ''}">${escapeHtml(item.title)}</h3>
-                        ${item.date ? `<p class="text-xs text-indigo-600 font-bold flex items-center gap-1.5"><i class="fa-regular fa-clock"></i>Scadenza: ${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
-                        ${item.details ? `<p class="text-sm text-slate-600 font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
-                        ${renderDirectPhotoCardHtml(item.photoData)}
-                        ${renderMultipleLinks(item.fileUrl)}
-                    </div>
-                    <div class="flex items-center space-x-2 shrink-0">
-                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-lg"></i></a>
-                        ${getAdminButtons('compiti', item.id)}
-                    </div>
-                </div>`;
-            });
+            // Archivio 7 giorni (rimane 7 giorni dalla data impostata alla creazione del compito, poi si cancella)
+            const archiveListEl = document.getElementById('list-compiti-archivio');
+            const archiveBadgeEl = document.getElementById('compitiArchiveCountBadge');
+            if (archiveBadgeEl) {
+                archiveBadgeEl.innerText = `${archivedCompitiArr.length} ${archivedCompitiArr.length === 1 ? 'elemento' : 'elementi'}`;
+            }
+            if (archiveListEl) {
+                if (archivedCompitiArr.length === 0) {
+                    archiveListEl.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">Nessun compito in archivio 7 giorni al momento.</p>`;
+                } else {
+                    archiveListEl.innerHTML = archivedCompitiArr.map(item => {
+                        const subjStyle = getSubjectStyle(item.materia);
+                        const refMs = getCompitoReferenceTimestamp(item);
+                        const daysLeft = refMs ? Math.max(0, Math.ceil(((refMs + SEVEN_DAYS_MS) - nowMs) / (1000 * 60 * 60 * 24))) : 7;
+                        return `
+                            <div class="bg-amber-50/40 border border-amber-200/80 p-4 rounded-2xl flex justify-between items-start gap-3">
+                                <div class="space-y-1.5 flex-1">
+                                    <div class="flex items-center flex-wrap gap-2">
+                                        <span class="inline-flex items-center gap-1.5 ${subjStyle.badge} text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider border"><i class="fa-solid ${subjStyle.icon}"></i>${escapeHtml(item.materia || 'Compito')}</span>
+                                        <span class="text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">Eliminazione tra ${daysLeft} ${daysLeft === 1 ? 'giorno' : 'giorni'}</span>
+                                    </div>
+                                    <h4 class="font-black text-slate-900 text-sm">${escapeHtml(item.title)}</h4>
+                                    ${item.date ? `<p class="text-[11px] text-slate-500 font-bold">Data di riferimento: ${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
+                                    ${item.details ? `<p class="text-xs text-slate-600 font-medium">${escapeHtml(item.details)}</p>` : ''}
+                                    ${renderDirectPhotoCardHtml(item.photoData, true)}
+                                    ${renderMultipleLinks(item.fileUrl)}
+                                </div>
+                                <div class="shrink-0">
+                                    ${getAdminButtons('compiti', item.id)}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
 
             // Orario (con materie colorate per disciplina)
             renderCustomSection('orario', 'list-orario', item => `
@@ -3497,7 +3755,7 @@
                 </div>`;
             });
 
-            // Avvisi
+            // Avvisi (con Google Calendar in Area Admin)
             renderCustomSection('avvisi', 'list-avvisi', item => {
                 const waUrl = buildWhatsAppShareUrl({
                     emoji: '⚠️',
@@ -3511,6 +3769,15 @@
                     hash: 'avvisi',
                     footerLabel: 'Leggi l\'avviso completo'
                 });
+                const gcalUrl = buildGoogleCalendarUrl({
+                    title: item.title,
+                    dateStr: item.date,
+                    details: item.details,
+                    sectionLabel: 'Avviso'
+                });
+                const adminGcalBtn = isAdmin
+                    ? `<a href="${gcalUrl}" target="_blank" class="bg-sky-50 hover:bg-sky-100 text-sky-700 p-3 rounded-2xl transition border border-sky-200 flex items-center justify-center" title="Aggiungi a Google Calendar"><i class="fa-regular fa-calendar-plus text-base"></i></a>`
+                    : '';
                 const badgeNew = isNewItem(item.createdAt) ? `<span class="bg-emerald-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ml-2 animate-pulse">Nuovo</span>` : '';
                 return `
                 <div class="bg-gradient-to-br from-amber-50/90 via-amber-50/50 to-white border-2 border-amber-200/90 p-5 rounded-3xl shadow-sm flex justify-between items-start space-x-3 transition hover:shadow-md">
@@ -3525,6 +3792,7 @@
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
+                        ${adminGcalBtn}
                         <a href="${waUrl}" target="_blank" class="bg-white hover:bg-amber-100 text-emerald-600 p-3 rounded-2xl transition border border-amber-200 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('avvisi', item.id)}
                     </div>
@@ -3548,14 +3816,14 @@
                         <div class="flex justify-between items-start">
                             <h3 class="font-black text-slate-900 text-base flex items-center gap-2"><span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-image"></i></span>${escapeHtml(item.title)}</h3>
                             <div class="flex items-center space-x-1.5 shrink-0">
-                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-xl transition border border-emerald-100"><i class="fa-brands fa-whatsapp text-sm"></i></a>
                                 ${getAdminButtons('galleria', item.id)}
                             </div>
                         </div>
-                        ${item.details ? `<p class="text-xs text-slate-600 font-medium">${escapeHtml(item.details)}</p>` : ''}
+                        ${item.details ? `<p class="text-xs text-slate-600 font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
                         ${renderDirectPhotoCardHtml(item.photoData)}
+                        ${renderMultipleLinks(item.fileUrl)}
                     </div>
-                    ${renderMultipleLinks(item.fileUrl)}
                 </div>`;
             });
 
@@ -3568,45 +3836,53 @@
                     lines: [item.details ? `ℹ️ ${item.details}` : ''],
                     fileUrl: item.fileUrl,
                     hash: 'linkutili',
-                    footerLabel: 'Apri i Link Utili'
+                    footerLabel: 'Apri i Link Utili 3E'
                 });
                 return `
-                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex items-start justify-between transition hover:shadow-md">
-                    <div class="space-y-1 pr-3 flex-1">
-                        <h4 class="font-black text-slate-900 text-sm flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-xs"><i class="fa-solid fa-bookmark"></i></span>${escapeHtml(item.title)}</h4>
-                        ${item.details ? `<p class="text-xs text-slate-500 font-medium">${escapeHtml(item.details)}</p>` : ''}
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-3 transition hover:shadow-md">
+                    <div class="space-y-1">
+                        <h3 class="font-black text-slate-900 text-sm">${escapeHtml(item.title)}</h3>
+                        ${item.details ? `<p class="text-xs text-slate-500 font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
                         ${renderDirectPhotoCardHtml(item.photoData, true)}
+                        ${renderMultipleLinks(item.fileUrl)}
                     </div>
-                    <div class="flex items-center space-x-2 shrink-0">
-                        ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" class="theme-primary-btn text-xs font-bold px-4 py-2.5 rounded-2xl transition shadow-md whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-arrow-right"></i>Visita</a>` : ''}
-                        <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <div class="flex items-center space-x-2">
+                            ${item.fileUrl ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" class="theme-primary-btn text-xs font-bold px-4 py-2 rounded-xl transition shadow-md flex items-center gap-1.5"><i class="fa-solid fa-arrow-right"></i>Apri</a>` : ''}
+                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-xl transition border border-emerald-100"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                        </div>
                         ${getAdminButtons('linkutili', item.id)}
                     </div>
-                </div>
-            `;
+                </div>`;
             });
 
-            // Compleanni + Overlay a Pagina Intera all'apertura e Banner Sezione
-            const compleanniArr = Object.values(dbData.compleanni || {});
-            const todayBirthdays = compleanniArr.filter(item => isBirthdayToday(item.details));
+            // Compleanni (ordinati per data mese/giorno + evidenza mese corrente e compleanno di oggi + box nella Home)
+            const birthdaysArr = Object.values(dbData.compleanni || {})
+                .sort((a, b) => {
+                    const keyA = a.sortOrder || parseBirthdayMonthDay(a.details);
+                    const keyB = b.sortOrder || parseBirthdayMonthDay(b.details);
+                    if (keyA !== keyB) return keyA.localeCompare(keyB);
+                    return (a.title || '').localeCompare(b.title || '', 'it');
+                });
+
+            const todayBirthdays = birthdaysArr.filter(b => isBirthdayToday(b.details));
             maybeShowBirthdaySplashOnOpen(todayBirthdays);
 
             const todayBannerEl = document.getElementById('todayBirthdayBanner');
             if (todayBannerEl) {
                 if (todayBirthdays.length > 0) {
-                    const namesJoined = todayBirthdays.map(b => escapeHtml(b.title)).join(', ');
+                    const namesStr = todayBirthdays.map(b => b.title).join(' e ');
                     todayBannerEl.classList.remove('hidden');
                     todayBannerEl.innerHTML = `
-                        <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 text-white p-5 rounded-3xl shadow-lg border border-white/25 flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shrink-0">
-                                    <i class="fa-solid fa-cake-candles"></i>
-                                </div>
+                        <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 text-white p-5 rounded-3xl shadow-lg flex items-center justify-between gap-4 border border-white/25">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🎂</div>
                                 <div>
-                                    <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Festa in Classe</span>
-                                    <h3 class="font-black text-base mt-1">🎂 Oggi è il compleanno di ${namesJoined}!</h3>
+                                    <span class="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full">Oggi è il compleanno!</span>
+                                    <h3 class="text-base sm:text-lg font-black mt-1">Tanti auguri a ${escapeHtml(namesStr)}!</h3>
                                 </div>
                             </div>
+                            <span class="text-2xl hidden sm:inline">🎉🎈</span>
                         </div>
                     `;
                 } else {
@@ -3615,75 +3891,132 @@
                 }
             }
 
-            renderCustomSection('compleanni', 'list-compleanni', item => {
-                const isToday = isBirthdayToday(item.details);
-                const isThisMonth = isBirthdayInActiveMonth(item.details);
-                const waUrl = buildWhatsAppShareUrl({
-                    emoji: '🎂',
-                    category: 'Compleanno',
-                    title: `Tanti auguri a ${item.title}! 🎈`,
-                    lines: [
-                        item.details ? `🗓️ *Data:* ${item.details}` : '',
-                        isToday ? `🎉 *Oggi è il grande giorno!*` : ''
-                    ],
-                    fileUrl: item.fileUrl,
-                    hash: 'compleanni',
-                    footerLabel: 'Apri la Bacheca Compleanni'
+            // Home: Prossimi Compleanni
+            const homeBdaysBox = document.getElementById('homeUpcomingBirthdaysBox');
+            if (homeBdaysBox) {
+                const now = new Date();
+                const todayMmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                const validBdays = birthdaysArr.filter(b => {
+                    const mmdd = b.sortOrder || parseBirthdayMonthDay(b.details);
+                    return mmdd && mmdd !== '99-99';
                 });
-                const cardStyle = isToday
-                    ? 'bg-gradient-to-br from-amber-50/95 via-pink-50/90 to-white border-2 border-amber-400 shadow-lg'
-                    : (isThisMonth
-                        ? 'bg-gradient-to-br from-pink-50/90 via-amber-50/50 to-white border-2 border-pink-300 shadow-md'
-                        : 'bg-white border-slate-200/80 shadow-sm');
+                const upcomingOrToday = [
+                    ...validBdays.filter(b => (b.sortOrder || parseBirthdayMonthDay(b.details)) >= todayMmdd),
+                    ...validBdays.filter(b => (b.sortOrder || parseBirthdayMonthDay(b.details)) < todayMmdd)
+                ].slice(0, 3);
 
-                return `
-                <div class="${cardStyle} p-5 rounded-3xl flex flex-col justify-between space-y-2.5 transition hover:shadow-md">
-                    <div class="flex justify-between items-center gap-2">
-                        <div class="flex items-center space-x-3.5 min-w-0">
-                            <div class="bg-gradient-to-br from-pink-100 to-rose-100 text-pink-600 w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shadow-inner border border-pink-200/60 shrink-0"><i class="fa-solid fa-cake-candles"></i></div>
-                            <div class="min-w-0">
-                                <div class="flex items-center flex-wrap gap-1.5">
-                                    <h4 class="font-black text-slate-900 text-sm truncate">${escapeHtml(item.title)}</h4>
-                                    ${isToday ? `<span class="bg-amber-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">🎂 Oggi!</span>` : ''}
-                                    ${isThisMonth ? `<span class="bg-pink-600 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">🎉 Questo mese!</span>` : ''}
+                if (upcomingOrToday.length > 0) {
+                    homeBdaysBox.innerHTML = `
+                        <div class="bg-white p-5 rounded-3xl shadow-sm border border-pink-200/80 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm"><i class="fa-solid fa-cake-candles"></i></span>
+                                    <div>
+                                        <h4 class="text-sm font-black text-slate-900">Prossimi Compleanni</h4>
+                                        <p class="text-[11px] text-slate-500 font-medium">Feste da ricordare in Classe 3E</p>
+                                    </div>
                                 </div>
-                                ${item.details ? `<p class="text-xs text-pink-600 font-bold mt-0.5 flex items-center gap-1"><i class="fa-regular fa-star"></i>${escapeHtml(item.details)}</p>` : ''}
+                                <button onclick="switchTab('compleanni')" class="text-xs font-bold text-pink-600 hover:text-pink-800">Tutti →</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                ${upcomingOrToday.map(b => {
+                                    const isToday = isBirthdayToday(b.details);
+                                    return `
+                                        <div class="${isToday ? 'bg-pink-600 text-white border-pink-600' : 'bg-pink-50/70 text-slate-900 border-pink-200/70'} p-3 rounded-2xl border flex items-center justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <div class="text-xs font-black truncate">${isToday ? '🎂 ' : ''}${escapeHtml(b.title)}</div>
+                                                <div class="text-[11px] font-bold ${isToday ? 'text-pink-100' : 'text-pink-700'} mt-0.5">${escapeHtml(b.details || '')}</div>
+                                            </div>
+                                            ${isToday ? '<span class="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full shrink-0">OGGI</span>' : ''}
+                                        </div>
+                                    `;
+                                }).join('')}
                             </div>
                         </div>
-                        <div class="flex items-center space-x-2 shrink-0">
-                            <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl transition border border-emerald-100 flex items-center justify-center" title="Auguri"><i class="fa-brands fa-whatsapp text-base"></i></a>
-                            ${getAdminButtons('compleanni', item.id)}
-                        </div>
-                    </div>
-                    ${renderDirectPhotoCardHtml(item.photoData, true)}
-                    ${renderMultipleLinks(item.fileUrl)}
-                </div>`;
-            }, (a, b) => parseBirthdayMonthDay(a.details).localeCompare(parseBirthdayMonthDay(b.details)) || a.title.localeCompare(b.title));
+                    `;
+                } else {
+                    homeBdaysBox.innerHTML = '';
+                }
+            }
 
-            // Promemoria
+            const listCompleanniEl = document.getElementById('list-compleanni');
+            if (listCompleanniEl) {
+                if (birthdaysArr.length === 0) {
+                    listCompleanniEl.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium bg-white/50 rounded-3xl border border-dashed border-slate-200 col-span-1 sm:col-span-2">Nessun compleanno inserito al momento.</p>`;
+                } else {
+                    listCompleanniEl.innerHTML = birthdaysArr.map(item => {
+                        const isToday = isBirthdayToday(item.details);
+                        const isThisMonth = isBirthdayInActiveMonth(item.details);
+                        const waUrl = buildWhatsAppShareUrl({
+                            emoji: '🎂',
+                            category: 'Compleanno',
+                            title: `Tanti auguri a ${item.title}!`,
+                            lines: [item.details ? `🎈 *Data:* ${item.details}` : ''],
+                            hash: 'compleanni',
+                            footerLabel: 'Apri Compleanni 3E'
+                        });
+
+                        let cardClasses = 'bg-white border-slate-200/80';
+                        if (isToday) {
+                            cardClasses = 'bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50 border-2 border-pink-500 ring-2 ring-pink-200';
+                        } else if (isThisMonth) {
+                            cardClasses = 'bg-pink-50/45 border-2 border-pink-300';
+                        }
+
+                        return `
+                        <div class="${cardClasses} p-5 rounded-3xl shadow-sm flex justify-between items-start transition hover:shadow-md">
+                            <div class="space-y-1 flex-1 pr-2">
+                                <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                                    ${isToday ? `<span class="bg-pink-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">🎂 Oggi!</span>` : ''}
+                                    ${(!isToday && isThisMonth) ? `<span class="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">🎈 Questo mese</span>` : ''}
+                                </div>
+                                <h3 class="font-black text-slate-900 text-sm flex items-center gap-2"><span class="w-7 h-7 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xs"><i class="fa-solid fa-cake-candles"></i></span>${escapeHtml(item.title)}</h3>
+                                ${item.details ? `<p class="text-xs text-pink-700 font-bold pl-9">${escapeHtml(item.details)}</p>` : ''}
+                                <div class="pl-9">${renderDirectPhotoCardHtml(item.photoData, true)}</div>
+                            </div>
+                            <div class="flex items-center space-x-1.5 shrink-0">
+                                <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-xl transition border border-emerald-100"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                                ${getAdminButtons('compleanni', item.id)}
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            // Promemoria (con Google Calendar in Area Admin)
             renderCustomSection('promemoria', 'list-promemoria', item => {
                 const waUrl = buildWhatsAppShareUrl({
-                    emoji: '⏰',
+                    emoji: '📌',
                     category: 'Promemoria',
                     title: item.title,
                     lines: [
-                        item.date ? `📅 *Quando:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
-                        item.details ? `📌 ${item.details}` : ''
+                        item.date ? `⏰ *Data:* ${new Date(item.date).toLocaleString('it-IT')}` : '',
+                        item.details ? `📝 ${item.details}` : ''
                     ],
                     fileUrl: item.fileUrl,
                     hash: 'promemoria',
-                    footerLabel: 'Apri i Promemoria'
+                    footerLabel: 'Controlla i Promemoria'
                 });
+                const gcalUrl = buildGoogleCalendarUrl({
+                    title: item.title,
+                    dateStr: item.date,
+                    details: item.details,
+                    sectionLabel: 'Promemoria'
+                });
+                const adminGcalBtn = isAdmin
+                    ? `<a href="${gcalUrl}" target="_blank" class="bg-sky-50 hover:bg-sky-100 text-sky-700 p-3 rounded-2xl transition border border-sky-200 flex items-center justify-center" title="Aggiungi a Google Calendar"><i class="fa-regular fa-calendar-plus text-lg"></i></a>`
+                    : '';
                 return `
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex justify-between items-start space-x-3 transition hover:shadow-md">
-                    <div class="space-y-2.5 flex-1">
-                        <h3 class="font-black text-slate-900 text-base flex items-center gap-2"><span class="w-7 h-7 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs"><i class="fa-solid fa-clock"></i></span>${escapeHtml(item.title)}</h3>
-                        ${item.date ? `<p class="text-xs text-indigo-600 font-bold flex items-center gap-1.5"><i class="fa-regular fa-clock"></i>${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
+                    <div class="space-y-2 flex-1">
+                        <h3 class="font-black text-slate-900 text-base">${escapeHtml(item.title)}</h3>
+                        ${item.date ? `<p class="text-xs text-cyan-700 font-bold">${new Date(item.date).toLocaleString('it-IT')}</p>` : ''}
                         ${item.details ? `<p class="text-sm text-slate-600 font-medium leading-relaxed">${escapeHtml(item.details)}</p>` : ''}
                         ${renderDirectPhotoCardHtml(item.photoData)}
                         ${renderMultipleLinks(item.fileUrl)}
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
+                        ${adminGcalBtn}
                         <a href="${waUrl}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-3 rounded-2xl transition border border-emerald-100 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></a>
                         ${getAdminButtons('promemoria', item.id)}
                     </div>
@@ -3691,29 +4024,22 @@
             });
         }
 
-        function renderCustomSection(sectionKey, containerId, templateFn, sortFn = null) {
+        function renderCustomSection(section, containerId, itemRenderer) {
             const container = document.getElementById(containerId);
             if (!container) return;
-            const data = dbData[sectionKey];
-            
-            if (!data || Object.keys(data).length === 0) {
-                container.innerHTML = `<p class="text-slate-400 text-center py-10 text-sm font-medium col-span-full bg-white/50 rounded-3xl border border-dashed border-slate-200">Nessun elemento presente.</p>`;
+            const itemsObj = dbData[section];
+            if (!itemsObj || Object.keys(itemsObj).length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-8 text-sm font-medium bg-white/50 rounded-3xl border border-dashed border-slate-200 col-span-1 sm:col-span-2">Nessun elemento presente.</p>`;
                 return;
             }
-
-            const comparator = sortFn || ((a, b) => b.createdAt - a.createdAt);
-            const renderedItems = Object.values(data).sort(comparator).map(templateFn).join('');
-            if (!renderedItems.trim()) {
-                container.innerHTML = `<p class="text-slate-400 text-center py-10 text-sm font-medium col-span-full bg-white/50 rounded-3xl border border-dashed border-slate-200">Nessun elemento corrisponde al filtro selezionato.</p>`;
-                return;
-            }
-
-            container.innerHTML = renderedItems;
+            const itemsArray = Object.values(itemsObj).sort((a, b) => b.createdAt - a.createdAt);
+            container.innerHTML = itemsArray.map(itemRenderer).join('');
         }
 
         function escapeHtml(text) {
             if (!text) return '';
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
         }
 
         updateAdminUI();
