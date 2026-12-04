@@ -1,5 +1,189 @@
  <!DOCTYPE html>
 <html lang="it">
+ <!-- ===== RESTYLING GRAFICO 3E =====
+     Incolla TUTTO questo blocco subito PRIMA di </head> nel tuo index.html.
+     Non tocca la logica: usa solo CSS, quindi Firebase e funzioni restano identici. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style id="restyling-3e">
+:root{
+  --r-card: 1.5rem;
+  --sh-1: 0 1px 2px rgba(15,23,42,.05), 0 4px 14px -4px rgba(15,23,42,.08);
+  --sh-2: 0 2px 4px rgba(15,23,42,.06), 0 18px 36px -14px rgba(15,23,42,.22);
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+html{ scroll-behavior:smooth; -webkit-tap-highlight-color:transparent; }
+body{
+  font-family:'Nunito',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif !important;
+  background-attachment:fixed !important;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+/* sfondo con macchie di colore morbide, derivate dal tema del mese */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(520px 320px at 8% -4%, color-mix(in srgb,var(--month-primary) 16%,transparent), transparent 70%),
+    radial-gradient(480px 360px at 100% 18%, color-mix(in srgb,var(--month-accent-border) 55%,transparent), transparent 70%);
+}
+
+/* ---------- HEADER ---------- */
+#appHeader{
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.45) !important;
+  border-bottom:1px solid rgba(255,255,255,.14) !important;
+  padding-top:env(safe-area-inset-top,0);
+}
+#appHeader::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 55%);
+}
+#brandBadge3E{
+  border-radius:1.1rem !important;
+  box-shadow:0 8px 18px -6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35) !important;
+  letter-spacing:-.03em;
+}
+#adminBtn{ border-radius:999px !important; transition:transform .25s var(--ease), background .25s; }
+#adminBtn:hover{ transform:translateY(-1px); }
+#adminBtn:active{ transform:scale(.96); }
+
+/* ---------- TAB BAR ---------- */
+nav.sticky{
+  background:rgba(255,255,255,.72) !important;
+  backdrop-filter:blur(16px) saturate(1.6); -webkit-backdrop-filter:blur(16px) saturate(1.6);
+  border-bottom:1px solid rgba(148,163,184,.25) !important;
+  scrollbar-width:none;
+}
+nav.sticky::-webkit-scrollbar{ display:none; }
+.tab-btn{
+  border-radius:999px !important; border:1px solid transparent;
+  transition:all .28s var(--ease) !important;
+}
+.tab-btn:not(.active-tab):hover{ background:rgba(255,255,255,.9) !important; transform:translateY(-1px); box-shadow:var(--sh-1); }
+.tab-btn.active-tab{
+  background:var(--month-primary) !important; color:#fff !important; border-color:transparent !important;
+  box-shadow:0 8px 18px -8px var(--month-primary) !important;
+}
+.tab-btn.active-tab i{ color:#fff !important; }
+
+/* ---------- CARD ---------- */
+main .rounded-3xl.bg-white,
+main .rounded-3xl.bg-white\/95{
+  border-radius:var(--r-card) !important;
+  border:1px solid rgba(226,232,240,.9) !important;
+  box-shadow:var(--sh-1) !important;
+  transition:transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+}
+main .rounded-3xl.bg-white:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--sh-2) !important;
+  border-color:var(--month-accent-border) !important;
+}
+/* intestazioni di sezione: barra colorata laterale */
+main section > div:first-child.bg-white{
+  position:relative; overflow:hidden;
+}
+main section > div:first-child.bg-white::before{
+  content:""; position:absolute; left:0; top:14%; bottom:14%; width:5px; border-radius:0 6px 6px 0;
+  background:linear-gradient(180deg,var(--month-primary),var(--month-accent-border));
+}
+main section > div:first-child.bg-white h2{ letter-spacing:-.02em; }
+main section > div:first-child.bg-white h2 > span:first-child{
+  border-radius:.9rem !important; width:2.25rem; height:2.25rem;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.04), 0 4px 10px -4px rgba(0,0,0,.18);
+}
+
+/* card gradiente (zaino, compiti, fondo, ruota): più profondità */
+main [class*="bg-gradient-to-br"][class*="rounded-3xl"],
+main [class*="bg-gradient-to-r"][class*="rounded-3xl"]{
+  box-shadow:0 20px 40px -18px rgba(30,27,75,.55) !important;
+  position:relative; overflow:hidden;
+}
+main [class*="bg-gradient-to-br"][class*="rounded-3xl"]::after,
+main [class*="bg-gradient-to-r"][class*="rounded-3xl"]::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(420px 180px at 90% -10%,rgba(255,255,255,.16),transparent 70%);
+}
+
+/* ---------- BOTTONI ---------- */
+.theme-primary-btn{
+  background:linear-gradient(135deg,var(--month-primary),color-mix(in srgb,var(--month-primary) 70%,#000)) !important;
+  box-shadow:0 10px 20px -10px var(--month-primary), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  border-radius:999px !important;
+  transition:transform .25s var(--ease), box-shadow .25s, filter .25s !important;
+}
+.theme-primary-btn:hover{ transform:translateY(-2px); filter:brightness(1.08); }
+.theme-primary-btn:active{ transform:scale(.96); }
+main button, main a[class*="rounded-2xl"], main a[class*="rounded-xl"]{ transition:transform .22s var(--ease), background-color .22s, box-shadow .22s; }
+main button:active, main a[class*="rounded-2xl"]:active{ transform:scale(.95); }
+a[href*="whatsapp"]{ border-radius:999px !important; }
+a[href*="whatsapp"]:hover{ transform:translateY(-2px) rotate(-4deg); box-shadow:0 10px 18px -8px rgba(16,185,129,.7); }
+
+/* ---------- BADGE / PILLOLE ---------- */
+main span[class*="rounded-full"]{ letter-spacing:.06em; }
+#homeSeasonalPill, #monthBadgeTag{ backdrop-filter:blur(6px); }
+
+/* ---------- CAMPI FORM ---------- */
+input[type="text"],input[type="password"],input[type="datetime-local"],select,textarea{
+  border-radius:1rem !important;
+  transition:box-shadow .25s, border-color .25s, background .25s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none !important;
+  border-color:var(--month-primary) !important;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--month-primary) 18%,transparent) !important;
+  background:#fff !important;
+}
+
+/* ---------- MODALI ---------- */
+#adminModal,#dataModal,#backpackModal,#votersModal,#bulkBirthdaysModal{
+  backdrop-filter:blur(10px) saturate(1.2);
+  background:rgba(15,23,42,.55) !important;
+}
+#adminModal>div,#dataModal>div,#backpackModal>div,#votersModal>div,#bulkBirthdaysModal>div{
+  border-radius:2rem !important;
+  box-shadow:0 40px 80px -24px rgba(0,0,0,.55) !important;
+  animation:modalIn .4s var(--ease);
+}
+@keyframes modalIn{ from{opacity:0; transform:translateY(24px) scale(.96);} to{opacity:1; transform:none;} }
+#photoLightboxImg{ border-radius:1.5rem; animation:modalIn .4s var(--ease); }
+
+/* ---------- ANIMAZIONI ---------- */
+.tab-content.active > *{ animation:riseIn .55s var(--ease) both; }
+.tab-content.active > *:nth-child(2){ animation-delay:.05s; }
+.tab-content.active > *:nth-child(3){ animation-delay:.1s; }
+.tab-content.active > *:nth-child(4){ animation-delay:.15s; }
+.tab-content.active > *:nth-child(n+5){ animation-delay:.2s; }
+@keyframes riseIn{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;} }
+
+/* ---------- COMPITI / ORARIO / FOTO ---------- */
+[id^="compito_card_"]{ border-left-width:6px !important; }
+.grid img, [id^="compito_card_"] img{ border-radius:1rem; }
+#snakeCanvas{ box-shadow:0 0 0 1px rgba(52,211,153,.35), 0 0 40px -6px rgba(16,185,129,.55); }
+#snakeLeaderboardList > div:first-child{ box-shadow:0 8px 18px -10px rgba(245,158,11,.7); }
+
+/* ---------- FOOTER ---------- */
+footer{
+  background:rgba(255,255,255,.7) !important;
+  backdrop-filter:blur(14px);
+  padding-bottom:calc(1rem + env(safe-area-inset-bottom,0));
+}
+
+/* ---------- SCROLLBAR ---------- */
+*{ scrollbar-width:thin; scrollbar-color:var(--month-accent-border) transparent; }
+
+/* ---------- MOBILE ---------- */
+@media (max-width:640px){
+  main{ padding-left:.75rem !important; padding-right:.75rem !important; }
+  :root{ --r-card:1.25rem; }
+  main .rounded-3xl.bg-white:hover{ transform:none; }
+}
+
+/* ---------- ACCESSIBILITÀ ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+</style>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
