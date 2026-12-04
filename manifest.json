@@ -1,0 +1,16 @@
+{
+  "name": "Bacheca - Diario scolastico",
+  "short_name": "Bacheca",
+  "description": "Diario scolastico e bacheca della Classe 3E - Mariele Ventre",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff1f2",
+  "theme_color": "#881337",
+  "lang": "it",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
