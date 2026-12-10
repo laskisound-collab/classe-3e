@@ -3060,10 +3060,11 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                 if (fondoChartInstance) { fondoChartInstance.destroy(); fondoChartInstance = null; }
                 return;
             }
-            if (elIniziale) elIniziale.innerText = fondoIniziale + ' €';
-            if (elSpese) elSpese.innerText = totaleSpese + ' €';
+            const fmtEuro = (n) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+            if (elIniziale) elIniziale.innerText = fmtEuro(fondoIniziale);
+            if (elSpese) elSpese.innerText = fmtEuro(totaleSpese);
             if (elSaldo) {
-                elSaldo.innerText = saldoAttuale + ' €';
+                elSaldo.innerText = fmtEuro(saldoAttuale);
                 elSaldo.className = `text-2xl font-black mt-1 ${saldoAttuale < 0 ? 'text-rose-300' : 'text-white'}`;
             }
 
