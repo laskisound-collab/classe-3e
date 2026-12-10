@@ -379,7 +379,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             <button onclick="switchTab('countdown')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="countdown"><i class="fa-solid fa-hourglass-half"></i><span>Countdown</span></button>
             <button onclick="switchTab('sondaggi')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="sondaggi"><i class="fa-solid fa-square-poll-vertical"></i><span>Sondaggi</span></button>
             <button onclick="switchTab('ruota')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="ruota"><i class="fa-solid fa-dharmachakra"></i><span>Ruota Festa</span></button>
-            <button onclick="switchTab('snake')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="snake"><i class="fa-solid fa-gamepad text-emerald-500"></i><span>Snake 3E</span></button>
+            <button onclick="switchTab('giochi')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="giochi"><i class="fa-solid fa-gamepad text-emerald-500"></i><span>Giochi</span></button>
             <button onclick="switchTab('fondo')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="fondo"><i class="fa-solid fa-wallet"></i><span>Fondo Cassa</span></button>
             <button onclick="switchTab('avvisi')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="avvisi"><i class="fa-solid fa-bullhorn"></i><span>Avvisi</span></button>
             <button onclick="switchTab('galleria')" class="tab-btn py-2 px-3.5 text-xs sm:text-sm font-bold rounded-2xl text-slate-600 hover:bg-slate-100/80 whitespace-nowrap transition flex items-center space-x-2" data-tab="galleria"><i class="fa-solid fa-images"></i><span>Foto & Video</span></button>
@@ -630,7 +630,51 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
         </section>
 
         <!-- SEZIONE SNAKE 3E CON CLASSIFICA -->
-        <section id="snake" class="tab-content space-y-4">
+        <section id="giochi" class="tab-content space-y-4">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-gamepad"></i></span>
+                        Giochi 3E
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Tombola di Natale e Snake 3E, tutto qui.</p>
+                </div>
+                <a id="giochiWhatsAppBtn" href="#" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5 whitespace-nowrap"><i class="fa-brands fa-whatsapp text-base"></i><span>Condividi su WhatsApp</span></a>
+            </div>
+
+            <!-- TOMBOLA 3E -->
+            <div class="bg-gradient-to-br from-red-800 via-red-900 to-emerald-900 text-white p-5 rounded-3xl shadow-lg border border-white/10 space-y-4">
+                <div>
+                    <h3 class="font-black text-lg flex items-center gap-2">🎄 Tombola 3E</h3>
+                    <p class="text-xs text-red-100 font-medium mt-0.5">Cena di Natale • 60 cartelle diverse, 15 numeri ciascuna. Uno estrae e dice il numero a voce, gli altri lo toccano sul tabellone.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-red-100">Il tuo nome</label>
+                        <input type="text" id="tombolaNome" placeholder="Es. Giulia" class="w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder-red-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-red-100">Numero cartella (1–60)</label>
+                        <input type="number" id="tombolaNum" min="1" max="60" value="1" class="w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="tombolaNuovaCartella()" class="bg-amber-500 hover:bg-amber-400 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition shadow">🎫 Prendi questa cartella</button>
+                    <button onclick="tombolaStampa60()" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 px-4 py-2.5 rounded-2xl text-xs font-bold transition">🖨️ Stampa le 60 cartelle</button>
+                    <a id="tombolaWhatsAppBtn" href="#" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition shadow flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-base"></i><span>Condividi Tombola su WhatsApp — chat 3E</span></a>
+                </div>
+                <div id="tombolaVincita" class="text-center font-black text-lg text-amber-300 min-h-[1.6em]"></div>
+                <table id="tombolaCartellaTable" class="w-full" style="border-collapse:separate;border-spacing:4px"></table>
+                <div class="bg-white/10 rounded-2xl p-4 text-center">
+                    <div class="text-5xl font-black text-white leading-none"><span id="tombolaUltimo">—</span></div>
+                    <p class="text-xs text-red-100 font-bold mt-1"><span id="tombolaContatore">0 numeri estratti</span></p>
+                    <button onclick="tombolaEstrai()" class="w-full mt-3 bg-emerald-500 hover:bg-emerald-400 text-white py-3 rounded-2xl text-sm font-black transition">🎱 Estrai un numero</button>
+                    <button onclick="tombolaReset()" class="w-full mt-2 bg-white/15 hover:bg-white/25 text-white py-2.5 rounded-2xl text-xs font-bold transition">↺ Ricomincia</button>
+                    <p class="text-[11px] text-red-100 font-medium mt-2">Se non sei tu a estrarre, tocca sul tabellone il numero chiamato a voce: si segna sulla tua cartella.</p>
+                </div>
+                <div id="tombolaTabellone" class="grid grid-cols-9 gap-1"></div>
+            </div>
+
             <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                     <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -2658,7 +2702,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                     category: 'Hall of Fame Snake 3E',
                     title: `${currentPlayer} • ${score} punti`,
                     lines: ['🏆 Nuovo punteggio registrato nella classifica di classe!'],
-                    hash: 'snake',
+                    hash: 'giochi',
                     footerLabel: 'Prova a battere il record'
                 });
                 
@@ -2925,6 +2969,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
         function logoutAdmin() { isAdmin = false; updateAdminUI(); toggleAdminModal(); }
 
         function switchTab(tabId) {
+            if (tabId === 'snake') tabId = 'giochi';
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => {
                 el.classList.remove('active-tab', 'text-indigo-600', 'bg-indigo-50/80', 'shadow-sm');
@@ -3035,6 +3080,120 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             if (s.includes('materiale') || s.includes('cancelleria') || s.includes('foggi') || s.includes('colla')) return 'Materiale Didattico';
             return 'Eventi Festa';
         }
+        // ---- TOMBOLA 3E (sezione Giochi) ----
+        // 60 cartelle fisse, 15 numeri ciascuna, tutte diverse. Senza server:
+        // uno estrae e dice il numero a voce, gli altri lo toccano sul tabellone.
+        function tombolaMulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};}
+        function tombolaNumeriCartella(seed){
+            const rnd = tombolaMulberry32(seed*2654435761+12345);
+            const pool = Array.from({length:90},(_,i)=>i+1);
+            for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+            const scelti = pool.slice(0,15).sort((a,b)=>a-b);
+            const righe = [];
+            for(let r=0;r<3;r++){
+                const riga = scelti.slice(r*5,(r+1)*5);
+                const celle = Array(9).fill(null);
+                const pos = [0,1,2,3,4,5,6,7,8].sort(()=>rnd()-.5).slice(0,5).sort((a,b)=>a-b);
+                pos.forEach((pp,i)=>celle[pp]=riga[i]);
+                righe.push(celle);
+            }
+            return righe;
+        }
+        const TOMBOLA_CARTE_60 = [];
+        (function(){
+            const viste = new Set();
+            for(let n=1;n<=60;n++){
+                let seed=n, c=tombolaNumeriCartella(seed), chiave=c.flat().filter(x=>x!==null).sort((a,b)=>a-b).join(',');
+                while(viste.has(chiave)){ seed+=1000; c=tombolaNumeriCartella(seed); chiave=c.flat().filter(x=>x!==null).sort((a,b)=>a-b).join(','); }
+                viste.add(chiave);
+                TOMBOLA_CARTE_60.push(c);
+            }
+        })();
+        let tombolaUsciti = [];
+        let tombolaCartella = TOMBOLA_CARTE_60[0];
+        function tombolaDisegnaCartella(){
+            const tb = document.getElementById('tombolaCartellaTable');
+            if(!tb) return;
+            tb.innerHTML = tombolaCartella.map(riga=>'<tr>'+riga.map(n=>{
+                if(n===null) return '<td style="border:2px solid rgba(255,255,255,.15);border-radius:10px;text-align:center;padding:12px 4px;background:rgba(255,255,255,.08)"></td>';
+                const segnato = tombolaUsciti.includes(n);
+                return `<td style="border:2px solid ${segnato?'#16a34a':'rgba(255,255,255,.4)'};border-radius:10px;text-align:center;font-weight:900;font-size:1.25rem;padding:12px 4px;background:${segnato?'#16a34a':'#fff'};color:${segnato?'#fff':'#111827'}">${n}</td>`;
+            }).join('')+'</tr>').join('');
+            tombolaControllaVincite();
+        }
+        function tombolaDisegnaTabellone(){
+            const g = document.getElementById('tombolaTabellone');
+            if(!g) return;
+            g.innerHTML = Array.from({length:90},(_,i)=>{
+                const n=i+1;
+                const uscito = tombolaUsciti.includes(n);
+                const ultimo = uscito && n===tombolaUsciti[tombolaUsciti.length-1];
+                const bg = ultimo ? '#f59e0b' : (uscito ? '#dc2626' : 'rgba(255,255,255,.15)');
+                return `<div onclick="tombolaSegnaNumero(${n})" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:${bg};font-weight:800;font-size:.85rem;color:#fff;cursor:pointer">${n}</div>`;
+            }).join('');
+            const c = document.getElementById('tombolaContatore');
+            if(c) c.textContent = tombolaUsciti.length + (tombolaUsciti.length===1 ? ' numero estratto' : ' numeri estratti');
+        }
+        function tombolaNuovaCartella(){
+            let n = parseInt((document.getElementById('tombolaNum')||{}).value,10);
+            if(!n || n<1 || n>60) n = Math.floor(Math.random()*60)+1;
+            document.getElementById('tombolaNum').value = n;
+            tombolaCartella = TOMBOLA_CARTE_60[n-1];
+            const v = document.getElementById('tombolaVincita'); if(v) v.textContent='';
+            tombolaDisegnaCartella();
+        }
+        function tombolaSegnaNumero(n){
+            const i = tombolaUsciti.indexOf(n);
+            if(i>=0) tombolaUsciti.splice(i,1); else tombolaUsciti.push(n);
+            const u = document.getElementById('tombolaUltimo'); if(u) u.textContent = n;
+            tombolaDisegnaTabellone();
+            tombolaDisegnaCartella();
+        }
+        function tombolaEstrai(){
+            if(tombolaUsciti.length>=90){ alert('Tombola finita! Sono usciti tutti i 90 numeri.'); return; }
+            let n;
+            do{ n=Math.floor(Math.random()*90)+1; }while(tombolaUsciti.includes(n));
+            tombolaUsciti.push(n);
+            const u = document.getElementById('tombolaUltimo'); if(u) u.textContent = n;
+            tombolaDisegnaTabellone();
+            tombolaDisegnaCartella();
+        }
+        function tombolaControllaVincite(){
+            if(!tombolaCartella.length) return;
+            const conteggi = tombolaCartella.map(riga=>riga.filter(n=>n!==null && tombolaUsciti.includes(n)).length);
+            const max = Math.max(...conteggi);
+            const totale = conteggi.reduce((a,b)=>a+b,0);
+            let msg='';
+            if(totale===15) msg='🎉 TOMBOLA! 🎉';
+            else if(max===5) msg='🎉 CINQUINA! 🎉';
+            else if(max===4) msg='✨ Quaterna!';
+            else if(max===3) msg='✨ Terno!';
+            else if(max===2) msg='Ambo!';
+            const v = document.getElementById('tombolaVincita'); if(v) v.textContent = msg;
+        }
+        function tombolaReset(){
+            tombolaUsciti=[];
+            const u = document.getElementById('tombolaUltimo'); if(u) u.textContent='—';
+            const v = document.getElementById('tombolaVincita'); if(v) v.textContent='';
+            tombolaDisegnaTabellone();
+            tombolaDisegnaCartella();
+        }
+        function tombolaStampa60(){
+            const w = window.open('','_blank');
+            const html = '<html><head><title>60 Cartelle Tombola 3E</title><style>body{font-family:sans-serif}table{border-collapse:separate;border-spacing:3px;margin:6px 0;width:100%}td{border:2px solid #333;border-radius:8px;text-align:center;font-weight:900;font-size:18px;padding:10px}td.v{border-color:#ddd;background:#eee}h3{margin:14px 0 2px}.c{page-break-inside:avoid}</style></head><body><h1>Tombola 3E — 60 cartelle</h1>' +
+            TOMBOLA_CARTE_60.map((c,i)=>'<div class="c"><h3>Cartella n. '+(i+1)+'</h3><table>'+c.map(r=>'<tr>'+r.map(n=>n===null?'<td class="v"></td>':'<td>'+n+'</td>').join('')+'</tr>').join('')+'</table></div>').join('') +
+            '</body></html>';
+            w.document.write(html); w.document.close(); w.print();
+        }
+        function tombolaImpostaWhatsApp(){
+            try{
+                const urlGiochi = buildWhatsAppShareUrl({ emoji: '🎮', category: 'Giochi • Classe 3E', title: 'Tombola 3E + Snake 3E', lines: ['🎄 Tombola di Natale con 60 cartelle', '🐍 Snake 3E con classifica'], hash: 'giochi', footerLabel: 'Apri i Giochi 3E' });
+                const b1 = document.getElementById('giochiWhatsAppBtn'); if(b1) b1.href = urlGiochi;
+                const urlTombola = buildWhatsAppShareUrl({ emoji: '🎄', category: 'Tombola • Classe 3E', title: 'Tombola di Natale 3E', lines: ['🎫 60 cartelle diverse, 15 numeri ciascuna', '🎱 Uno estrae e dice il numero, gli altri lo toccano sul tabellone'], hash: 'giochi', footerLabel: 'Apri la Tombola 3E' });
+                const b2 = document.getElementById('tombolaWhatsAppBtn'); if(b2) b2.href = urlTombola;
+            }catch(e){ /* se la funzione non c'è ancora, i bottoni restano senza link */ }
+        }
+        document.addEventListener('DOMContentLoaded', () => { tombolaDisegnaCartella(); tombolaDisegnaTabellone(); tombolaImpostaWhatsApp(); });
         function renderDomaniPromemoria() {
             const box = document.getElementById('domaniPromemoriaBox');
             if (!box) return;
