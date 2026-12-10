@@ -206,6 +206,17 @@ footer{
 #quizSchermo .categoria{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:800;margin-bottom:8px}
 #quizSchermo .spiegazione{background:#fef3c7;border-radius:12px;padding:10px;font-size:.9rem;margin-top:10px}
 #quizSchermo .finale{font-size:3rem;text-align:center}
+    
+        /* ---- Memory + Impiccato 3E ---- */
+        #memoriaGriglia button{aspect-ratio:1;border-radius:14px;font-size:1.8rem;font-weight:900;cursor:pointer;border:2px solid #e5e7eb;background:#eef2ff;transition:transform .15s}
+        #memoriaGriglia button:active{transform:scale(.95)}
+        #memoriaGriglia button.girata{background:#fff;border-color:#6366f1}
+        #memoriaGriglia button.trovata{background:#dcfce7;border-color:#16a34a}
+        #impiccatoLettere button{width:40px;height:40px;border-radius:10px;font-weight:900;font-size:1rem;cursor:pointer;border:2px solid #e5e7eb;background:#fff}
+        #impiccatoLettere button:disabled{opacity:.4;cursor:default}
+        #impiccatoLettere button.giusta{background:#dcfce7;border-color:#16a34a}
+        #impiccatoLettere button.sbagliata{background:#fee2e2;border-color:#dc2626}
+
     </style>
 
 <!-- ===== MIGLIORIA GRAFICA 3E (solo CSS) =====
@@ -710,6 +721,43 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                 </div>
                 <div id="quizSchermo"></div>
             </div>
+
+            <!-- MEMORY 3E -->
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h3 class="font-black text-slate-900 text-lg flex items-center gap-2">🃏 Memory 3E</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Gira due carte e trova le coppie uguali. Vince chi le trova tutte con meno mosse!</p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <a id="memoriaWhatsAppBtn" href="#" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5 whitespace-nowrap"><i class="fa-brands fa-whatsapp text-base"></i><span>Condividi su WhatsApp</span></a>
+                        <button onclick="memoriaNuovaPartita()" class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition whitespace-nowrap">🔄 Nuova partita</button>
+                    </div>
+                </div>
+                <p class="text-sm font-bold text-slate-700 text-center">Mosse: <span id="memoriaMosse">0</span> • Coppie trovate: <span id="memoriaCoppie">0</span> / 8</p>
+                <p id="memoriaMessaggio" class="text-center font-black text-emerald-600 min-h-[1.5em]"></p>
+                <div id="memoriaGriglia" class="grid grid-cols-4 gap-2 max-w-[420px] mx-auto"></div>
+            </div>
+
+            <!-- IMPICCATO 3E -->
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h3 class="font-black text-slate-900 text-lg flex items-center gap-2">🔤 Impiccato 3E</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Indovina la parola lettera per lettera. Hai 6 errori, poi l'impiccato è completo!</p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <a id="impiccatoWhatsAppBtn" href="#" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition flex items-center space-x-1.5 whitespace-nowrap"><i class="fa-brands fa-whatsapp text-base"></i><span>Condividi su WhatsApp</span></a>
+                        <button onclick="impiccatoNuovaParola()" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md transition whitespace-nowrap">🔄 Nuova parola</button>
+                    </div>
+                </div>
+                <p class="text-center font-bold text-slate-700">Categoria: <span id="impiccatoCategoria" class="text-rose-600"></span> • Errori: <span id="impiccatoErrori">0</span> / 6</p>
+                <p id="impiccatoDisegno" class="text-center text-4xl leading-tight">🙂</p>
+                <p id="impiccatoParola" class="text-center font-black text-2xl tracking-[0.3em] text-slate-900"></p>
+                <p id="impiccatoMessaggio" class="text-center font-black text-emerald-600 min-h-[1.5em]"></p>
+                <div id="impiccatoLettere" class="flex flex-wrap gap-1.5 justify-center"></div>
+            </div>
+
             <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                     <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -3228,6 +3276,10 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                 const b2 = document.getElementById('tombolaWhatsAppBtn'); if(b2) b2.href = urlTombola;
                 const urlQuiz = buildWhatsAppShareUrl({ emoji: '🧠', category: 'Quiz • Classe 3E', title: 'Quiz 3E — Bambini, Genitori e Docenti', lines: ['👤 Singolo o 👥 a squadre', '❓ Domande facili per i bambini, più difficili per genitori e docenti'], hash: 'giochi', footerLabel: 'Apri il Quiz 3E' });
                 const b3 = document.getElementById('quizWhatsAppBtn'); if(b3) b3.href = urlQuiz;
+                const urlMemoria = buildWhatsAppShareUrl({ emoji: '🃏', category: 'Memory • Classe 3E', title: 'Memory 3E', lines: ['🃏 Trova le 8 coppie di carte natalizie', '👀 Quante mosse ti servono?'], hash: 'giochi', footerLabel: 'Apri il Memory 3E' });
+                const b4 = document.getElementById('memoriaWhatsAppBtn'); if(b4) b4.href = urlMemoria;
+                const urlImpiccato = buildWhatsAppShareUrl({ emoji: '🔤', category: 'Impiccato • Classe 3E', title: 'Impiccato 3E', lines: ['🔤 Indovina la parola, hai 6 errori', '📚 Parole di Natale, Scuola e Abruzzo'], hash: 'giochi', footerLabel: 'Apri l\'Impiccato 3E' });
+                const b5 = document.getElementById('impiccatoWhatsAppBtn'); if(b5) b5.href = urlImpiccato;
             }catch(e){ /* se la funzione non c'è ancora, i bottoni restano senza link */ }
         }
         document.addEventListener('DOMContentLoaded', () => { tombolaDisegnaCartella(); tombolaDisegnaTabellone(); tombolaImpostaWhatsApp(); });
@@ -3403,6 +3455,90 @@ function condividiSquadre(){
 }
 quizSchermoStart();
 
+        // ---- MEMORY 3E ----
+        const MEMORIA_EMOJI = ['🎄','🎅','⭐','❄️','🎁','🔔','🦌','⛄'];
+        let memoriaCarte = [], memoriaGirate = [], memoriaBlocco = false, memoriaMosse = 0, memoriaCoppie = 0;
+        function memoriaNuovaPartita(){
+            const mazzo = [...MEMORIA_EMOJI, ...MEMORIA_EMOJI].sort(()=>Math.random()-.5);
+            memoriaCarte = mazzo; memoriaGirate = []; memoriaBlocco = false; memoriaMosse = 0; memoriaCoppie = 0;
+            const m = document.getElementById('memoriaMosse'); if(m) m.textContent = '0';
+            const c = document.getElementById('memoriaCoppie'); if(c) c.textContent = '0';
+            const msg = document.getElementById('memoriaMessaggio'); if(msg) msg.textContent = '';
+            const g = document.getElementById('memoriaGriglia'); if(!g) return;
+            g.innerHTML = mazzo.map((e,i)=>`<button onclick="memoriaGiraCarta(${i}, this)" data-emoji="${e}">❓</button>`).join('');
+        }
+        function memoriaGiraCarta(i, btn){
+            if(memoriaBlocco || btn.classList.contains('girata') || btn.classList.contains('trovata')) return;
+            btn.textContent = memoriaCarte[i]; btn.classList.add('girata');
+            memoriaGirate.push({i, btn});
+            if(memoriaGirate.length === 2){
+                memoriaMosse++;
+                const m = document.getElementById('memoriaMosse'); if(m) m.textContent = memoriaMosse;
+                const [a, b] = memoriaGirate;
+                if(memoriaCarte[a.i] === memoriaCarte[b.i]){
+                    a.btn.classList.add('trovata'); b.btn.classList.add('trovata');
+                    memoriaCoppie++;
+                    const c = document.getElementById('memoriaCoppie'); if(c) c.textContent = memoriaCoppie;
+                    memoriaGirate = [];
+                    if(memoriaCoppie === 8){
+                        const msg = document.getElementById('memoriaMessaggio');
+                        if(msg) msg.textContent = '🎉 Bravo! Tutte le coppie in ' + memoriaMosse + ' mosse!';
+                    }
+                } else {
+                    memoriaBlocco = true;
+                    setTimeout(()=>{
+                        a.btn.textContent = '❓'; a.btn.classList.remove('girata');
+                        b.btn.textContent = '❓'; b.btn.classList.remove('girata');
+                        memoriaGirate = []; memoriaBlocco = false;
+                    }, 900);
+                }
+            }
+        }
+        // ---- IMPICCATO 3E ----
+        const IMPICCATO_PAROLE = [
+            {parola:'NATALE', cat:'🎄 Natale'}, {parola:'BABBO', cat:'🎄 Natale'},
+            {parola:'REGALO', cat:'🎄 Natale'}, {parola:'ALBERO', cat:'🎄 Natale'},
+            {parola:'NEVE', cat:'🎄 Natale'}, {parola:'STELLA', cat:'🎄 Natale'},
+            {parola:'SCUOLA', cat:'📚 Scuola'}, {parola:'MAESTRA', cat:'📚 Scuola'},
+            {parola:'COMPITI', cat:'📚 Scuola'}, {parola:'LIBRO', cat:'📚 Scuola'},
+            {parola:'LAVAGNA', cat:'📚 Scuola'}, {parola:'ZAINO', cat:'📚 Scuola'},
+            {parola:'AQUILA', cat:'🏔️ Abruzzo'}, {parola:'MONTAGNA', cat:'🏔️ Abruzzo'},
+            {parola:'ARROSTICINI', cat:'🏔️ Abruzzo'},
+        ];
+        const IMPICCATO_FACCE = ['🙂','😐','😟','😨','😰','😱','💀'];
+        let impiccatoParola = '', impiccatoCategoria = '', impiccatoIndovinate = [], impiccatoErrori = 0, impiccatoFinita = false;
+        function impiccatoNuovaParola(){
+            const scelta = IMPICCATO_PAROLE[Math.floor(Math.random()*IMPICCATO_PAROLE.length)];
+            impiccatoParola = scelta.parola; impiccatoCategoria = scelta.cat;
+            impiccatoIndovinate = []; impiccatoErrori = 0; impiccatoFinita = false;
+            const cat = document.getElementById('impiccatoCategoria'); if(cat) cat.textContent = impiccatoCategoria;
+            const msg = document.getElementById('impiccatoMessaggio'); if(msg) msg.textContent = '';
+            impiccatoDisegna();
+        }
+        function impiccatoDisegna(){
+            const p = document.getElementById('impiccatoParola');
+            if(p) p.textContent = impiccatoParola.split('').map(l=>impiccatoIndovinate.includes(l) ? l : '_').join(' ');
+            const e = document.getElementById('impiccatoErrori'); if(e) e.textContent = impiccatoErrori;
+            const d = document.getElementById('impiccatoDisegno'); if(d) d.textContent = IMPICCATO_FACCE[Math.min(impiccatoErrori, 6)];
+            const box = document.getElementById('impiccatoLettere'); if(!box) return;
+            box.innerHTML = 'ABCDEFGHILMNOPQRSTUVZ'.split('').map(l=>{
+                const usata = impiccatoIndovinate.includes(l);
+                const giusta = usata && impiccatoParola.includes(l);
+                const sbagliata = usata && !impiccatoParola.includes(l);
+                return `<button onclick="impiccatoProvaLettera('${l}', this)" ${usata || impiccatoFinita ? 'disabled' : ''} class="${giusta ? 'giusta' : sbagliata ? 'sbagliata' : ''}">${l}</button>`;
+            }).join('');
+        }
+        function impiccatoProvaLettera(l, btn){
+            if(impiccatoFinita) return;
+            impiccatoIndovinate.push(l);
+            if(!impiccatoParola.includes(l)) impiccatoErrori++;
+            impiccatoDisegna();
+            const msg = document.getElementById('impiccatoMessaggio'); if(!msg) return;
+            const vinta = impiccatoParola.split('').every(ch=>impiccatoIndovinate.includes(ch));
+            if(vinta){ impiccatoFinita = true; msg.textContent = '🎉 Bravo! La parola era ' + impiccatoParola + '!'; impiccatoDisegna(); }
+            else if(impiccatoErrori >= 6){ impiccatoFinita = true; msg.textContent = '😢 Peccato! La parola era ' + impiccatoParola + '. Riprova!'; impiccatoDisegna(); }
+        }
+        document.addEventListener('DOMContentLoaded', () => { memoriaNuovaPartita(); impiccatoNuovaParola(); });
         function renderDomaniPromemoria() {
             const box = document.getElementById('domaniPromemoriaBox');
             if (!box) return;
