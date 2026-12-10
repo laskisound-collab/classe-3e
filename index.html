@@ -3250,12 +3250,24 @@ const DOMANDE_GENITORI = [
   {cat:'🌍 Geografia', q:'Qual è la capitale della Francia?', r:['Lione','Marsiglia','Parigi'], ok:2, s:'Parigi, la Ville Lumière.'},
   {cat:'📚 Letteratura', q:'Chi ha scritto Pinocchio?', r:['Carlo Collodi','Gianni Rodari','Edmondo De Amicis'], ok:0, s:'Carlo Collodi, nel 1881.'},
   {cat:'🔢 Matematica', q:'Quanti minuti ci sono in 2 ore e mezza?', r:['120','150','180'], ok:1, s:'2 ore = 120 minuti, più 30 = 150.'},
+  {cat:'🔢 Matematica', q:'Quanto fa il 15% di 200?', r:['20','25','30'], ok:2, s:'Il 15% di 200 è 30.'},
+  {cat:'📚 Letteratura', q:'Chi ha scritto Il Piccolo Principe?', r:['Antoine de Saint-Exupéry','Victor Hugo','Italo Calvino'], ok:0, s:'Antoine de Saint-Exupéry, nel 1943.'},
+  {cat:'🌍 Scienze', q:'Quanti giorni ha un anno bisestile?', r:['365','366','364'], ok:1, s:'Un anno bisestile ha 366 giorni.'},
+  {cat:'🔢 Matematica', q:'Quanto fa i 3/4 di 100?', r:['70','75','80'], ok:1, s:'3/4 di 100 = 75.'},
+  {cat:'🌍 Geografia', q:'Quale fiume attraversa Roma?', r:['Po','Arno','Tevere'], ok:2, s:'Il Tevere attraversa Roma.'},
+  {cat:'🔢 Matematica', q:'Quanto fa 120 ÷ 8?', r:['14','15','16'], ok:1, s:'120 ÷ 8 = 15.'},
 ];
 const DOMANDE_DOCENTI = [
   {cat:'🔢 Matematica', q:'Quanto fa 7² + 3²?', r:['58','52','64'], ok:0, s:'7² = 49, 3² = 9, 49 + 9 = 58.'},
   {cat:'🎨 Arte', q:'Chi ha dipinto la Gioconda?', r:['Raffaello','Leonardo da Vinci','Michelangelo'], ok:1, s:'Leonardo da Vinci, all\'inizio del 1500.'},
   {cat:'🔢 Matematica', q:'Quanti secondi ci sono in un\'ora?', r:['360','3600','6000'], ok:1, s:'60 minuti × 60 secondi = 3600.'},
   {cat:'🔢 Matematica', q:'Qual è la radice quadrata di 144?', r:['14','12','16'], ok:1, s:'12 × 12 = 144, quindi √144 = 12.'},
+  {cat:'🔢 Matematica', q:'Quanto fa 12² − 5²?', r:['119','121','109'], ok:0, s:'12² = 144, 5² = 25, 144 − 25 = 119.'},
+  {cat:'📚 Letteratura', q:'Chi ha scritto la Divina Commedia?', r:['Petrarca','Boccaccio','Dante Alighieri'], ok:2, s:'Dante Alighieri, all\'inizio del 1300.'},
+  {cat:'🌍 Geografia', q:'Qual è la capitale dell\'Australia?', r:['Sydney','Canberra','Melbourne'], ok:1, s:'Canberra, non Sydney come molti pensano.'},
+  {cat:'🔢 Matematica', q:'Qual è la radice quadrata di 625?', r:['15','25','35'], ok:1, s:'25 × 25 = 625, quindi √625 = 25.'},
+  {cat:'📚 Storia', q:'In che anno è caduto il Muro di Berlino?', r:['1979','1989','1991'], ok:1, s:'Il Muro di Berlino è caduto nel 1989.'},
+  {cat:'🔢 Matematica', q:'Quanto fa 2³ × 3²?', r:['36','54','72'], ok:2, s:'2³ = 8, 3² = 9, 8 × 9 = 72.'},
 ];
 // A squadre: 12 domande, 4 a testa, a turno. Bambini = domande facili (le 10 di prima, prime 4 a rotazione),
 // Genitori = medie, Docenti = difficili.
@@ -3264,6 +3276,13 @@ function playlistSquadre(){
   const out = [];
   for(let i=0;i<4;i++){ out.push({...b[i], _squadra:'🧒 Bambini'}); out.push({...g[i], _squadra:'👨‍👩‍👧 Genitori'}); out.push({...d[i], _squadra:'👩‍🏫 Docenti'}); }
   return out;
+}
+// In singolo la squadra scelta conta davvero: Bambini = facili, Genitori = medie, Docenti = difficili.
+// Prima in singolo erano le 10 facili per tutti, anche se si sceglieva Genitori o Docenti.
+function domandePerSquadra(s){
+  if(s && s.includes('Genitori')) return DOMANDE_GENITORI;
+  if(s && s.includes('Docenti')) return DOMANDE_DOCENTI;
+  return DOMANDE;
 }
 let DOMANDE_ATTIVE = DOMANDE;
 let indice = 0, punti = 0, nome = '', squadra = '', risposteDate = 0;
@@ -3282,7 +3301,7 @@ function quizSchermoStart(){
       <button onclick="scegliSquadra(this,'👨‍👩‍👧 Genitori')">👨‍👩‍👧<small>Genitori</small></button>
       <button onclick="scegliSquadra(this,'👩‍🏫 Docenti')">👩‍🏫<small>Docenti</small></button>
     </div>
-    <p style="font-size:.85rem;color:#6b7280">10 domande, una alla volta. 1 punto per ogni risposta giusta.</p>
+    <p style="font-size:.85rem;color:#6b7280">10 domande, una alla volta. 1 punto per ogni risposta giusta.<br>Bambini: facili • Genitori: medie • Docenti: difficili.</p>
     <label style="display:block;margin-top:10px">Come vuoi giocare?</label>
     <div class="squadra" style="grid-template-columns:1fr 1fr">
       <button onclick="scegliModo(this,'singolo')" class="sel">👤<small>Singolo</small></button>
@@ -3301,7 +3320,7 @@ function inizia(){
   if(!squadra) squadra = '🧒 Bambini';
   indice = 0; punti = 0; risposteDate = 0;
   puntiSquadre = {'🧒 Bambini':0, '👨‍👩‍👧 Genitori':0, '👩‍🏫 Docenti':0};
-  DOMANDE_ATTIVE = modo === 'squadre' ? playlistSquadre() : DOMANDE;
+  DOMANDE_ATTIVE = modo === 'squadre' ? playlistSquadre() : domandePerSquadra(squadra);
   mostraDomanda();
 }
 function mostraDomanda(){
@@ -3349,20 +3368,21 @@ function mostraFinale(){
       <button class="btn btn-azione2" onclick="condividiSquadre()">📲 Condividi il risultato su WhatsApp</button>`;
     return;
   }
+  const tot = DOMANDE_ATTIVE.length;
   let msg = '', emoji = '🏆';
-  if(punti === 10){ msg = 'PERFETTO! Sei un Campione 3E!'; emoji = '👑'; }
-  else if(punti >= 7){ msg = 'Grandissimo! Quasi perfetto!'; emoji = '🌟'; }
-  else if(punti >= 5){ msg = 'Bravo! Puoi fare ancora meglio!'; emoji = '👍'; }
+  if(punti === tot){ msg = 'PERFETTO! Sei un Campione 3E!'; emoji = '👑'; }
+  else if(punti >= Math.ceil(tot * 0.7)){ msg = 'Grandissimo! Quasi perfetto!'; emoji = '🌟'; }
+  else if(punti >= Math.ceil(tot * 0.5)){ msg = 'Bravo! Puoi fare ancora meglio!'; emoji = '👍'; }
   else { msg = 'Non male! Rigioca e vedrai che migliori!'; emoji = '💪'; }
   document.getElementById('quizSchermo').innerHTML = `
     <div class="finale">${emoji}</div>
     <h2 style="text-align:center;margin:6px 0">${msg}</h2>
-    <p style="text-align:center;font-size:1.1rem"><strong>${nome}</strong> (${squadra})<br>Hai fatto <strong>${punti} punti su 10</strong></p>
+    <p style="text-align:center;font-size:1.1rem"><strong>${nome}</strong> (${squadra})<br>Hai fatto <strong>${punti} punti su ${DOMANDE_ATTIVE.length}</strong></p>
     <button class="btn btn-azione" onclick="quizSchermoStart()">🔄 Gioca di nuovo</button>
     <button class="btn btn-azione2" onclick="condividi()">📲 Condividi il punteggio su WhatsApp</button>`;
 }
 function condividi(){
-  const testo = `🧠 Quiz 3E: ${nome} (${squadra}) ha fatto ${punti} punti su 10! Chi fa di meglio? 🎄 Classe 3E`;
+  const testo = `🧠 Quiz 3E: ${nome} (${squadra}) ha fatto ${punti} punti su ${DOMANDE_ATTIVE.length}! Chi fa di meglio? 🎄 Classe 3E`;
   window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(testo), '_blank');
 }
 function condividiSquadre(){
