@@ -3285,7 +3285,9 @@ function domandePerSquadra(s){
   return DOMANDE;
 }
 let DOMANDE_ATTIVE = DOMANDE;
-let indice = 0, punti = 0, nome = '', squadra = '', risposteDate = 0;
+let indice = 0, punti = 0, risposteDate = 0;
+let nome = '', squadra = '';
+try { nome = localStorage.getItem('quiz3e_nome') || ''; squadra = localStorage.getItem('quiz3e_squadra') || ''; } catch(e) {}
 let modo = 'singolo';
 const SQUADRE = ['🧒 Bambini', '👨‍👩‍👧 Genitori', '👩‍🏫 Docenti'];
 let puntiSquadre = {'🧒 Bambini':0, '👨‍👩‍👧 Genitori':0, '👩‍🏫 Docenti':0};
@@ -3301,7 +3303,7 @@ function quizSchermoStart(){
       <button onclick="scegliSquadra(this,'👨‍👩‍👧 Genitori')">👨‍👩‍👧<small>Genitori</small></button>
       <button onclick="scegliSquadra(this,'👩‍🏫 Docenti')">👩‍🏫<small>Docenti</small></button>
     </div>
-    <p style="font-size:.85rem;color:#6b7280">10 domande, una alla volta. 1 punto per ogni risposta giusta.<br>Bambini: facili • Genitori: medie • Docenti: difficili.</p>
+    <p style="font-size:.85rem;color:#6b7280">10 domande, una alla volta. 1 punto per ogni risposta giusta.<br>Bambini: facili • Genitori: medie • Docenti: difficili.<br>Il telefono ricorda la tua squadra: la scegli una volta e resta quella.</p>
     <label style="display:block;margin-top:10px">Come vuoi giocare?</label>
     <div class="squadra" style="grid-template-columns:1fr 1fr">
       <button onclick="scegliModo(this,'singolo')" class="sel">👤<small>Singolo</small></button>
@@ -3309,14 +3311,24 @@ function quizSchermoStart(){
     </div>
     <p style="font-size:.85rem;color:#6b7280">A squadre: si gioca sullo stesso telefono, a turno — una domanda ai Bambini, una ai Genitori, una ai Docenti — e vince la squadra con più punti.</p>
     <button class="btn btn-azione" onclick="inizia()">▶️ Inizia il quiz</button>`;
+  try {
+    if (squadra) {
+      document.querySelectorAll('#quizSchermo .squadra button').forEach(b=>{
+        const oc = b.getAttribute('onclick') || '';
+        if (oc.indexOf('scegliSquadra') !== -1 && oc.indexOf(squadra) !== -1) b.classList.add('sel');
+      });
+    }
+  } catch(e) {}
 }
 function scegliSquadra(el, s){
   squadra = s;
+  try { localStorage.setItem('quiz3e_squadra', s); } catch(e) {}
   document.querySelectorAll('.squadra button').forEach(b=>b.classList.remove('sel'));
   el.classList.add('sel');
 }
 function inizia(){
   nome = (document.getElementById('nome')||{}).value?.trim() || 'Giocatore';
+  try { localStorage.setItem('quiz3e_nome', nome); if (squadra) localStorage.setItem('quiz3e_squadra', squadra); } catch(e) {}
   if(!squadra) squadra = '🧒 Bambini';
   indice = 0; punti = 0; risposteDate = 0;
   puntiSquadre = {'🧒 Bambini':0, '👨‍👩‍👧 Genitori':0, '👩‍🏫 Docenti':0};
