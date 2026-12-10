@@ -2985,8 +2985,8 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
 
         function extractAmount(text) {
             if (!text) return 0;
-            const match = text.match(/(\d+)\s*€?/);
-            return match ? parseFloat(match[1]) : 0;
+            const match = text.match(/(\d+(?:[.,]\d+)?)\s*€?/);
+            return match ? parseFloat(match[1].replace(',', '.')) : 0;
         }
 
         function promptSetFondoIniziale() {
@@ -3094,7 +3094,41 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, weight: 'bold' },
+                                generateLabels(chart) {
+                                    const ds = chart.data.datasets[0];
+                                    const total = ds.data.reduce((a, b) => a + b, 0) || 0;
+                                    return chart.data.labels.map((label, i) => {
+                                        const v = ds.data[i] || 0;
+                                        const pct = total ? Math.round(v / total * 100) : 0;
+                                        return {
+                                            text: label + ': ' + pct + '% (' + v.toFixed(2).replace('.', ',') + ' €)',
+                                            fillStyle: ds.backgroundColor[i],
+                                            strokeStyle: ds.backgroundColor[i],
+                                            hidden: false,
+                                            index: i,
+                                            datasetIndex: 0
+                                        };
+                                    });
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label(ctx) {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 0;
+                                    const v = ctx.parsed || 0;
+                                    const pct = total ? Math.round(v / total * 100) : 0;
+                                    return ' ' + v.toFixed(2).replace('.', ',') + ' € (' + pct + '%)';
+                                }
+                            }
+                        }
+                    }
                 }
             });
         }
