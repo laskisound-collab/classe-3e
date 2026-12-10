@@ -416,6 +416,9 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             <!-- 2. Preparazione zaino interattiva -->
             <div id="tomorrowBackpackBox"></div>
 
+            <!-- ANTEPRIMA: Promemoria per domani -->
+            <div id="domaniPromemoriaBox"></div>
+
             <!-- 3. Riepilogo compiti da fare -->
             <div id="homeTodoSummaryBox"></div>
 
@@ -744,6 +747,9 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                     <canvas id="fondoChart"></canvas>
                 </div>
             </div>
+
+            <!-- ANTEPRIMA: Storico spese + export -->
+            <div id="fondoStoricoBox"></div>
 
             <div id="list-fondo" class="space-y-3.5"></div>
         </section>
@@ -3022,6 +3028,90 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             }
         }
 
+        // ===== ANTEPRIMA: Promemoria per domani + Storico fondo cassa =====
+        function fmtEuro2(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }
+        function categoriaSpesa(text) {
+            const s = (text || '').toLowerCase();
+            if (s.includes('regal') || s.includes('maestr') || s.includes('buono')) return 'Regali Maestri';
+            if (s.includes('gita') || s.includes('bus') || s.includes('pullman') || s.includes('stiffe')) return 'Gite & Trasporti';
+            if (s.includes('materiale') || s.includes('cancelleria') || s.includes('foggi') || s.includes('colla')) return 'Materiale Didattico';
+            return 'Eventi Festa';
+        }
+        function renderDomaniPromemoria() {
+            const box = document.getElementById('domaniPromemoriaBox');
+            if (!box) return;
+            const now = new Date();
+            const info = getNextSchoolDayInfo();
+            let daysAhead = (info.targetDayIndex - now.getDay() + 7) % 7;
+            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead);
+            const targetKey = target.toISOString().slice(0, 10);
+            const todo = Object.values(dbData.compiti || {}).filter(c => !completedCompitiLocal[c.id] && !isCompitoInSevenDayArchive(c));
+            const perDomani = todo.filter(c => {
+                const ts = getCompitoReferenceTimestamp(c);
+                if (!ts) return false;
+                return new Date(ts).toISOString().slice(0, 10) === targetKey;
+            });
+            const prossimi = [...todo].sort((a, b) => (getCompitoReferenceTimestamp(a) || 0) - (getCompitoReferenceTimestamp(b) || 0)).slice(0, 3);
+            const lista = perDomani.length > 0 ? perDomani : prossimi;
+            const titolo = perDomani.length > 0
+                ? 'Per ' + info.prefixLabel + ': compiti da fare'
+                : 'Prossimi compiti da fare';
+            box.innerHTML = `
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-5 rounded-3xl shadow-md border border-amber-400/50">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-white/15 p-3 rounded-2xl text-xl">🔔</div>
+                            <div>
+                                <h4 class="font-black text-sm tracking-tight">Promemoria: ${escapeHtml(titolo)}</h4>
+                                <p class="text-xs text-amber-100 font-medium mt-0.5">${lista.length === 0 ? 'Nessun compito in sospeso.' : lista.length + (lista.length === 1 ? ' compito' : ' compiti') + ' — ' + target.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('compiti')" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 px-3.5 py-2 rounded-2xl text-xs font-bold transition whitespace-nowrap">Vai ai Compiti →</button>
+                    </div>
+                    ${lista.length > 0 ? `<div class="mt-3 space-y-1.5">${lista.map(c => `<div class="flex items-center justify-between gap-2 bg-white/10 px-3 py-2 rounded-2xl text-xs"><span class="font-bold truncate">• <strong>${escapeHtml(c.materia || 'Compito')}:</strong> ${escapeHtml(c.title)}</span><span class="shrink-0 text-amber-100 font-semibold">${c.date ? new Date(c.date).toLocaleDateString('it-IT') : ''}</span></div>`).join('')}</div>` : ''}
+                </div>`;
+        }
+        function renderFondoStorico() {
+            const box = document.getElementById('fondoStoricoBox');
+            if (!box) return;
+            if (!firebaseLoaded) { box.innerHTML = ''; return; }
+            const items = Object.values(dbData.fondo || {}).map(it => {
+                const ts = it.date ? new Date(it.date).getTime() : (it.createdAt ? new Date(it.createdAt).getTime() : 0);
+                return { ...it, _ts: isNaN(ts) ? 0 : ts, _amount: extractAmount(it.title), _cat: categoriaSpesa((it.title || '') + ' ' + (it.details || '')) };
+            }).sort((a, b) => b._ts - a._ts);
+            const totale = items.reduce((a, b) => a + b._amount, 0);
+            box.innerHTML = `
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div>
+                            <h3 class="font-black text-slate-900 text-base">Storico Spese</h3>
+                            <p class="text-xs text-slate-500 font-medium">In ordine di data, con totale. ${items.length} ${items.length === 1 ? 'movimento' : 'movimenti'} — Totale: <strong>${fmtEuro2(totale)}</strong></p>
+                        </div>
+                        <button onclick="downloadFondoCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition shadow-md">⬇ Scarica riepilogo (CSV)</button>
+                    </div>
+                    ${items.length === 0 ? '<p class="text-xs text-slate-400 italic">Nessuna spesa registrata al momento.</p>' : `<div class="space-y-1.5">${items.map(it => `<div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-2xl text-xs"><span class="font-bold text-slate-700 truncate">${it._ts ? new Date(it._ts).toLocaleDateString('it-IT') + ' — ' : ''}${escapeHtml(it.title)}</span><span class="shrink-0 font-black text-slate-900">${fmtEuro2(it._amount)}</span></div>`).join('')}</div>`}
+                </div>`;
+        }
+        function downloadFondoCSV() {
+            const items = Object.values(dbData.fondo || {}).map(it => {
+                const ts = it.date ? new Date(it.date).getTime() : (it.createdAt ? new Date(it.createdAt).getTime() : 0);
+                return { ...it, _ts: isNaN(ts) ? 0 : ts, _amount: extractAmount(it.title), _cat: categoriaSpesa((it.title || '') + ' ' + (it.details || '')) };
+            }).sort((a, b) => b._ts - a._ts);
+            const righe = ['Data;Voce;Categoria;Importo (€)'];
+            items.forEach(it => {
+                const data = it._ts ? new Date(it._ts).toLocaleDateString('it-IT') : '';
+                const voce = (it.title || '').replace(/;/g, ',');
+                righe.push([data, voce, it._cat, it._amount.toFixed(2).replace('.', ',')].join(';'));
+            });
+            righe.push(['', 'TOTALE', '', items.reduce((a, b) => a + b._amount, 0).toFixed(2).replace('.', ',')].join(';'));
+            const blob = new Blob(['\ufeff' + righe.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'fondo-cassa-3e.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
         function renderFondoChart() {
             const ctx = document.getElementById('fondoChart');
             const fondoData = dbData.fondo ? Object.values(dbData.fondo) : [];
@@ -3132,6 +3222,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                     }
                 }
             });
+            renderFondoStorico();
         }
 
         function openAddModal(section, itemId = null) {
@@ -3639,6 +3730,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             const nowMs = Date.now();
 
             renderTomorrowBackpack();
+            renderDomaniPromemoria();
 
             const allCompitiArr = Object.values(dbData.compiti || {});
             const activeCompitiArr = allCompitiArr.filter(c => !isCompitoInSevenDayArchive(c, nowMs) && !isCompitoPastSevenDayArchive(c, nowMs));
