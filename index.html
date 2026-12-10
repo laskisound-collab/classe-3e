@@ -419,8 +419,6 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             <!-- ANTEPRIMA: Promemoria per domani -->
             <div id="domaniPromemoriaBox"></div>
 
-            <!-- 3. Riepilogo compiti da fare -->
-            <div id="homeTodoSummaryBox"></div>
 
             <!-- 4. Prossimi Compleanni (aggiunta utile nella Home) -->
             <div id="homeUpcomingBirthdaysBox"></div>
@@ -3737,45 +3735,6 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             const archivedCompitiArr = allCompitiArr
                 .filter(c => isCompitoInSevenDayArchive(c, nowMs))
                 .sort((a, b) => getCompitoReferenceTimestamp(b) - getCompitoReferenceTimestamp(a));
-
-            const todoCompitiArr = activeCompitiArr.filter(c => !completedCompitiLocal[c.id]);
-
-            // Home: Riepilogo compiti da fare
-            const homeTodoBox = document.getElementById('homeTodoSummaryBox');
-            if (homeTodoBox) {
-                const todoPreviewHtml = todoCompitiArr.length > 0
-                    ? `<div class="mt-3 pt-3 border-t border-white/15 space-y-1.5">
-                        ${todoCompitiArr.slice(0, 4).map(c => {
-                            const urg = getDeadlineUrgencyBadge(c.date);
-                            return `<div class="flex items-center justify-between gap-2 bg-white/10 px-3 py-2 rounded-2xl text-xs">
-                                <span class="font-bold text-white truncate">• <strong>${escapeHtml(c.materia || 'Compito')}:</strong> ${escapeHtml(c.title)}</span>
-                                <span class="shrink-0">${urg || (c.date ? `<span class="text-[10px] text-indigo-200 font-semibold">${new Date(c.date).toLocaleDateString('it-IT')}</span>` : '')}</span>
-                            </div>`;
-                        }).join('')}
-                        ${todoCompitiArr.length > 4 ? `<p class="text-[11px] text-indigo-200 font-semibold pt-0.5">+ altri ${todoCompitiArr.length - 4} compiti da fare</p>` : ''}
-                       </div>`
-                    : `<p class="text-xs text-emerald-200 font-bold mt-2">🎉 Tutti i compiti attivi risultano svolti!</p>`;
-
-                homeTodoBox.innerHTML = `
-                    <div class="bg-gradient-to-r from-indigo-900 to-blue-900 text-white p-5 rounded-3xl shadow-md border border-indigo-700/50">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center space-x-3.5">
-                                <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl text-indigo-200 border border-white/20 shrink-0">
-                                    <i class="fa-solid fa-clipboard-list text-xl"></i>
-                                </div>
-                                <div>
-                                    <h4 class="font-black text-sm tracking-tight text-white">Riepilogo Compiti da Fare</h4>
-                                    <p class="text-xs text-indigo-200 font-medium mt-0.5">${todoCompitiArr.length === 0 ? 'Nessun compito in sospeso al momento.' : `${todoCompitiArr.length} ${todoCompitiArr.length === 1 ? 'compito da fare' : 'compiti da fare'} su ${activeCompitiArr.length} attivi.`}</p>
-                                </div>
-                            </div>
-                            <button onclick="switchTab('compiti')" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 px-3.5 py-2 rounded-2xl text-xs font-bold transition whitespace-nowrap shrink-0">
-                                Vai ai Compiti →
-                            </button>
-                        </div>
-                        ${todoPreviewHtml}
-                    </div>
-                `;
-            }
 
             // Home: Scadenza imminente
             const homeCountdownContainer = document.getElementById('homeCountdownBox');
