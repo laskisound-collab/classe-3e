@@ -184,6 +184,52 @@ footer{
   *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
 </style>
+
+<!-- ===== MIGLIORIA GRAFICA 3E (solo CSS) =====
+     Solo aspetto: nessun dato, nessuna funzione, nessun mese toccato.
+     Usa i colori del tema del mese già presenti (var(--month-primary) ecc.). -->
+<style id="miglioria-grafica-3e">
+/* Leggibilità generale: testi un filo più grandi e ariosi sul telefono */
+body{ line-height:1.55 !important; }
+main p, main li{ line-height:1.55; }
+
+/* Header: titolo e data più leggibili, senza cambiare colori del mese */
+#appHeader h1, #appHeader .font-black{ letter-spacing:-.02em; }
+#appHeader p, #appHeader span{ text-shadow:0 1px 2px rgba(0,0,0,.18); }
+
+/* Barra dei tab: tasto attivo più evidente, testi un filo più grandi */
+.tab-btn{ padding:.6rem .9rem !important; font-size:.85rem !important; }
+.tab-btn.active-tab{ box-shadow:0 10px 22px -10px var(--month-primary) !important; }
+
+/* Titoli di sezione: più aria, gerarchia più chiara */
+main section h2{ font-size:1.3rem !important; line-height:1.25 !important; }
+main section h2 + p{ font-size:.8rem !important; color:#64748b !important; }
+
+/* Mensa del giorno: piatti più grandi e leggibili, etichette come pillole */
+#menuDelGiornoContainer .bg-gradient-to-r{ padding:1.4rem !important; border-radius:1.6rem !important; }
+#menuDelGiornoContainer .space-y-1{ display:grid !important; gap:.55rem !important; margin-top:.9rem !important; }
+#menuDelGiornoContainer .space-y-1 p{ display:flex !important; gap:.6rem !important; align-items:baseline !important; font-size:.95rem !important; line-height:1.45 !important; }
+#menuDelGiornoContainer .space-y-1 p strong{
+  flex:none; min-width:5.2rem; text-align:center;
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+  border-radius:999px; padding:.15rem .55rem; font-size:.68rem !important;
+  letter-spacing:.05em; text-transform:uppercase;
+}
+#menuDelGiornoContainer .bg-gradient-to-r span:first-child{ font-size:.68rem !important; }
+
+/* Card bianche: ombra più morbida, bordo più pulito */
+main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
+  box-shadow:0 2px 10px -4px rgba(15,23,42,.10) !important;
+  border-color:rgba(226,232,240,.75) !important;
+}
+
+/* Selettore mensa e bottoni: area di tocco più grande sul telefono */
+#tipoMenuSelect{ padding:.7rem 1rem !important; font-size:.85rem !important; }
+.theme-primary-btn{ padding:.75rem 1.1rem !important; }
+
+/* Foto e compiti: angoli coerenti con il resto */
+.grid img{ border-radius:1.1rem !important; }
+</style>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1706,6 +1752,8 @@ footer{
         let activeVoterSession = {}; 
         let fondoChartInstance = null;
         let previousDataSnapshot = null;
+        let firebaseLoaded = false;
+        let firebaseError = null;
 
         const menuMensaComune = {
             settimana1: {
@@ -2469,6 +2517,8 @@ footer{
             }
 
             onValue(dataRef, (snapshot) => {
+                firebaseLoaded = true;
+                firebaseError = null;
                 const val = snapshot.val();
                 if (val) {
                     if (previousDataSnapshot) {
@@ -2493,6 +2543,15 @@ footer{
                 if (currentVotersModalState.pollId && !document.getElementById('votersModal').classList.contains('hidden')) {
                     showVotersModal(currentVotersModalState.pollId, currentVotersModalState.optionIndex);
                 }
+            }, (error) => {
+                firebaseLoaded = false;
+                firebaseError = error;
+                console.error('Firebase:', error);
+                const lb = document.getElementById('snakeLeaderboardList');
+                if (lb) lb.innerHTML = '<p class="text-xs text-rose-500 font-bold text-center py-6">Non riesco a caricare la classifica: controlla le regole di Firebase.</p>';
+                const fondo = document.getElementById('list-fondo');
+                if (fondo) fondo.innerHTML = '<p class="text-xs text-rose-500 font-bold text-center py-6">Non riesco a caricare il fondo cassa.</p>';
+                renderFondoChart();
             });
         });
 
@@ -2992,6 +3051,15 @@ footer{
             const elSpese = document.getElementById('displayTotaleSpese');
             const elSaldo = document.getElementById('displaySaldoAttuale');
 
+            // Se Firebase non ha ancora risposto (o ha dato errore), non mostrare "0 €" come se fosse il saldo vero.
+            if (!firebaseLoaded) {
+                if (elIniziale) elIniziale.innerText = '—';
+                if (elSpese) elSpese.innerText = '—';
+                if (elSaldo) elSaldo.innerText = '—';
+                if (ctx) ctx.style.display = 'none';
+                if (fondoChartInstance) { fondoChartInstance.destroy(); fondoChartInstance = null; }
+                return;
+            }
             if (elIniziale) elIniziale.innerText = fondoIniziale + ' €';
             if (elSpese) elSpese.innerText = totaleSpese + ' €';
             if (elSaldo) {
@@ -3005,8 +3073,11 @@ footer{
             let totalCatSum = dataValues.reduce((a, b) => a + b, 0);
 
             if (totalCatSum === 0) {
-                dataValues = [1, 1, 1, 1];
+                if (fondoChartInstance) { fondoChartInstance.destroy(); fondoChartInstance = null; }
+                if (ctx) ctx.style.display = 'none';
+                return;
             }
+            if (ctx) ctx.style.display = '';
 
             if (fondoChartInstance) fondoChartInstance.destroy();
             fondoChartInstance = new Chart(ctx, {
