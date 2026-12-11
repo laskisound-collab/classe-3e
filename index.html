@@ -3117,7 +3117,14 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
         function checkAdminPassword() {
             alert('L\'accesso admin ora avviene con il login Firebase (email e password). Esci e rientra con l\'account admin.');
         }
-        function logoutAdmin() { isAdmin = false; updateAdminUI(); toggleAdminModal(); }
+        async function logoutAdmin() {
+            // Prima usciva solo dall'area admin ma restava collegato a Firebase:
+            // all'aggiornamento la pagina rientrava da sola come admin.
+            // Ora esce davvero dall'account, come "Esci e cambia account".
+            try { if (window.fbAuth) await window.fbAuth.signOut(window.fbAuth.auth); } catch(e) {}
+            try { localStorage.setItem('isAdmin_3e', 'false'); } catch(e) {}
+            location.reload();
+        }
 
         function switchTab(tabId) {
             if (tabId === 'snake') tabId = 'giochi';
