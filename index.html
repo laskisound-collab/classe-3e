@@ -1041,8 +1041,8 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                 <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <!-- Impostazione Tema Mensile dentro Admin -->
-            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-1.5">
+            <!-- Impostazione Tema Mensile dentro Admin (solo admin) -->
+            <div id="adminThemeBlock" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-1.5">
                 <label for="adminMonthThemeSelect" class="block text-xs font-black text-slate-800">
                     <i class="fa-solid fa-palette mr-1 text-indigo-600"></i> Tema Mensile della Bacheca
                 </label>
@@ -1361,8 +1361,26 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
 
         let selectedMonthOverride = localStorage.getItem('monthThemeOverride_3e') || 'auto';
 
+        // Tema condiviso: lo decide solo l'admin e vale per tutti.
+        // Letto da Firebase (classe3e/impostazioni/temaMensile); le regole
+        // permettono la scrittura solo all'admin.
+        function getSharedTemaMensile() {
+            try {
+                const v = dbData && dbData.impostazioni && dbData.impostazioni.temaMensile;
+                return (v === undefined || v === null) ? null : String(v);
+            } catch(e) { return null; }
+        }
+
         function getActiveMonthIndex() {
-            if (selectedMonthOverride !== 'auto') {
+            const shared = getSharedTemaMensile();
+            if (shared !== null && shared !== 'auto') {
+                const parsed = parseInt(shared, 10);
+                if (!isNaN(parsed) && MONTHLY_THEMES[parsed]) return parsed;
+            }
+            if (shared === 'auto') return new Date().getMonth();
+            // Nessun valore condiviso: solo l'admin puo' usare la scelta locale,
+            // gli altri seguono il mese corrente.
+            if (isAdmin && selectedMonthOverride !== 'auto') {
                 const parsed = parseInt(selectedMonthOverride, 10);
                 if (!isNaN(parsed) && MONTHLY_THEMES[parsed]) return parsed;
             }
@@ -1390,15 +1408,20 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
 
             if (body) body.style.background = theme.bg;
             if (header) header.style.background = theme.headerBg;
-            if (adminSelectEl) adminSelectEl.value = selectedMonthOverride;
+            if (adminSelectEl) { const sh = getSharedTemaMensile(); adminSelectEl.value = (sh !== null ? sh : selectedMonthOverride); }
             if (monthBadgeTag) monthBadgeTag.innerText = theme.label;
             if (homeSeasonalPill) homeSeasonalPill.innerText = theme.pill;
             if (homeMonthSubtitle) homeMonthSubtitle.innerText = theme.subtitle;
         }
 
         function setMonthThemeOverride(val) {
+            if (!isAdmin) return; // solo l'admin puo' cambiare il tema
             selectedMonthOverride = val;
             localStorage.setItem('monthThemeOverride_3e', val);
+            // Salva il tema su Firebase: arriva a tutti i telefoni in tempo reale
+            try {
+                if (window.fbDB) window.fbDB.set(window.fbDB.ref(window.fbDB.db, 'classe3e/impostazioni/temaMensile'), val);
+            } catch(e) { console.error('Tema:', e); }
             applyMonthlyTheme();
             renderAll();
         }
@@ -2677,7 +2700,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                 if (val) {
                     if (previousDataSnapshot) {
                         Object.keys(val).forEach(section => {
-                            if (section !== 'stats' && section !== 'fondoIniziale' && section !== 'classRoster' && section !== 'backpackOverrides' && typeof val[section] === 'object' && val[section] !== null) {
+                            if (section !== 'stats' && section !== 'fondoIniziale' && section !== 'classRoster' && section !== 'backpackOverrides' && section !== 'impostazioni' && typeof val[section] === 'object' && val[section] !== null) {
                                 const prevCount = previousDataSnapshot[section] ? Object.keys(previousDataSnapshot[section]).length : 0;
                                 const newCount = Object.keys(val[section]).length;
                                 if (newCount > prevCount) {
@@ -2688,6 +2711,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
                     }
                     previousDataSnapshot = JSON.parse(JSON.stringify(val));
                     dbData = { ...dbData, ...val };
+                    applyMonthlyTheme();
                     checkAndCleanExpiredCompiti();
                 }
                 renderAll();
@@ -3046,6 +3070,8 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             const adminLoginForm = document.getElementById('adminLoginForm');
             const adminLogoutDiv = document.getElementById('adminLogoutDiv');
 
+            const themeBlock = document.getElementById('adminThemeBlock');
+            if (themeBlock) themeBlock.classList.toggle('hidden', !isAdmin);
             if (isAdmin) {
                 adminOnlyElements.forEach(el => el.classList.remove('hidden'));
                 if (adminIcon) adminIcon.className = "fa-solid fa-lock-open text-xs text-emerald-300";
