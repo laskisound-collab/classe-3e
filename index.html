@@ -291,7 +291,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
         import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyB6o4NS1nZJ-2QrPkUhom41Pq2ZNJioWuc",
+            apiKey: "AIzaSyB6o4NS1nZJ-2QrPkUhoM41Pq2ZNJioWuc",
             authDomain: "classe3e-f033d.firebaseapp.com",
             databaseURL: "https://classe3e-f033d-default-rtdb.europe-west1.firebasedatabase.app",
             projectId: "classe3e-f033d",
@@ -3083,7 +3083,17 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             try {
                 await window.fbAuth.signInWithEmailAndPassword(window.fbAuth.auth, email, password);
             } catch(e) {
-                if (err) err.classList.remove('hidden');
+                if (err) {
+                    const code = (e && e.code) || '';
+                    err.textContent = code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found'
+                        ? 'Email o password sbagliate, riprova.'
+                        : code === 'auth/invalid-api-key' || code === 'auth/invalid-app-credential'
+                        ? 'Accesso non riuscito: chiave Firebase non valida. Avvisa Luca.'
+                        : code === 'auth/too-many-requests'
+                        ? 'Troppi tentativi: aspetta qualche minuto e riprova.'
+                        : 'Accesso non riuscito, riprova tra poco.';
+                    err.classList.remove('hidden');
+                }
                 const inp = document.getElementById('gatePasswordInput'); if (inp) { inp.value = ''; inp.focus(); }
             }
         }
