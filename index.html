@@ -288,6 +288,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyB6o4NS1nZJ-2QrPkUhom41Pq2ZNJioWuc",
@@ -302,9 +303,16 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-
+        const auth = getAuth(app);
+        try { await setPersistence(auth, browserLocalPersistence); } catch(e) {}
         window.fbDB = { db, ref, set, onValue, runTransaction };
-        window.dispatchEvent(new Event('firebase-ready'));
+        window.fbAuth = { auth, signInWithEmailAndPassword, signOut };
+        // I dati si caricano solo dopo il login: senza utente autenticato
+        // le regole del database negano la lettura.
+        onAuthStateChanged(auth, (user) => {
+            window.dispatchEvent(new CustomEvent('firebase-auth', { detail: { user: user ? { uid: user.uid, email: user.email } : null } }));
+            if (user) window.dispatchEvent(new Event('firebase-ready'));
+        });
     </script>
 
     <style>
@@ -351,6 +359,19 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
     </style>
 </head>
 <body id="appBody" style="background: var(--month-bg);" class="text-slate-800 font-sans min-h-screen flex flex-col selection:bg-rose-600 selection:text-white transition-all duration-500">
+    <!-- LOGIN FIREBASE CLASSE 3E: email + password, resta collegato sul telefono -->
+    <div id="gateAccesso" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+            <p class="text-4xl">🎒</p>
+            <h2 class="text-xl font-black text-slate-900">Bacheca Rapida 3E</h2>
+            <p class="text-sm text-slate-500 font-medium">Accedi con l'account della classe per entrare.<br>Accedi una sola volta: resti collegato su questo telefono.</p>
+            <input type="email" id="gateEmailInput" placeholder="Email" autocomplete="username" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+            <input type="password" id="gatePasswordInput" placeholder="Password" autocomplete="current-password" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" onkeydown="if(event.key==='Enter') accediFirebase()">
+            <p id="gateErrore" class="hidden text-sm font-bold text-red-600">Email o password sbagliate, riprova.</p>
+            <button onclick="accediFirebase()" class="w-full theme-primary-btn py-3 rounded-2xl text-sm font-bold shadow-md transition">Entra</button>
+            <p class="text-xs text-slate-400 font-medium">Solo genitori e insegnanti della 3E. Se hai dimenticato la password, chiedi a Luca.</p>
+        </div>
+    </div>
 
     <!-- Splash Overlay a Pagina Intera per Compleanno del Giorno (solo all'apertura, con dissolvenza) -->
     <div id="birthdayFullscreenOverlay" onclick="dismissBirthdayOverlay()" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6 bg-gradient-to-br from-pink-700/95 via-rose-700/95 to-amber-600/95 backdrop-blur-md text-white transition-opacity duration-1000 opacity-0 cursor-pointer select-none">
@@ -1043,9 +1064,8 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
             </div>
 
             <div id="adminLoginForm" class="space-y-3.5">
-                <p class="text-xs text-slate-500 font-medium">Inserisci la password amministratore per sbloccare i comandi.</p>
-                <input type="password" id="adminPasswordInput" placeholder="Password" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
-                <button onclick="checkAdminPassword()" class="w-full theme-primary-btn py-3 rounded-2xl text-sm font-bold shadow-md transition">Accedi</button>
+                <p class="text-xs text-slate-500 font-medium">L'accesso admin ora avviene con il login Firebase (email e password). Se sei entrato con l'account genitori, esci e rientra con l'account admin.</p>
+                <button onclick="esciFirebase()" class="w-full theme-primary-btn py-3 rounded-2xl text-sm font-bold shadow-md transition">Esci e cambia account</button>
             </div>
             <div id="adminLogoutDiv" class="hidden space-y-3.5">
                 <p class="text-xs text-emerald-600 font-bold flex items-center bg-emerald-50 p-3 rounded-2xl border border-emerald-100"><i class="fa-solid fa-circle-check mr-2 text-base"></i> Autenticato come Amministratore.</p>
@@ -2950,6 +2970,7 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
         }
 
         function checkAndCleanExpiredCompiti() {
+            if (!isAdmin) return;
             if (!dbData.compiti || !window.fbDB) return;
             const now = Date.now();
             const { db, ref, set } = window.fbDB;
@@ -3044,13 +3065,47 @@ main .rounded-3xl.bg-white, main .rounded-3xl.bg-white\/95{
         }
 
         function toggleAdminModal() { document.getElementById('adminModal').classList.toggle('hidden'); }
-        function checkAdminPassword() {
-            if (document.getElementById('adminPasswordInput').value === '3e') {
-                isAdmin = true;
+        // ---- LOGIN FIREBASE (protezione vera, lato server) ----
+        const ADMIN_EMAIL = 'laskisound@gmail.com';
+        function mostraGate() {
+            const g = document.getElementById('gateAccesso');
+            if (g) { g.classList.remove('hidden'); g.classList.add('flex'); }
+        }
+        function nascondiGate() {
+            const g = document.getElementById('gateAccesso');
+            if (g) { g.classList.add('hidden'); g.classList.remove('flex'); }
+        }
+        async function accediFirebase() {
+            const email = (document.getElementById('gateEmailInput').value || '').trim();
+            const password = document.getElementById('gatePasswordInput').value || '';
+            const err = document.getElementById('gateErrore');
+            if (err) err.classList.add('hidden');
+            try {
+                await window.fbAuth.signInWithEmailAndPassword(window.fbAuth.auth, email, password);
+            } catch(e) {
+                if (err) err.classList.remove('hidden');
+                const inp = document.getElementById('gatePasswordInput'); if (inp) { inp.value = ''; inp.focus(); }
+            }
+        }
+        async function esciFirebase() {
+            try { await window.fbAuth.signOut(window.fbAuth.auth); } catch(e) {}
+            try { localStorage.setItem('isAdmin_3e', 'false'); } catch(e) {}
+            location.reload();
+        }
+        window.addEventListener('firebase-auth', (e) => {
+            const user = e.detail && e.detail.user;
+            if (user) {
+                isAdmin = (user.email === ADMIN_EMAIL);
+                nascondiGate();
                 updateAdminUI();
-                toggleAdminModal();
-                document.getElementById('adminPasswordInput').value = '';
-            } else { alert('Password errata!'); }
+            } else {
+                isAdmin = false;
+                updateAdminUI();
+                mostraGate();
+            }
+        });
+        function checkAdminPassword() {
+            alert('L\'accesso admin ora avviene con il login Firebase (email e password). Esci e rientra con l\'account admin.');
         }
         function logoutAdmin() { isAdmin = false; updateAdminUI(); toggleAdminModal(); }
 
